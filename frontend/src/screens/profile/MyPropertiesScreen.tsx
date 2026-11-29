@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: '#FFFFFF',
-    paddingTop: Platform.OS === 'ios' ? 52 : 20,
+    paddingTop: 10,
     paddingBottom: 14,
     paddingHorizontal: 18,
     borderBottomWidth: 1,

@@ -679,7 +679,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0B0C0E',
     borderBottomLeftRadius: 36,
     borderBottomRightRadius: 36,
-    paddingTop: Platform.OS === 'ios' ? 52 : 24,
+    paddingTop: 10,
     paddingBottom: 24,
     paddingHorizontal: 20,
     shadowColor: '#000000',

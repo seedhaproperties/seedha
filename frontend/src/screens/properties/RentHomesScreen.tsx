@@ -930,22 +930,24 @@ const styles = StyleSheet.create({
 
   /* ── Card Styles ── */
   card: {
-    width: '48%',
+    width: '48.2%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 16,
     overflow: 'hidden',
-    shadowColor: '#000',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
     elevation: 2,
     marginBottom: 4,
   },
   cardImageContainer: {
     width: '100%',
-    height: 116,
+    height: 124,
     position: 'relative',
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#F1F5F9',
   },
   cardImage: {
     width: '100%',

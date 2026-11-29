@@ -2135,7 +2135,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingTop: Platform.OS === 'ios' ? 12 : 16,
+    paddingTop: 8,
     paddingBottom: 16,
     backgroundColor: 'transparent',
   },
@@ -2172,11 +2172,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingTop: 8,
+    paddingBottom: 32,
   },
   landingContent: {
     paddingHorizontal: 20,
-    gap: 14,
+    paddingTop: 8,
+    gap: 18,
   },
   // Hero Dark Card
   heroCard: {

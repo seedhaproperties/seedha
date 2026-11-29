@@ -2950,7 +2950,7 @@ export default function RentalAgreementScreen() {
 
   successScreenWrap: {
     paddingHorizontal: 16,
-    paddingTop: Platform.OS === 'android' ? 30 : 20,
+    paddingTop: 10,
     paddingBottom: 40,
     backgroundColor: '#ECEEF5',
   },
@@ -3473,7 +3473,7 @@ export default function RentalAgreementScreen() {
                           flexDirection: 'row',
                         alignItems: 'center',
                         paddingHorizontal: 16,
-                        paddingTop: Platform.OS === 'android' ? 20 : 12,
+                        paddingTop: 8,
                         paddingBottom: 12,
                         backgroundColor: '#ECEEF5',
   },

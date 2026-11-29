@@ -168,12 +168,11 @@ export default function PropertyCard({ property, compact = false, horizontal = f
             </TouchableOpacity>
           </Animated.View>
 
-          {/* Luxury Gold Verified Tag */}
+          {/* Verified Tag */}
           {property.verified && (
             <View style={styles.verifiedBadge}>
-              <Sparkles size={10} color={colors.gold} strokeWidth={2.4} style={{ marginRight: 3 }} />
-              <ShieldCheck size={11} color={colors.gold} strokeWidth={2.2} />
-              <Text style={styles.verifiedText}>Verified Title</Text>
+              <ShieldCheck size={11} color="#059669" strokeWidth={2.4} />
+              <Text style={styles.verifiedText}>Verified</Text>
             </View>
           )}
         </View>
@@ -283,33 +282,34 @@ const styles = StyleSheet.create({
   },
   priceText: {
     fontFamily: colors.fontFamily,
-    fontSize: 16,
-    fontWeight: '800',
-    color: colors.primary,
+    fontSize: 14.5,
+    fontWeight: '600',
+    color: '#0F172A',
     marginTop: 4,
   },
   metaRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     marginTop: 6,
-    gap: 6,
+    gap: 5,
   },
   metaItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceSoft,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 8,
+    backgroundColor: '#F8FAFC',
+    paddingHorizontal: 6,
+    paddingVertical: 2.5,
+    borderRadius: 6,
     borderWidth: 1,
-    borderColor: colors.borderLight,
+    borderColor: '#E2E8F0',
   },
   metaText: {
     fontFamily: colors.fontFamily,
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.textSecondary,
-    marginLeft: 4,
+    fontSize: 10,
+    fontWeight: '500',
+    color: '#475569',
+    marginLeft: 3,
   },
   badge: {
     position: 'absolute',
@@ -330,17 +330,17 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   verticalCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     overflow: 'hidden',
-    shadowColor: colors.shadowColor,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 4,
-    marginBottom: 16,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+    marginBottom: 14,
     borderWidth: 1,
-    borderColor: colors.borderLight,
+    borderColor: '#E2E8F0',
   },
   imageContainer: {
     position: 'relative',
@@ -372,37 +372,32 @@ const styles = StyleSheet.create({
   },
   verifiedBadge: {
     position: 'absolute',
-    bottom: 10,
-    left: 10,
+    bottom: 8,
+    right: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: colors.borderGold,
-    shadowColor: colors.gold,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 2,
+    borderColor: '#E2E8F0',
   },
   verifiedText: {
     fontFamily: colors.fontFamily,
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.goldDark,
+    fontSize: 9.5,
+    fontWeight: '600',
+    color: '#0F172A',
     marginLeft: 3,
   },
   cardContent: {
-    padding: 14,
+    padding: 12,
   },
   verticalTitle: {
     fontFamily: colors.fontFamily,
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.textPrimary,
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: '#0F172A',
   },
   priceRow: {
     flexDirection: 'row',

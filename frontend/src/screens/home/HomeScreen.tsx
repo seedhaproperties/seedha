@@ -1783,15 +1783,15 @@ const styles = StyleSheet.create({
   recommendedTitle: {
     fontFamily: 'Plus Jakarta Sans',
     fontSize: 14,
-    fontWeight: '700',
-    color: '#000000',
+    fontWeight: '600',
+    color: '#0F172A',
     flex: 1,
     marginRight: 6,
   },
   recPriceText: {
     fontFamily: 'Plus Jakarta Sans',
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#000000',
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#0F172A',
   },
 });

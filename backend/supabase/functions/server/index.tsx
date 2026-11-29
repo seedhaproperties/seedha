@@ -1,3 +1,4 @@
+// @ts-nocheck — Deno Supabase Edge Function (uses npm:hono & Deno global)
 import { Hono } from "npm:hono";
 import { cors } from "npm:hono/cors";
 import { logger } from "npm:hono/logger";
