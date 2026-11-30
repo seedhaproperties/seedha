@@ -1,8 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import Svg, { Path, Circle } from 'react-native-svg';
-
-import colors from '../theme/colors';
+import { View, Text, StyleSheet, Image, StyleProp, ViewStyle } from 'react-native';
 
 interface Props {
   size?: 'sm' | 'md' | 'lg';
@@ -10,34 +7,25 @@ interface Props {
 }
 
 interface MarkProps {
-  size?: 'default' | 'nav';
+  size?: 'default' | 'nav' | 'sm' | 'lg';
+  dimension?: number;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function SeedhaMark({ size = 'default' }: MarkProps) {
+export function SeedhaMark({ size = 'default', dimension, style }: MarkProps) {
   const isNav = size === 'nav';
-  const dim = isNav ? 48 : 40;
-  const radius = isNav ? 16 : 12;
+  const isSm = size === 'sm';
+  const isLg = size === 'lg';
+  const dim = dimension ?? (isNav ? 48 : isSm ? 32 : isLg ? 56 : 40);
+  const radius = Math.round(dim * 0.28);
 
   return (
-    <View style={[styles.markContainer, { width: dim, height: dim, borderRadius: radius }]}>
-      <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-        {/* House outline */}
-        <Path
-          d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10.5z"
-          stroke="#FFFFFF"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Handshake inside house */}
-        <Path
-          d="M8.5 13.5l2 2 4.5-4.5"
-          stroke="#FFFFFF"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </Svg>
+    <View style={[styles.markContainer, { width: dim, height: dim, borderRadius: radius }, style]}>
+      <Image
+        source={require('../../assets/logo_mark.png')}
+        style={{ width: dim, height: dim, borderRadius: radius }}
+        resizeMode="contain"
+      />
     </View>
   );
 }
@@ -61,9 +49,10 @@ export default function SeedhaLogo({ size = 'md', light = false }: Props) {
 
 const styles = StyleSheet.create({
   markContainer: {
-    backgroundColor: '#000000',
+    backgroundColor: '#0A0A14',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   logoRow: {
     flexDirection: 'row',
