@@ -204,6 +204,7 @@ export class AuthService {
         email: newUser.email,
         phone: newUser.phone,
         role: newUser.role,
+        avatarUrl: newUser.avatarUrl || null,
       },
       ...tokens,
     };
@@ -232,6 +233,7 @@ export class AuthService {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        avatarUrl: user.avatarUrl || null,
       },
       ...tokens,
     };
@@ -391,6 +393,7 @@ export class AuthService {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        avatarUrl: user.avatarUrl || null,
       },
       ...tokens,
     };
@@ -459,6 +462,7 @@ export class AuthService {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        avatarUrl: user.avatarUrl || null,
       },
       ...tokens,
     };
@@ -678,6 +682,7 @@ export class AuthService {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        avatarUrl: user.avatarUrl || null,
       },
       ...tokens,
     };
@@ -727,6 +732,7 @@ export class AuthService {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        avatarUrl: user.avatarUrl || null,
       },
       ...tokens,
     };

@@ -472,6 +472,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         email: userData.email || '',
         city: userData.city || '',
         role: (userData.role as UserRole) || 'USER',
+        avatarUrl: (userData as any).avatarUrl || null,
       };
       completeAuth(normalizedUser, authToken);
     },

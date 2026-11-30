@@ -100,6 +100,17 @@ const SAMPLE_FLATMATE_PROPERTIES: FlatmateProperty[] = [
     image: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=600&h=400&fit=crop&auto=format',
     verified: false,
   },
+  {
+    id: 'fm-prop-4',
+    title: 'High-Rise Shared Room Flatmate',
+    location: 'Financial District, Gachibowli',
+    city: 'Hyderabad',
+    price: 14000,
+    priceLabel: '₹14,000/month',
+    roomType: 'Shared room',
+    image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&h=400&fit=crop&auto=format',
+    verified: true,
+  },
 ];
 
 export default function FlatmatesScreen() {
@@ -292,6 +303,9 @@ export default function FlatmatesScreen() {
   }, [selectedTab, selectedLocation, searchQuery, selectedSort, flatmatesFilters]);
 
   const handleCardPress = (item: FlatmateProperty) => {
+    // If live property data is available from backend, use it directly
+    const base = item.baseProperty;
+
     // Find matching rental or property in the same location
     const matchingProperty =
       properties.find((p) => p.listingType === 'rent' && p.location.toLowerCase().includes(item.city.toLowerCase())) ||
@@ -301,6 +315,7 @@ export default function FlatmatesScreen() {
 
     const detailProp: Property = {
       ...matchingProperty,
+      ...(base || {}),
       id: item.id,
       title: item.title,
       location: item.location,
@@ -308,23 +323,25 @@ export default function FlatmatesScreen() {
       price: item.price,
       priceLabel: item.priceLabel,
       image: item.image,
-      images: [item.image, ...(matchingProperty.images ? matchingProperty.images.slice(1) : [])],
+      images: base?.images && base.images.length > 0 ? base.images : [item.image, ...(matchingProperty.images ? matchingProperty.images.slice(1) : [])],
       verified: item.verified,
       listingType: 'rent',
-      propertyType: item.title.toLowerCase().includes('house') ? 'house' : 'apartment',
-      bedrooms: item.title.includes('3 BHK') ? 3 : item.title.includes('2 BHK') ? 2 : 2,
-      bathrooms: 2,
-      area: 1200,
-      floor: 'Ground',
-      totalFloors: 2,
-      facing: 'North-East',
-      yearBuilt: 2024,
-      furnishing: 'semi-furnished',
-      parking: true,
-      deposit: item.price * 3,
-      maintenance: 1500,
-      amenities: ['Parking', 'Water Supply', 'Power Backup', 'Garden', 'Security'],
-      description: 'Spacious 2 BHK independent house in a peaceful residential area of Gajuwaka. Perfect for families. Close to schools, hospitals and markets.',
+      propertyType: base?.propertyType || (item.title.toLowerCase().includes('house') ? 'house' : 'apartment'),
+      bedrooms: base?.bedrooms || (item.title.includes('3 BHK') ? 3 : item.title.includes('2 BHK') ? 2 : 2),
+      bathrooms: base?.bathrooms || 2,
+      area: base?.area || 1200,
+      floor: (base as any)?.floor || 'Ground',
+      totalFloors: (base as any)?.totalFloors || 2,
+      facing: (base as any)?.facing || 'North-East',
+      yearBuilt: (base as any)?.yearBuilt || 2024,
+      furnishing: (base as any)?.furnishing || 'semi-furnished',
+      parking: base?.parking !== undefined ? base.parking : true,
+      deposit: base?.deposit || item.price * 3,
+      maintenance: base?.maintenance !== undefined ? base.maintenance : 1500,
+      amenities: base?.amenities && base.amenities.length > 0 ? base.amenities : ['Parking', 'Water Supply', 'Power Backup', 'Garden', 'Security'],
+      description: base?.description || 'Spacious room in a well-connected residential society with modern amenities and verified flatmates.',
+      ownerName: item.ownerName || base?.ownerName || matchingProperty.ownerName,
+      ownerPhone: item.ownerPhone || (base as any)?.ownerPhone || matchingProperty.ownerPhone,
     };
 
     push({ name: 'propertyDetail', params: { property: detailProp, flow: 'flatmates' } });

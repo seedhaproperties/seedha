@@ -92,10 +92,23 @@ const POPULAR_LOCATIONS = [
 ];
 
 export default function HomeScreen() {
-  const { push, savedIds, toggleSaved, notifications, setTab, isAuthenticated, requireAuth, user } = useApp();
+  const { push, savedIds, toggleSaved, notifications, setTab, isAuthenticated, requireAuth, user, refreshUserProfile } = useApp();
   const [activeCategory, setActiveCategory] = useState('buy');
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const [liveProperties, setLiveProperties] = useState<Property[]>(properties);
+  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
+
+  // Sync latest user profile on mount if authenticated
+  useEffect(() => {
+    if (isAuthenticated && refreshUserProfile) {
+      refreshUserProfile().catch(() => {});
+    }
+  }, [isAuthenticated, refreshUserProfile]);
+
+  // Reset avatar image error status when avatar URL changes
+  useEffect(() => {
+    setAvatarLoadFailed(false);
+  }, [user?.avatarUrl]);
 
   useEffect(() => {
     let isMounted = true;
@@ -278,30 +291,41 @@ export default function HomeScreen() {
     >
       {/* ── 1. Header Bar ── */}
       <View style={styles.header}>
-        {/* Left: Menu & Seedha Properties Brand */}
+        {/* Left: Hamburger Menu */}
         <View style={styles.headerLeft}>
           <TouchableOpacity
             style={styles.menuButton}
             onPress={() => push({ name: 'landing' })}
             activeOpacity={0.7}
+            accessibilityLabel="Open navigation menu"
+            accessibilityRole="button"
           >
-            <Menu size={20} color="#000000" strokeWidth={2.2} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.brandContainer}
-            onPress={() => setTab('home')}
-            activeOpacity={0.8}
-          >
-            <View style={styles.logoBadge}>
-              <House size={13} color="#FFFFFF" strokeWidth={2.4} />
-            </View>
-            <View style={styles.brandTextStack}>
-              <Text style={styles.brandTitle}>Seedha</Text>
-              <Text style={styles.brandSubtitle}>PROPERTIES</Text>
-            </View>
+            <Menu size={24} color="#000000" strokeWidth={2.4} />
           </TouchableOpacity>
         </View>
+
+        {/* Center: Complete Seedha Properties branding (Logo + Brand Text) */}
+        <TouchableOpacity
+          style={styles.headerCenter}
+          onPress={() => setTab('home')}
+          activeOpacity={0.8}
+          accessibilityLabel="Seedha Properties Home"
+          accessibilityRole="button"
+        >
+          <View style={styles.brandContainer}>
+            <View style={styles.logoBadge}>
+              <Image
+                source={require('../../../assets/logo_mark.png')}
+                style={styles.logoImage}
+                resizeMode="contain"
+              />
+            </View>
+            <View style={styles.brandTextStack}>
+              <Text style={styles.brandTitle} numberOfLines={1}>Seedha</Text>
+              <Text style={styles.brandSubtitle} numberOfLines={1}>PROPERTIES</Text>
+            </View>
+          </View>
+        </TouchableOpacity>
 
         {/* Right: Notifications & Profile Avatar */}
         <View style={styles.headerRight}>
@@ -309,6 +333,8 @@ export default function HomeScreen() {
             style={styles.notifButton}
             onPress={() => push({ name: 'notifications' })}
             activeOpacity={0.8}
+            accessibilityLabel="Notifications"
+            accessibilityRole="button"
           >
             <Bell size={18} color="#1A1C1A" strokeWidth={2.2} />
             {notifications > 0 && <View style={styles.notifDot} />}
@@ -324,19 +350,26 @@ export default function HomeScreen() {
               }
             }}
             activeOpacity={0.8}
+            accessibilityLabel="User profile"
+            accessibilityRole="button"
           >
             {isAuthenticated && user ? (
-              user.avatarUrl ? (
-                <SafeImage
+              user.avatarUrl && !avatarLoadFailed ? (
+                <Image
                   source={{ uri: user.avatarUrl }}
                   style={styles.avatarImg}
                   resizeMode="cover"
+                  onError={() => setAvatarLoadFailed(true)}
                 />
-              ) : (
+              ) : user.name && user.name.trim().length > 0 ? (
                 <View style={styles.avatarInitialsBox}>
                   <Text style={styles.avatarInitialsText}>
-                    {(user.name || 'U').charAt(0).toUpperCase()}
+                    {user.name.trim().charAt(0).toUpperCase()}
                   </Text>
+                </View>
+              ) : (
+                <View style={styles.defaultAvatarBox}>
+                  <User size={18} color="#0F172A" strokeWidth={2.2} />
                 </View>
               )
             ) : (
@@ -1045,41 +1078,58 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     height: 64,
     backgroundColor: '#FFFFFF',
+    position: 'relative',
   },
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    justifyContent: 'flex-start',
+    minWidth: 40,
+    zIndex: 2,
   },
   menuButton: {
     width: 40,
     height: 40,
-    borderRadius: 9999,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  headerCenter: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    zIndex: 1,
   },
   brandContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
   },
   logoBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: 7,
-    backgroundColor: '#000000',
-    borderWidth: 1,
-    borderColor: '#262626',
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: '#0A0A14',
+    overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
+    flexShrink: 0,
+  },
+  logoImage: {
+    width: '100%',
+    height: '100%',
   },
   brandTextStack: {
     flexDirection: 'row',
     alignItems: 'baseline',
     gap: 5,
+    flexShrink: 1,
   },
   brandTitle: {
     fontFamily: 'Plus Jakarta Sans',
@@ -1098,33 +1148,37 @@ const styles = StyleSheet.create({
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'flex-end',
+    gap: 10,
+    zIndex: 2,
   },
   notifButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 9999,
-    backgroundColor: '#F4F3F0',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#F1F5F9',
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
   },
   notifDot: {
     position: 'absolute',
-    top: 11,
-    right: 11,
-    width: 8,
-    height: 8,
+    top: 9,
+    right: 9,
+    width: 7,
+    height: 7,
     borderRadius: 9999,
-    backgroundColor: '#863838',
-    borderWidth: 2,
-    borderColor: '#FAF9F6',
+    backgroundColor: '#EF4444',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   profileAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 9999,
-    backgroundColor: '#09130E',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#F1F5F9',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1138,10 +1192,17 @@ const styles = StyleSheet.create({
   },
   avatarInitialsText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
   },
   guestAvatarBox: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#F1F5F9',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  defaultAvatarBox: {
     width: '100%',
     height: '100%',
     backgroundColor: '#F1F5F9',
