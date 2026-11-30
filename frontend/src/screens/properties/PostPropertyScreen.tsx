@@ -1175,20 +1175,14 @@ export default function PostPropertyScreen() {
             </View>
           </View>
 
-          {/* Dark Hero Card */}
+          {/* Dark Hero Card (Matching Rental Agreement Gradient Card) */}
           <View style={styles.heroCard}>
-            <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
-              <Defs>
-                <LinearGradient id="heroCardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <Stop offset="0%" stopColor="#0B0C0E" />
-                  <Stop offset="45%" stopColor="#1B1D20" />
-                  <Stop offset="100%" stopColor="#373B41" />
-                </LinearGradient>
-              </Defs>
-              <Rect width="100%" height="100%" rx={22} fill="url(#heroCardGrad)" />
-            </Svg>
+            <View style={styles.heroBottomGlow} />
+            <View style={styles.heroCircleDecoration} />
             <View style={styles.heroContent}>
-              <Store size={26} color="#FFFFFF" strokeWidth={2} />
+              <View style={styles.heroIconBox}>
+                <Store size={22} color="#FFFFFF" strokeWidth={2} />
+              </View>
               <Text style={styles.heroTitle}>Reach genuine buyers, tenants and flatmates</Text>
               <Text style={styles.heroSubtitle}>
                 Create a detailed listing, preview it and submit it for review.
@@ -2803,54 +2797,56 @@ export default function PostPropertyScreen() {
           {((mode !== 'commercial' && mode !== 'pg' && step === 4) ||
             (mode === 'commercial' && step === 5)) && (
               <View style={styles.stepFormContent}>
-                <Text style={styles.fieldLabel}>Amenities</Text>
-                <View style={styles.amenityWrap}>
-                  {amenitiesList.map(a => {
-                    const selected = form.amenities.includes(a);
-                    return (
-                      <TouchableOpacity
-                        key={a}
-                        onPress={() =>
-                          setForm(f => ({
-                            ...f,
-                            amenities: selected
-                              ? f.amenities.filter(x => x !== a)
-                              : [...f.amenities, a],
-                          }))
-                        }
-                        style={[styles.amenityChip, selected && styles.amenityChipSelected]}
-                        activeOpacity={0.75}
-                      >
-                        <Text
-                          style={[styles.amenityText, selected && styles.amenityTextSelected]}
+                <View style={styles.amenitySectionCard}>
+                  <Text style={styles.fieldLabel}>Amenities</Text>
+                  <View style={styles.amenityWrap}>
+                    {amenitiesList.map(a => {
+                      const selected = form.amenities.includes(a);
+                      return (
+                        <TouchableOpacity
+                          key={a}
+                          onPress={() =>
+                            setForm(f => ({
+                              ...f,
+                              amenities: selected
+                                ? f.amenities.filter(x => x !== a)
+                                : [...f.amenities, a],
+                            }))
+                          }
+                          style={[styles.amenityChip, selected && styles.amenityChipSelected]}
+                          activeOpacity={0.75}
                         >
-                          {a}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
+                          <Text
+                            style={[styles.amenityText, selected && styles.amenityTextSelected]}
+                          >
+                            {a}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
 
-                {/* Add another amenity */}
-                <View style={styles.addAmenitySection}>
-                  <Text style={styles.fieldLabel}>Add another amenity</Text>
-                  <View style={styles.addAmenityRow}>
-                    <TextInput
-                      style={styles.addAmenityInput}
-                      placeholder="Type an amenity"
-                      placeholderTextColor="#9CA3AF"
-                      value={customAmenity}
-                      onChangeText={setCustomAmenity}
-                      onSubmitEditing={handleAddAmenity}
-                      returnKeyType="done"
-                    />
-                    <TouchableOpacity
-                      style={styles.addAmenityBtn}
-                      onPress={handleAddAmenity}
-                      activeOpacity={0.8}
-                    >
-                      <Text style={styles.addAmenityBtnText}>Add</Text>
-                    </TouchableOpacity>
+                  {/* Add another amenity */}
+                  <View style={styles.addAmenitySection}>
+                    <Text style={styles.fieldLabel}>Add another amenity</Text>
+                    <View style={styles.addAmenityRow}>
+                      <TextInput
+                        style={styles.addAmenityInput}
+                        placeholder="Type an amenity"
+                        placeholderTextColor="#9CA3AF"
+                        value={customAmenity}
+                        onChangeText={setCustomAmenity}
+                        onSubmitEditing={handleAddAmenity}
+                        returnKeyType="done"
+                      />
+                      <TouchableOpacity
+                        style={styles.addAmenityBtn}
+                        onPress={handleAddAmenity}
+                        activeOpacity={0.8}
+                      >
+                        <Text style={styles.addAmenityBtnText}>Add</Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 </View>
               </View>
@@ -4049,7 +4045,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: Platform.OS === 'android' ? 24 : 12,
+    paddingTop: 8,
     paddingBottom: 16,
   },
   sheetBackCircle: {
@@ -4082,28 +4078,58 @@ const styles = StyleSheet.create({
   },
   heroCard: {
     marginHorizontal: 16,
-    borderRadius: 22,
+    backgroundColor: '#0B0D12',
+    borderRadius: 24,
     padding: 22,
     overflow: 'hidden',
     marginBottom: 16,
     position: 'relative',
-    minHeight: 160,
     justifyContent: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
     shadowRadius: 8,
     elevation: 3,
+    ...Platform.select({
+      web: {
+        backgroundImage: 'linear-gradient(180deg, #000000 0%, #1F242D 65%, #3B4049 100%)',
+      } as any,
+    }),
+  },
+  heroBottomGlow: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '55%',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  heroCircleDecoration: {
+    position: 'absolute',
+    top: -45,
+    right: -45,
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  heroIconBox: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   heroContent: {
     zIndex: 2,
   },
   heroTitle: {
-    fontSize: 20,
+    fontSize: 21,
     fontWeight: '700',
     color: '#FFFFFF',
-    marginTop: 14,
-    lineHeight: 26,
+    marginTop: 18,
+    lineHeight: 27,
     letterSpacing: -0.2,
   },
   heroSubtitle: {
@@ -4160,7 +4186,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: Platform.OS === 'android' ? 20 : 10,
+    paddingTop: 8,
     paddingBottom: 14,
     backgroundColor: '#ECEEF5',
   },
@@ -4518,26 +4544,35 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '600',
   },
-  amenityWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginTop: 8,
-  },
-  amenityChip: {
-    height: 38,
-    borderRadius: 19,
-    paddingHorizontal: 18,
+  amenitySectionCard: {
     backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: 20,
+    padding: 16,
     borderWidth: 1,
     borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
     elevation: 2,
+  },
+  amenityWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    rowGap: 10,
+    marginTop: 10,
+    marginBottom: 8,
+  },
+  amenityChip: {
+    height: 38,
+    borderRadius: 19,
+    paddingHorizontal: 16,
+    backgroundColor: '#F8FAFC',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
   },
   amenityChipSelected: {
     backgroundColor: '#000000',

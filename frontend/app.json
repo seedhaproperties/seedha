@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#15100E"
+      "backgroundColor": "#0A0A14"
     },
     "ios": {
       "supportsTablet": true,
@@ -20,7 +20,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#15100E"
+        "backgroundColor": "#0A0A14"
       },
       "package": "com.muralikrishnasaripilli.seedhaproperties",
       "googleServicesFile": "./google-services.json"
