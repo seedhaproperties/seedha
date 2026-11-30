@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Platform,
   Modal,
+  ActivityIndicator,
 } from 'react-native';
 import {
   ChevronLeft,
@@ -22,10 +23,14 @@ import {
   LocateFixed,
   BedDouble,
   Utensils,
+  MessageSquare,
+  Compass,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../context/AppContext';
 import type { Property } from '../../types';
+import { api } from '../../services/api';
+import { userSocket } from '../../services/socket';
 
 type SortOption = 'relevance' | 'price_asc' | 'price_desc' | 'newest';
 
@@ -251,8 +256,79 @@ export default function PgHostelsScreen() {
   const [showSortModal, setShowSortModal] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
 
+  // Live Backend State & Geolocation
+  const [liveListings, setLiveListings] = useState<PgListing[]>([]);
+  const [isFetchingLive, setIsFetchingLive] = useState(false);
+  const [selectedRadius, setSelectedRadius] = useState<number>(9999);
+  const [currentCoords, setCurrentCoords] = useState<{ latitude: number; longitude: number }>({
+    latitude: 17.4401,
+    longitude: 78.3489,
+  });
+
+  // Auto-detect geolocation
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setCurrentCoords({
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+          });
+        },
+        () => {},
+        { enableHighAccuracy: true, timeout: 5000 }
+      );
+    }
+  }, []);
+
+  // Fetch real-time PG/Hostel properties from backend Supabase PostgreSQL
+  useEffect(() => {
+    let isMounted = true;
+    const fetchLivePgs = async () => {
+      try {
+        setIsFetchingLive(true);
+        const res = await api.properties.list({
+          type: 'pg',
+          userLat: currentCoords.latitude,
+          userLng: currentCoords.longitude,
+          radiusKm: selectedRadius,
+          city: selectedLocation !== 'All' ? selectedLocation : undefined,
+        });
+        const list = Array.isArray(res) ? res : res?.data || [];
+        if (isMounted && list.length > 0) {
+          setLiveListings(list as any);
+        }
+      } catch (err) {
+        console.warn('Live PG properties fetch notice:', err);
+      } finally {
+        if (isMounted) setIsFetchingLive(false);
+      }
+    };
+    fetchLivePgs();
+
+    userSocket.connect();
+    const unsub = userSocket.onStatusUpdated((event) => {
+      if (event.status === 'PUBLISHED' || event.status === 'REJECTED') {
+        fetchLivePgs();
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      unsub();
+    };
+  }, [currentCoords.latitude, currentCoords.longitude, selectedRadius, selectedLocation]);
+
+  // Merge live backend listings with offline catalog
+  const combinedListings = useMemo(() => {
+    if (liveListings.length === 0) return PG_HOSTEL_LISTINGS;
+    const existingIds = new Set(liveListings.map((p) => p.id));
+    const offlineUnique = PG_HOSTEL_LISTINGS.filter((p) => !existingIds.has(p.id));
+    return [...liveListings, ...offlineUnique];
+  }, [liveListings]);
+
   const filteredListings = useMemo(() => {
-    return PG_HOSTEL_LISTINGS.filter((item) => {
+    return combinedListings.filter((item) => {
       if (selectedTab !== 'All' && item.pgCategory !== selectedTab) {
         return false;
       }
@@ -270,7 +346,7 @@ export default function PgHostelsScreen() {
         const match =
           item.title.toLowerCase().includes(q) ||
           item.location.toLowerCase().includes(q) ||
-          item.pgCategory.toLowerCase().includes(q);
+          (item.pgCategory && item.pgCategory.toLowerCase().includes(q));
         if (!match) return false;
       }
 
@@ -281,15 +357,13 @@ export default function PgHostelsScreen() {
       if (selectedSort === 'newest') return (b.yearBuilt || 2024) - (a.yearBuilt || 2024);
       return 0;
     });
-  }, [selectedTab, selectedLocation, searchQuery, selectedSort]);
+  }, [combinedListings, selectedTab, selectedLocation, searchQuery, selectedSort]);
 
   const activeSortLabel =
     SORT_OPTIONS.find((o) => o.value === selectedSort)?.label || 'Relevance';
 
-  const getBadgeBg = (cat: PgListing['pgCategory']) => {
-    if (cat === 'Girls PG') return '#DB2777';
-    if (cat === 'Co-living') return '#7C3AED';
-    return '#2563EB';
+  const getBadgeBg = (_cat: PgListing['pgCategory']) => {
+    return 'rgba(15, 23, 42, 0.85)';
   };
 
   return (
@@ -377,6 +451,28 @@ export default function PgHostelsScreen() {
             {selectedLocation === 'All' ? 'location' : selectedLocation}
           </Text>
         </TouchableOpacity>
+      </View>
+
+      {/* ── Radius Selection Bar ── */}
+      <View style={styles.radiusRow}>
+        <Compass size={14} color="#64748B" strokeWidth={2} />
+        <Text style={styles.radiusLabel}>Radius:</Text>
+        {[30, 60, 100].map((r) => {
+          const isSelected = selectedRadius === r;
+          return (
+            <TouchableOpacity
+              key={r}
+              onPress={() => setSelectedRadius(r)}
+              style={[styles.radiusPill, isSelected && styles.radiusPillActive]}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.radiusPillText, isSelected && styles.radiusPillTextActive]}>
+                {r} km
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+        {isFetchingLive && <ActivityIndicator size="small" color="#0F172A" style={{ marginLeft: 6 }} />}
       </View>
 
       {/* ── Grid Listings ── */}
@@ -482,6 +578,27 @@ export default function PgHostelsScreen() {
                           <Text style={[styles.metaText, { color: '#059669' }]}>Food</Text>
                         </View>
                       )}
+                    </View>
+
+                    <View style={styles.cardActionsRow}>
+                      {(item as any).distanceLabel ? (
+                        <Text style={styles.distanceTag} numberOfLines={1}>
+                          {(item as any).distanceLabel}
+                        </Text>
+                      ) : (
+                        <View />
+                      )}
+                      <TouchableOpacity
+                        style={styles.chatOwnerBtn}
+                        onPress={(e) => {
+                          e.stopPropagation?.();
+                          push({ name: 'chat', params: { property: item } });
+                        }}
+                        activeOpacity={0.8}
+                      >
+                        <MessageSquare size={11} color="#FFFFFF" strokeWidth={2.2} />
+                        <Text style={styles.chatOwnerBtnText}>Chat</Text>
+                      </TouchableOpacity>
                     </View>
                   </View>
                 </TouchableOpacity>
@@ -771,19 +888,22 @@ const styles = StyleSheet.create({
   card: {
     width: '48.2%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 16,
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
     shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 2,
+    marginBottom: 4,
   },
   cardImageContainer: {
     width: '100%',
-    height: 126,
+    height: 124,
     position: 'relative',
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#F1F5F9',
   },
   cardImage: {
     width: '100%',
@@ -799,8 +919,8 @@ const styles = StyleSheet.create({
   },
   pgBadgeText: {
     color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 9.5,
+    fontWeight: '600',
   },
   heartCircle: {
     position: 'absolute',
@@ -826,16 +946,16 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   verifiedText: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 9.5,
+    fontWeight: '600',
     color: '#0F172A',
   },
   cardContent: {
     padding: 11,
   },
   cardTitle: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12.5,
+    fontWeight: '600',
     color: '#0F172A',
     marginBottom: 4,
   },
@@ -851,8 +971,8 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   cardPrice: {
-    fontSize: 13.5,
-    fontWeight: '800',
+    fontSize: 13,
+    fontWeight: '600',
     color: '#0F172A',
     marginBottom: 6,
   },
@@ -962,5 +1082,66 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  radiusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    marginBottom: 10,
+    gap: 8,
+  },
+  radiusLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#64748B',
+  },
+  radiusPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
+    backgroundColor: '#F1F5F9',
+  },
+  radiusPillActive: {
+    backgroundColor: '#0F172A',
+  },
+  radiusPillText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  radiusPillTextActive: {
+    color: '#FFFFFF',
+  },
+  cardActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+  },
+  distanceTag: {
+    fontSize: 10,
+    fontWeight: '500',
+    color: '#475569',
+    backgroundColor: '#F1F5F9',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  chatOwnerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: '#0F172A',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  chatOwnerBtnText: {
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
 });

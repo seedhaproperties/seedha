@@ -16,7 +16,7 @@ export interface GoogleAuthResult {
 }
 
 const DEFAULT_WEB_CLIENT_ID =
-  '557082409167-jb1ni7kc4e2eua2l93sshfn0hvk8m5r4.apps.googleusercontent.com';
+  '258337837438-lhqp7g0e4p650fvhb1tkrvr8uucile21.apps.googleusercontent.com';
 
 /**
  * Returns the Web Client ID used for native and backend ID-token verification
@@ -214,14 +214,23 @@ export async function startGoogleSignIn(): Promise<GoogleAuthResult> {
               error_callback: (err: any) => {
                 clearTimeout(popupTimeout);
                 if (err?.type === 'popup_closed') {
-                  safeResolve({ success: false, canceled: true });
+                  safeResolve({
+                    success: false,
+                    canceled: true,
+                    error:
+                      typeof window !== 'undefined'
+                        ? `Google Sign-In closed. If you saw "Error 400: origin_mismatch", add "${window.location.origin}" to Authorized JavaScript Origins in Google Cloud Console, or log in with Mobile/Email OTP below.`
+                        : 'Google Sign-In was closed. Please try Mobile or Email OTP.',
+                  });
                 } else {
-                    safeResolve({
-                      success: false,
-                      error: err?.message || 'Google Sign-In window was closed',
-                    });
-          }
-                },
+                  safeResolve({
+                    success: false,
+                    error:
+                      err?.message ||
+                      'Google Sign-In window encountered an error. Please try Mobile OTP or Password.',
+                  });
+                }
+              },
       });
 
       tokenClient.requestAccessToken({ prompt: 'select_account' });
@@ -325,4 +334,30 @@ try {
     error: err.message || 'Failed to initialize Native Google Sign-In prompt',
   };
 }
+}
+
+/**
+ * Safely signs out the native Google Sign-In session if available.
+ * Disables auto-select on web and clears Google Play Services credential cache on Android.
+ */
+export async function signOutGoogle(): Promise<void> {
+  if (Platform.OS === 'web') {
+    try {
+      const google = (window as any).google;
+      if (google?.accounts?.id?.disableAutoSelect) {
+        google.accounts.id.disableAutoSelect();
+      }
+    } catch {}
+    return;
+  }
+
+  const nitro = getNitroGoogleSignIn();
+  if (nitro?.GoogleOneTapSignIn?.signOut) {
+    try {
+      await nitro.GoogleOneTapSignIn.signOut();
+      console.log('[GoogleAuth] Native Google session signed out successfully');
+    } catch (err: any) {
+      console.warn('[GoogleAuth] Native Google signOut notice:', err?.message || err);
+    }
+  }
 }

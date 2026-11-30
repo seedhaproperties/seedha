@@ -21,6 +21,7 @@ export interface Property {
   description: string;
   ownerName: string;
   ownerAvatar: string;
+  ownerPhone?: string;
   ownerType: 'owner' | 'builder' | 'agent';
   possessionDate?: string;
   furnishing: 'unfurnished' | 'semi-furnished' | 'fully-furnished';
@@ -93,22 +94,31 @@ export type ScreenName =
   | 'helpSupport'
   | 'accountSettings'
   | 'privacySecurity'
+<<<<<<< HEAD
   | 'buyProperties'
+=======
+>>>>>>> origin/feature/murali
   | 'rentHomes'
   | 'commercialSpaces'
   | 'pgHostels'
   | 'flatmates'
+<<<<<<< HEAD
   | 'ownerVerification'
+=======
+>>>>>>> origin/feature/murali
   | 'adminPortal'
   | 'visitRating';
 
 export type AdminCategory =
   | 'flat_building'
+  | 'buy_sell'
   | 'rent'
   | 'commercial'
+  | 'pg_hostel'
   | 'property_management'
   | 'home_loan'
   | 'rental_agreement'
+  | 'rental_agreements'
   | 'owner_background';
 
 export interface AdminItem {

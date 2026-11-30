@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 
 export const getHost = () => {
-  if (typeof window !== 'undefined' && window.location?.hostname) {
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location?.hostname) {
     return window.location.hostname;
   }
   const hostUri = Constants.expoConfig?.hostUri || (Constants as any).manifest2?.extra?.expoClient?.hostUri;
@@ -15,23 +15,29 @@ export const getHost = () => {
   return '192.168.31.145';
 };
 
+export const PRODUCTION_API_URL = 'https://seedha-backend-hpol.onrender.com/api/v1';
+
 export const getApiBaseUrl = () => {
+  // 1. Explicit environment variable takes top precedence
   if (process.env.EXPO_PUBLIC_API_URL && process.env.EXPO_PUBLIC_API_URL.trim() !== '') {
-    return process.env.EXPO_PUBLIC_API_URL.replace(/\/+$/, '');
+    const raw = process.env.EXPO_PUBLIC_API_URL.replace(/\/+$/, '');
+    if (raw.includes('localhost') || raw.includes('127.0.0.1')) {
+      const host = getHost();
+      return raw.replace('localhost', host).replace('127.0.0.1', host);
+    }
+    return raw;
   }
-  if (typeof window !== 'undefined' && window.location?.hostname) {
+
+  // 2. Web browser on localhost: connect to local backend only if local flag is active
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location?.hostname) {
     const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (isLocal && window.location.port !== '4000') {
+    if (isLocal && process.env.EXPO_PUBLIC_USE_LOCAL_BACKEND === 'true') {
       return `http://${window.location.hostname}:4000/api/v1`;
     }
-    return `${window.location.origin}/api/v1`;
   }
-  const hostUri = Constants.expoConfig?.hostUri || (Constants as any).manifest2?.extra?.expoClient?.hostUri;
-  if (hostUri && hostUri.includes('exp.direct')) {
-    return `https://${hostUri}/api/v1`;
-  }
-  const host = getHost();
-  return `http://${host}:4000/api/v1`;
+
+  // 3. Fallback to production Render backend
+  return PRODUCTION_API_URL;
 };
 
 let currentAuthToken: string | null = null;
@@ -39,7 +45,7 @@ let currentAuthToken: string | null = null;
 if (typeof window !== 'undefined' && window.localStorage) {
   try {
     currentAuthToken = window.localStorage.getItem('seedha_auth_token');
-  } catch {}
+  } catch { }
 }
 
 export function setAuthToken(token: string | null) {
@@ -51,7 +57,7 @@ export function setAuthToken(token: string | null) {
       } else {
         window.localStorage.removeItem('seedha_auth_token');
       }
-    } catch {}
+    } catch { }
   }
 }
 
@@ -64,12 +70,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'bypass-tunnel-reminder': 'true',
+    'ngrok-skip-browser-warning': 'true',
     ...(currentAuthToken ? { Authorization: `Bearer ${currentAuthToken}` } : {}),
     ...((options.headers as Record<string, string>) || {}),
   };
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  // 35s timeout to gracefully accommodate Render cold starts & SMTP handshakes
+  const timeoutId = setTimeout(() => controller.abort(), 35000);
 
   try {
     const res = await fetch(url, { ...options, headers, signal: controller.signal });
@@ -198,7 +206,44 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ email }),
       }),
-    me: () => request<any>('/auth/me'),
+    me: async () => {
+      const token = getAuthToken();
+      if (!token || token === 'null' || token === 'undefined') {
+        return null;
+      }
+      try {
+        const res = await request<any>('/auth/me');
+        if (!res || res.authenticated === false) {
+          setAuthToken(null);
+          return null;
+        }
+        return res;
+      } catch (err: any) {
+        if (
+          err?.message?.includes('401') ||
+          err?.message?.includes('Unauthorized') ||
+          err?.message?.includes('expired')
+        ) {
+          setAuthToken(null);
+          return null;
+        }
+        return null;
+      }
+    },
+    updateProfile: (payload: any) =>
+      request<any>('/auth/me', {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      }),
+    uploadAvatar: (payload: { avatarUrl?: string; imageBase64?: string }) =>
+      request<any>('/auth/upload-avatar', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    deleteAvatar: () =>
+      request<any>('/auth/avatar', {
+        method: 'DELETE',
+      }),
     logout: () => {
       setAuthToken(null);
     },
@@ -206,25 +251,178 @@ export const api = {
     getToken: getAuthToken,
   },
 
-  // ── Properties (Buy, Rent, Commercial) ──
+  // ── Properties (Buy, Rent, Commercial, Flatmates, PG) ──
   properties: {
-    list: (params?: { type?: string; location?: string; city?: string; minPrice?: number; maxPrice?: number; bhk?: number }) => {
+    list: (params?: {
+      type?: string;
+      category?: string;
+      location?: string;
+      city?: string;
+      minPrice?: number;
+      maxPrice?: number;
+      bhk?: number;
+      radiusKm?: number;
+      pincode?: string;
+      userLat?: number;
+      userLng?: number;
+    }) => {
       const searchParams = new URLSearchParams();
-      if (params?.type) searchParams.append('type', params.type.toUpperCase());
+      const listingType = params?.type || params?.category;
+      if (listingType) searchParams.append('type', listingType.toUpperCase());
       if (params?.location) searchParams.append('location', params.location);
       if (params?.city) searchParams.append('city', params.city);
       if (params?.bhk) searchParams.append('bhk', String(params.bhk));
       if (params?.minPrice) searchParams.append('minPrice', String(params.minPrice));
       if (params?.maxPrice) searchParams.append('maxPrice', String(params.maxPrice));
+      if (params?.radiusKm) searchParams.append('radiusKm', String(params.radiusKm));
+      if (params?.pincode) searchParams.append('pincode', params.pincode);
+      if (params?.userLat) searchParams.append('userLat', String(params.userLat));
+      if (params?.userLng) searchParams.append('userLng', String(params.userLng));
       const q = searchParams.toString();
       return request<any>(`/properties${q ? `?${q}` : ''}`);
     },
+    getAll: (params?: any) => api.properties.list(params),
     get: (id: string) => request<any>(`/properties/${id}`),
     getOwner: (id: string) => request<any>(`/properties/${id}/owner`),
+    getMyProperties: async (userId?: string) => {
+      const q = userId ? `?userId=${encodeURIComponent(userId)}` : '';
+      try {
+        return await request<any>(`/properties/user/my-properties${q}`);
+      } catch (err: any) {
+        const msg = String(err?.message || '');
+        if (msg.includes('404') || msg.includes('Cannot GET')) {
+          try {
+            return await request<any>(`/properties/my-properties${q}`);
+          } catch {
+            return await request<any>(`/properties?ownerOnly=true${userId ? `&userId=${encodeURIComponent(userId)}` : ''}`);
+          }
+        }
+        throw err;
+      }
+    },
+    remove: (id: string) =>
+      request<any>(`/properties/${id}`, {
+        method: 'DELETE',
+      }),
+    uploadImage: (payload: { imageBase64?: string; imageUrl?: string; folder?: string }) =>
+      request<any>('/properties/upload-image', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    deleteImage: (propertyId: string, publicId: string) =>
+      request<any>(`/properties/${propertyId}/images?publicId=${encodeURIComponent(publicId)}`, {
+        method: 'DELETE',
+        body: JSON.stringify({ publicId }),
+      }),
     create: (data: any) =>
       request<any>('/properties', {
         method: 'POST',
         body: JSON.stringify(data),
+      }),
+    toggleSave: (id: string) =>
+      request<any>(`/properties/${id}/toggle-save`, {
+        method: 'POST',
+      }),
+    getMySaved: () => request<any[]>('/properties/my/saved'),
+    getLocationSuggestions: (query: string) =>
+      request<any[]>(`/properties/suggestions?query=${encodeURIComponent(query || '')}`),
+  },
+
+  // ── Payments & Transactions ──
+  payments: {
+    createOrder: (payload: {
+      amount: number;
+      purpose: string;
+      propertyId?: string;
+      customerName?: string;
+      customerPhone?: string;
+    }) =>
+      request<any>('/payments/create-order', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    verify: (payload: {
+      orderId: string;
+      paymentTxnId: string;
+      gateway: string;
+      amount: number;
+      purpose: string;
+      propertyId?: string;
+      customerName?: string;
+      customerPhone?: string;
+    }) =>
+      request<any>('/payments/verify', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    my: () => request<any[]>('/payments/my'),
+    all: () => request<any[]>('/payments/all'),
+    terms: () => request<any>('/payments/terms-and-conditions'),
+  },
+
+  // ── Chat & Webhooks ──
+  chat: {
+    send: (payload: {
+      propertyId: string;
+      text?: string;
+      message?: string;
+      senderName?: string;
+      senderType?: 'USER' | 'OWNER';
+      senderRole?: 'CUSTOMER' | 'OWNER';
+      ownerName?: string;
+      ownerPhone?: string;
+      isPaymentPrompt?: boolean;
+      paymentAmount?: number;
+    }) =>
+      request<any>('/chat/message', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...payload,
+          text: payload.text || payload.message,
+          message: payload.message || payload.text,
+          senderType: payload.senderType || (payload.senderRole === 'CUSTOMER' ? 'USER' : payload.senderRole) || 'USER',
+        }),
+      }),
+    getConversation: (propertyId: string) =>
+      request<any>(`/chat/conversation/${propertyId}`),
+    getStatus: (propertyId: string) =>
+      request<{ isUnlocked: boolean; unlockFee: number; paidTxnId?: string }>(`/chat/status/${propertyId}`),
+    webhook: (payload: any) =>
+      request<any>('/chat/webhook', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+  },
+
+  // ── Cloudinary Image Uploads ──
+  uploads: {
+    uploadImage: (payload: { imageBase64?: string; imageUrl?: string; folder?: string }) =>
+      request<{
+        success: boolean;
+        url: string;
+        publicId: string;
+        format?: string;
+        width?: number;
+        height?: number;
+      }>('/properties/upload-image', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    uploadImages: (images: string[], folder?: string) =>
+      request<{
+        success: boolean;
+        count: number;
+        images: Array<{ url: string; publicId: string }>;
+        urls: string[];
+        publicIds: string[];
+      }>('/uploads/images', {
+        method: 'POST',
+        body: JSON.stringify({ images, folder }),
+      }),
+    deleteImage: (publicId: string) =>
+      request<any>('/uploads/image', {
+        method: 'DELETE',
+        body: JSON.stringify({ publicId }),
       }),
   },
 
@@ -244,7 +442,16 @@ export const api = {
 
   // ── Property Management (Flow D) ──
   propertyManagement: {
-    submit: (payload: { ownerName: string; ownerPhone: string; flatDetails: string; address: string; city: string; locality: string; serviceRequested: string }) =>
+    submit: (payload: {
+      ownerName: string;
+      ownerPhone: string;
+      flatDetails: string;
+      address: string;
+      city: string;
+      locality: string;
+      serviceRequested: string;
+      photos?: string[];
+    }) =>
       request<any>('/property-management/requests', {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -259,7 +466,13 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(payload),
       }),
-    compareBanks: () => request<any[]>('/home-loans/compare-banks'),
+    compareBanks: (params?: { loanAmount?: number; tenureYears?: number }) => {
+      const queryParts: string[] = [];
+      if (params?.loanAmount) queryParts.push(`loanAmount=${params.loanAmount}`);
+      if (params?.tenureYears) queryParts.push(`tenureYears=${params.tenureYears}`);
+      const qs = queryParts.length ? `?${queryParts.join('&')}` : '';
+      return request<any>(`/home-loans/compare-banks${qs}`);
+    },
     getDocuments: (loanType: string) => request<any>(`/home-loans/documents/${loanType}`),
     requestAssistance: (payload: any) =>
       request<any>('/home-loans/assistance', {
@@ -354,5 +567,37 @@ export const api = {
         method: 'POST',
         body: JSON.stringify({ summary, ownershipVerified, legalDisputeClear }),
       }),
+    // Aggregator & Real Admin Database Endpoints
+    getAllRequests: (params?: { module?: string; status?: string; search?: string }) => {
+      const q = new URLSearchParams();
+      if (params?.module && params.module !== 'all') q.set('module', params.module);
+      if (params?.status && params.status !== 'all') q.set('status', params.status);
+      if (params?.search) q.set('search', params.search);
+      const queryStr = q.toString() ? `?${q.toString()}` : '';
+      return request<any[]>(`/admin/requests${queryStr}`);
+    },
+    getRequestById: (id: string) => request<any>(`/admin/requests/${id}`),
+    getTeam: () => request<any[]>('/admin/team'),
+    getListings: () => request<any[]>('/admin/listings'),
+    getUsers: () => request<any[]>('/admin/users'),
+    deleteProperty: (id: string) => request<any>(`/admin/properties/${id}`, { method: 'DELETE' }),
+    getReports: () => request<any>('/admin/reports'),
+    getNotifications: () => request<any[]>('/admin/notifications'),
+  },
+  notifications: {
+    registerDeviceToken: (token: string, platform: string = 'android', userId?: string) =>
+      request<{ success: boolean; message: string }>('/notifications/device-token', {
+        method: 'POST',
+        body: JSON.stringify({ token, platform, userId }),
+      }),
+    unregisterDeviceToken: (token: string) =>
+      request<{ success: boolean; message: string }>('/notifications/device-token/unregister', {
+        method: 'POST',
+        body: JSON.stringify({ token }),
+      }),
+    getMyDevices: () => request<any[]>('/notifications/my-devices'),
+    checkHealth: () => request<any>('/notifications/health'),
+    getUserNotifications: (userId?: string) =>
+      request<any[]>(`/notifications/feed${userId ? `?userId=${encodeURIComponent(userId)}` : ''}`),
   },
 };
