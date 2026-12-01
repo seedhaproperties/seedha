@@ -110,14 +110,6 @@ const postTypes = [
     iconColor: '#C6005C',
     iconBg: '#FCE7F3',
   },
-  {
-    id: 'pg',
-    label: 'PG / Hostel',
-    sub: 'List beds, rooms, food and facilities',
-    Icon: Building,
-    iconColor: '#047857',
-    iconBg: '#D1FAE5',
-  },
 ];
 
 const propertyTypeOptions = [
@@ -4049,15 +4041,17 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   sheetBackCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
   },

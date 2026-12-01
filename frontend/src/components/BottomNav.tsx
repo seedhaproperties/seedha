@@ -1,10 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Compass, Plus, CreditCard, User } from 'lucide-react-native';
 import { useApp } from '../context/AppContext';
 
 export default function BottomNav() {
   const { activeTab, setTab, requireAuth } = useApp();
+  const insets = useSafeAreaInsets();
 
   const tabs = [
     { key: 'home', label: 'Home', Icon: Home },
@@ -14,8 +16,15 @@ export default function BottomNav() {
     { key: 'profile', label: 'Profile', Icon: User },
   ];
 
+  // Dynamic bottom safe-area inset calculation:
+  // - Android 3-button navigation bar: insets.bottom is ~48dp
+  // - Android gesture navigation bar: insets.bottom is ~16-24dp
+  // - iOS home-indicator: insets.bottom is ~34dp
+  // - Desktop/Web or hardware-button devices: insets.bottom is 0dp, so fallback to comfortable base padding (8dp)
+  const bottomInset = Math.max(insets.bottom, Platform.OS === 'ios' ? 12 : 8);
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingBottom: bottomInset }]}>
       <View style={styles.navRow}>
         {tabs.map((item) => {
           const isActive = activeTab === item.key;
@@ -76,7 +85,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
-    paddingBottom: Platform.OS === 'ios' ? 24 : 8,
     paddingTop: 8,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: -3 },

@@ -14,9 +14,12 @@ import {
   INITIAL_REJECTION_TEMPLATES,
 } from '../data/mockData';
 
+export const PRODUCTION_API_URL = 'https://seedha-backend-hpol.onrender.com/api/v1';
+
 const getAdminApiBaseUrl = () => {
-  if ((import.meta as any).env?.VITE_API_URL) {
-    return (import.meta as any).env.VITE_API_URL;
+  const envUrl = (import.meta as any).env?.VITE_API_URL;
+  if (envUrl && String(envUrl).trim() !== '') {
+    return String(envUrl).replace(/\/+$/, '');
   }
   if (typeof window !== 'undefined' && window.location?.hostname) {
     const isLocal =
@@ -24,12 +27,12 @@ const getAdminApiBaseUrl = () => {
     if (isLocal && window.location.port !== '4000') {
       return `http://${window.location.hostname}:4000/api/v1`;
     }
-    return `${window.location.origin}/api/v1`;
+    return PRODUCTION_API_URL;
   }
   return 'http://localhost:4000/api/v1';
 };
 
-const API_BASE_URL = getAdminApiBaseUrl();
+export const API_BASE_URL = getAdminApiBaseUrl();
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,

@@ -51,7 +51,6 @@ const queueTabs: { id: AdminCategory | 'all'; label: string; icon: any }[] = [
   { id: 'flat_building', label: 'Buy / Sell Property', icon: House },
   { id: 'rent', label: 'Rent Details', icon: KeyRound },
   { id: 'commercial', label: 'Commercial Space', icon: Building2 },
-  { id: 'pg_hostel', label: 'PG & Hostel', icon: House },
   { id: 'property_management', label: 'Property Mgmt', icon: Shield },
   { id: 'home_loan', label: 'Home Loans', icon: Landmark },
   { id: 'rental_agreement', label: 'Rental Agreements', icon: FileSignature },

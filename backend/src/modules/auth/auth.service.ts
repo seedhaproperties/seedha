@@ -1,4 +1,4 @@
-import { Injectable, ConflictException, UnauthorizedException, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, ConflictException, UnauthorizedException, BadRequestException, Logger, Optional } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { OAuth2Client } from 'google-auth-library';
 import * as bcrypt from 'bcrypt';
@@ -10,6 +10,7 @@ import { EmailService } from '../email/email.service.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { Msg91Service } from './msg91.service.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
+import { RedisService } from '../redis/redis.service.js';
 
 interface OtpEntry {
   otp: string;
@@ -28,6 +29,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly msg91Service: Msg91Service,
     private readonly cloudinaryService: CloudinaryService,
+    @Optional() private readonly redisService?: RedisService,
   ) {
     this.googleClient = new OAuth2Client();
   }
@@ -249,10 +251,13 @@ export class AuthService {
       const cleanKey = trimmed.toLowerCase();
       const existingUser = await this.findUser(cleanKey);
 
-      // Generate 6-digit OTP code for email
+      // Generate 6-digit OTP code for email (stored in Redis with 600s TTL + in-memory fallback)
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
       const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
       this.otpStore.set(cleanKey, { otp, expiresAt });
+      if (this.redisService) {
+        await this.redisService.setJson(`otp:email:${cleanKey}`, { otp, expiresAt }, 600);
+      }
 
       // Dispatch email OTP with safety timeout so slow networks never block the response
       let emailSent = false;
@@ -329,7 +334,9 @@ export class AuthService {
     if (isEmail) {
       const cleanKey = trimmed.toLowerCase();
       normalizedIdentifier = cleanKey;
-      const entry = this.otpStore.get(cleanKey);
+      const entry =
+        (await this.redisService?.getJson<OtpEntry>(`otp:email:${cleanKey}`)) ||
+        this.otpStore.get(cleanKey);
 
       const isProduction = (process.env.NODE_ENV || '').toLowerCase() === 'production';
       const isDemoCode = !isProduction && code === '123456';
@@ -340,6 +347,9 @@ export class AuthService {
       }
 
       this.otpStore.delete(cleanKey);
+      if (this.redisService) {
+        await this.redisService.del(`otp:email:${cleanKey}`);
+      }
     } else {
       // Mobile OTP Verification via MSG91 official Verify OTP API
       const normalizedMobile = this.msg91Service.normalizeMobile(trimmed);

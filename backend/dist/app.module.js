@@ -7,6 +7,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './database/database.module.js';
+import { RedisModule } from './modules/redis/redis.module.js';
+import { JobsModule } from './modules/jobs/jobs.module.js';
 import { EmailModule } from './modules/email/email.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { PropertiesModule } from './modules/properties/properties.module.js';
@@ -23,12 +25,20 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
 import { ChatModule } from './modules/chat/chat.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { KeepAliveService } from './common/keep-alive.service.js';
+import { validateEnv } from './config/env.validation.js';
 let AppModule = class AppModule {
 };
 AppModule = __decorate([
     Module({
         imports: [
-            ConfigModule.forRoot({ isGlobal: true }),
+            ConfigModule.forRoot({
+                isGlobal: true,
+                envFilePath: ['.env', '../.env'],
+                validate: validateEnv,
+            }),
+            RedisModule,
+            JobsModule,
             DatabaseModule,
             EmailModule,
             AuthModule,
@@ -46,7 +56,7 @@ AppModule = __decorate([
             ChatModule,
         ],
         controllers: [AppController],
-        providers: [AppService],
+        providers: [AppService, KeepAliveService],
     })
 ], AppModule);
 export { AppModule };

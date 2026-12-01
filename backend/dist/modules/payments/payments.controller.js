@@ -10,14 +10,19 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Post, Get, Body, Request, Query, Headers, Param } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { Controller, Post, Get, Body, Request, Query, Headers, Param, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { PaymentsService } from './payments.service.js';
 import { CreatePaymentOrderDto, VerifyPaymentDto } from './payments.dto.js';
+import { JwtAuthGuard, Public } from '../../common/guards/jwt-auth.guard.js';
+import { RateLimitGuard, RateLimit } from '../redis/rate-limit.guard.js';
 let PaymentsController = class PaymentsController {
     paymentsService;
     constructor(paymentsService) {
         this.paymentsService = paymentsService;
+    }
+    getPublicConfig() {
+        return this.paymentsService.getPublicConfig();
     }
     createOrder(dto, req) {
         return this.paymentsService.createOrder(dto, req.user?.sub);
@@ -25,8 +30,12 @@ let PaymentsController = class PaymentsController {
     verifyPayment(dto, req) {
         return this.paymentsService.verifyPayment(dto, req.user?.sub);
     }
-    handleWebhook(payload, signature) {
-        return this.paymentsService.handleWebhook(payload, signature);
+    cancelPayment(dto, req) {
+        return this.paymentsService.cancelPayment(dto, req.user?.sub);
+    }
+    handleWebhook(payload, signature, req) {
+        const rawBody = req?.rawBody ? String(req.rawBody) : undefined;
+        return this.paymentsService.handleWebhook(payload, signature, rawBody);
     }
     processRefund(id, reason) {
         return this.paymentsService.processRefund(id, reason);
@@ -42,8 +51,17 @@ let PaymentsController = class PaymentsController {
     }
 };
 __decorate([
+    Get('config'),
+    ApiOperation({ summary: 'Get public Razorpay checkout configuration (keyId & mode)' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], PaymentsController.prototype, "getPublicConfig", null);
+__decorate([
     Post('create-order'),
-    ApiOperation({ summary: 'Create a payment gateway order (UPI, Cards, NetBanking, Simulation)' }),
+    UseGuards(RateLimitGuard),
+    RateLimit(20, 60),
+    ApiOperation({ summary: 'Create a Razorpay / payment gateway order' }),
     __param(0, Body()),
     __param(1, Request()),
     __metadata("design:type", Function),
@@ -52,7 +70,9 @@ __decorate([
 ], PaymentsController.prototype, "createOrder", null);
 __decorate([
     Post('verify'),
-    ApiOperation({ summary: 'Verify payment and record transaction in database' }),
+    UseGuards(RateLimitGuard),
+    RateLimit(20, 60),
+    ApiOperation({ summary: 'Verify Razorpay signature and record transaction status in database' }),
     __param(0, Body()),
     __param(1, Request()),
     __metadata("design:type", Function),
@@ -60,12 +80,22 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], PaymentsController.prototype, "verifyPayment", null);
 __decorate([
+    Post('cancel'),
+    ApiOperation({ summary: 'Record a cancelled checkout attempt in database' }),
+    __param(0, Body()),
+    __param(1, Request()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [VerifyPaymentDto, Object]),
+    __metadata("design:returntype", void 0)
+], PaymentsController.prototype, "cancelPayment", null);
+__decorate([
     Post('webhook'),
-    ApiOperation({ summary: 'Razorpay Webhook receiver for live payment events' }),
+    ApiOperation({ summary: 'Razorpay Webhook receiver for live/test payment events' }),
     __param(0, Body()),
     __param(1, Headers('x-razorpay-signature')),
+    __param(2, Request()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:paramtypes", [Object, String, Object]),
     __metadata("design:returntype", void 0)
 ], PaymentsController.prototype, "handleWebhook", null);
 __decorate([
@@ -102,6 +132,9 @@ __decorate([
 ], PaymentsController.prototype, "getTerms", null);
 PaymentsController = __decorate([
     ApiTags('Payments & Transactions'),
+    ApiBearerAuth(),
+    Public(),
+    UseGuards(JwtAuthGuard),
     Controller(['api/v1/payments', 'api/payments']),
     __metadata("design:paramtypes", [PaymentsService])
 ], PaymentsController);

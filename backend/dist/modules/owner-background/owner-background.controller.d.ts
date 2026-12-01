@@ -44,8 +44,8 @@ export declare class OwnerBackgroundController {
         ownerName: string;
         status: string;
         propertyAddress: string;
-        paymentTxnId: string | null;
         paymentAmount: number;
+        paymentTxnId: string | null;
         flatNumber: string;
         buildingName: string;
         ownershipVerified: boolean;

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL } from '../services/api';
 
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('admin@seedhaproperties.com');
@@ -137,7 +138,7 @@ export const LoginPage: React.FC = () => {
         {/* Footer info */}
         <div className="mt-8 text-center text-xs text-slate-400">
           <p>Seedha Properties Management • ISO 27001 Certified System</p>
-          <p className="mt-1 font-mono text-[11px]">Backend API: http://localhost:4000/api/v1</p>
+          <p className="mt-1 font-mono text-[11px]">Backend API: {API_BASE_URL}</p>
         </div>
       </div>
     </div>

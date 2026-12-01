@@ -673,7 +673,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F5F9',
+    backgroundColor: '#ECEEF5',
   },
   header: {
     backgroundColor: '#0B0C0E',
@@ -806,15 +806,15 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#111827',
     marginBottom: 12,
     letterSpacing: -0.2,
   },
   menuCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 14,
     marginBottom: 10,
@@ -826,7 +826,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
     borderWidth: 1,
-    borderColor: '#EDF2F7',
+    borderColor: '#E5E7EB',
   },
   iconWrapper: {
     width: 44,
@@ -842,7 +842,7 @@ const styles = StyleSheet.create({
   menuItemTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1E293B',
+    color: '#111827',
     letterSpacing: -0.2,
   },
   menuItemSub: {
@@ -879,12 +879,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 14,
+    height: 48,
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     marginTop: 6,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5E7EB',
   },
   logoutText: {
     fontSize: 13,

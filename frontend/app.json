@@ -25,6 +25,11 @@
       "package": "com.muralikrishnasaripilli.seedhaproperties",
       "googleServicesFile": "./google-services.json"
     },
+    "androidNavigationBar": {
+      "visible": "always",
+      "barStyle": "dark-content",
+      "backgroundColor": "#FFFFFF"
+    },
     "web": {
       "bundler": "metro"
     },

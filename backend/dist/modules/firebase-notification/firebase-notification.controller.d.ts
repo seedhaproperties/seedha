@@ -17,6 +17,19 @@ export declare class FirebaseNotificationController {
         error?: string;
     }>;
     getFeed(req: any): Promise<any[]>;
+    markRead(req: any, body: {
+        id: string;
+        userId?: string;
+    }): {
+        success: boolean;
+        notificationId: string;
+    };
+    markAllRead(req: any, body: {
+        ids?: string[];
+        userId?: string;
+    }): {
+        success: boolean;
+    };
     sendTestToken(dto: TestNotificationDto): Promise<{
         success: boolean;
         messageId?: string;
@@ -38,10 +51,10 @@ export declare class FirebaseNotificationController {
     }>;
     getMyDevices(req: any): Promise<{
         id: string;
+        token: string;
         createdAt: Date;
         updatedAt: Date;
         userId: string;
-        token: string;
         platform: string;
     }[]>;
     sendToUser(dto: SendNotificationDto): Promise<import("./firebase-notification.service.js").SendPushNotificationResult>;

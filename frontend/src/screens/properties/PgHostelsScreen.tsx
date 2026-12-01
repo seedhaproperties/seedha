@@ -29,6 +29,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../context/AppContext';
 import type { Property } from '../../types';
+import { dsShadows } from '../../theme/designSystem';
 import { api } from '../../services/api';
 import { userSocket } from '../../services/socket';
 
@@ -731,7 +732,7 @@ export default function PgHostelsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F6FA',
+    backgroundColor: '#ECEEF5',
   },
   header: {
     flexDirection: 'row',
@@ -739,18 +740,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 10,
-    backgroundColor: '#F4F6FA',
+    backgroundColor: '#ECEEF5',
   },
   backCircleBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
   },
@@ -759,26 +762,28 @@ const styles = StyleSheet.create({
     marginLeft: 14,
   },
   headerTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#111827',
     letterSpacing: -0.2,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#6B7280',
     marginTop: 1,
   },
   filterCircleBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
   },
@@ -792,7 +797,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
-    height: 44,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    height: 48,
     paddingHorizontal: 14,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -804,8 +811,11 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 10,
     fontSize: 14,
-    color: '#0F172A',
+    color: '#111827',
     paddingVertical: 0,
+    ...Platform.select({
+      web: { outlineWidth: 0, outlineStyle: 'none' } as any,
+    }),
   },
   tabsWrapper: {
     marginBottom: 12,
@@ -817,8 +827,10 @@ const styles = StyleSheet.create({
   tabPill: {
     paddingHorizontal: 16,
     paddingVertical: 9,
-    borderRadius: 20,
+    borderRadius: 14,
     backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
@@ -826,7 +838,8 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   tabPillActive: {
-    backgroundColor: '#0F172A',
+    backgroundColor: '#000000',
+    borderColor: '#000000',
   },
   tabText: {
     fontSize: 13,
@@ -853,7 +866,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5E7EB',
   },
   sortPillText: {
     fontSize: 13,
@@ -870,7 +883,7 @@ const styles = StyleSheet.create({
   locationTriggerText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#0F172A',
+    color: '#111827',
   },
   scrollArea: {
     flex: 1,
@@ -888,11 +901,11 @@ const styles = StyleSheet.create({
   card: {
     width: '48.2%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#0F172A',
+    borderColor: '#E5E7EB',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -954,9 +967,9 @@ const styles = StyleSheet.create({
     padding: 11,
   },
   cardTitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#0F172A',
+    color: '#111827',
     marginBottom: 4,
   },
   locationRow: {
@@ -972,8 +985,8 @@ const styles = StyleSheet.create({
   },
   cardPrice: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#0F172A',
+    fontWeight: '700',
+    color: '#111827',
     marginBottom: 6,
   },
   metaRow: {
@@ -1023,8 +1036,8 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.40)',
     justifyContent: 'flex-end',
+    ...dsShadows.modalBackdrop,
   },
   bottomSheetContent: {
     backgroundColor: '#FFFFFF',
@@ -1033,11 +1046,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: Platform.OS === 'ios' ? 44 : 28,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    elevation: 10,
+    ...dsShadows.bottomSheet,
   },
   sheetHandle: {
     width: 44,

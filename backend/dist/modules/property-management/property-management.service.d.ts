@@ -19,6 +19,7 @@ export declare class PropertyManagementService {
         ownerName: string;
         ownerEmail: string | null;
         status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
         locality: string;
@@ -27,7 +28,6 @@ export declare class PropertyManagementService {
         locationMatched: boolean;
         rejectionMessage: string | null;
         assignedTeamMember: string | null;
-        contactNotes: string | null;
     }[]>;
     findOne(id: string): Promise<PropertyManagementRecord | {
         id: string;
@@ -39,6 +39,7 @@ export declare class PropertyManagementService {
         ownerName: string;
         ownerEmail: string | null;
         status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
         locality: string;
@@ -47,6 +48,5 @@ export declare class PropertyManagementService {
         locationMatched: boolean;
         rejectionMessage: string | null;
         assignedTeamMember: string | null;
-        contactNotes: string | null;
     }>;
 }

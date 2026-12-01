@@ -1,32 +1,55 @@
-import { Controller, Post, Get, Body, Request, Query, Headers, Param } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Controller, Post, Get, Body, Request, Query, Headers, Param, UseGuards } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { PaymentsService } from './payments.service.js';
 import { CreatePaymentOrderDto, VerifyPaymentDto } from './payments.dto.js';
+import { JwtAuthGuard, Public } from '../../common/guards/jwt-auth.guard.js';
+import { RateLimitGuard, RateLimit } from '../redis/rate-limit.guard.js';
 
 @ApiTags('Payments & Transactions')
+@ApiBearerAuth()
+@Public()
+@UseGuards(JwtAuthGuard)
 @Controller(['api/v1/payments', 'api/payments'])
 export class PaymentsController {
   constructor(private readonly paymentsService: PaymentsService) {}
 
+  @Get('config')
+  @ApiOperation({ summary: 'Get public Razorpay checkout configuration (keyId & mode)' })
+  getPublicConfig() {
+    return this.paymentsService.getPublicConfig();
+  }
+
   @Post('create-order')
-  @ApiOperation({ summary: 'Create a payment gateway order (UPI, Cards, NetBanking, Simulation)' })
+  @UseGuards(RateLimitGuard)
+  @RateLimit(20, 60)
+  @ApiOperation({ summary: 'Create a Razorpay / payment gateway order' })
   createOrder(@Body() dto: CreatePaymentOrderDto, @Request() req: any) {
     return this.paymentsService.createOrder(dto, req.user?.sub);
   }
 
   @Post('verify')
-  @ApiOperation({ summary: 'Verify payment and record transaction in database' })
+  @UseGuards(RateLimitGuard)
+  @RateLimit(20, 60)
+  @ApiOperation({ summary: 'Verify Razorpay signature and record transaction status in database' })
   verifyPayment(@Body() dto: VerifyPaymentDto, @Request() req: any) {
     return this.paymentsService.verifyPayment(dto, req.user?.sub);
   }
 
+  @Post('cancel')
+  @ApiOperation({ summary: 'Record a cancelled checkout attempt in database' })
+  cancelPayment(@Body() dto: VerifyPaymentDto, @Request() req: any) {
+    return this.paymentsService.cancelPayment(dto, req.user?.sub);
+  }
+
   @Post('webhook')
-  @ApiOperation({ summary: 'Razorpay Webhook receiver for live payment events' })
+  @ApiOperation({ summary: 'Razorpay Webhook receiver for live/test payment events' })
   handleWebhook(
     @Body() payload: any,
     @Headers('x-razorpay-signature') signature?: string,
+    @Request() req?: any,
   ) {
-    return this.paymentsService.handleWebhook(payload, signature);
+    const rawBody = req?.rawBody ? String(req.rawBody) : undefined;
+    return this.paymentsService.handleWebhook(payload, signature, rawBody);
   }
 
   @Post(':id/refund')

@@ -3,10 +3,19 @@ import { CreatePaymentOrderDto, VerifyPaymentDto } from './payments.dto.js';
 export declare class PaymentsController {
     private readonly paymentsService;
     constructor(paymentsService: PaymentsService);
+    getPublicConfig(): {
+        keyId: string;
+        mode: string;
+        currency: string;
+        webhookConfigured: boolean;
+    };
     createOrder(dto: CreatePaymentOrderDto, req: any): Promise<{
         success: boolean;
         orderId: string;
+        razorpayOrderId: string;
+        receipt: string;
         amount: number;
+        amountInPaise: number;
         currency: string;
         purpose: string;
         propertyId: string | undefined;
@@ -16,26 +25,47 @@ export declare class PaymentsController {
         gateway: string;
         keyId: string;
         mode: string;
+        orderSource: "razorpay_api" | "local_test";
     }>;
     verifyPayment(dto: VerifyPaymentDto, req: any): Promise<{
         success: boolean;
         message: string;
+        signatureVerified: boolean;
         transaction: {
-            id: string;
+            id: any;
             referenceId: string;
-            amount: number;
-            purpose: string;
-            propertyId: string | null;
-            status: string;
-            paidAt: Date;
-            customerName: string;
-            customerPhone: string;
+            orderId: string;
+            amount: any;
+            purpose: any;
+            propertyId: any;
+            status: "CANCELLED" | "SUCCESS" | "FAILED";
+            paidAt: any;
+            customerName: any;
+            customerPhone: any;
         };
     }>;
-    handleWebhook(payload: any, signature?: string): Promise<{
+    cancelPayment(dto: VerifyPaymentDto, req: any): Promise<{
+        success: boolean;
+        message: string;
+        signatureVerified: boolean;
+        transaction: {
+            id: any;
+            referenceId: string;
+            orderId: string;
+            amount: any;
+            purpose: any;
+            propertyId: any;
+            status: "CANCELLED" | "SUCCESS" | "FAILED";
+            paidAt: any;
+            customerName: any;
+            customerPhone: any;
+        };
+    }>;
+    handleWebhook(payload: any, signature?: string, req?: any): Promise<{
         status: string;
         received: boolean;
         event: any;
+        paymentStatus: "CANCELLED" | "SUCCESS" | "FAILED" | "REFUNDED";
     }>;
     processRefund(id: string, reason?: string): Promise<{
         success: boolean;
@@ -48,12 +78,12 @@ export declare class PaymentsController {
             propertyId: string | null;
             amount: number;
             purpose: string;
-            customerName: string;
-            customerPhone: string;
-            customerEmail: string | null;
             gateway: string;
             gatewayTxnId: string;
             paymentStatus: string;
+            customerName: string;
+            customerPhone: string;
+            customerEmail: string | null;
             metadata: string | null;
         };
     }>;
@@ -69,8 +99,8 @@ export declare class PaymentsController {
         customerName: string;
         customerPhone: string;
         property: {
-            title: string;
             id: string;
+            title: string;
             city: string;
             images: string[];
             priceLabel: string;
@@ -90,13 +120,13 @@ export declare class PaymentsController {
         createdAt: Date;
         user: {
             name: string;
+            id: string;
             email: string;
             phone: string;
-            id: string;
         } | null;
         property: {
-            title: string;
             id: string;
+            title: string;
             city: string;
             location: string;
         } | null;

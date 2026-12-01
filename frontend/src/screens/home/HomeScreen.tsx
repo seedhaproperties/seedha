@@ -12,7 +12,6 @@ import {
   Easing,
 } from 'react-native';
 import {
-  Menu,
   Bell,
   Search,
   SlidersHorizontal,
@@ -21,7 +20,6 @@ import {
   BedDouble,
   Bath,
   Square,
-  House,
   KeyRound,
   Building,
   Building2,
@@ -36,6 +34,7 @@ import {
   Users,
 } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
+import { SeedhaMark } from '../../components/SeedhaLogo';
 import { properties } from '../../data/properties';
 import { api } from '../../services/api';
 import type { Property } from '../../types';
@@ -56,6 +55,7 @@ function SafeImage({ source, style, ...rest }: any) {
       {...rest}
       source={{ uri: imgUri }}
       style={style}
+      {...(Platform.OS === 'web' ? { loading: 'lazy', decoding: 'async' } : {})}
       onError={() => {
         setImgUri(FALLBACK_IMAGE_DATA_URI);
       }}
@@ -95,10 +95,18 @@ export default function HomeScreen() {
   const { push, savedIds, toggleSaved, notifications, setTab, isAuthenticated, requireAuth, user } = useApp();
   const [activeCategory, setActiveCategory] = useState('buy');
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
-  const [liveProperties, setLiveProperties] = useState<Property[]>(properties);
+  const [liveProperties, setLiveProperties] = useState<Property[]>(() => {
+    const cached = api.properties.getCachedList();
+    if (cached && Array.isArray(cached) && cached.length > 0) {
+      return cached;
+    }
+    return properties;
+  });
+  const [isLoadingLive, setIsLoadingLive] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
+    setIsLoadingLive(true);
     api.properties.list()
       .then((res: any) => {
         const rawList = res?.properties || res?.data || (Array.isArray(res) ? res : []);
@@ -143,12 +151,18 @@ export default function HomeScreen() {
               ownerType: (p.ownerType as any) || 'owner',
             };
           });
-          // Real database content only
+          // Cache database properties so next reload renders in 0ms
+          api.properties.setCachedList(mappedApiProps);
           setLiveProperties(mappedApiProps);
         }
       })
       .catch(() => {
-        // Fallback to local properties if backend is offline
+        // Fallback to cached/bundled properties if backend is offline or waking up
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoadingLive(false);
+        }
       });
     return () => {
       isMounted = false;
@@ -233,10 +247,6 @@ export default function HomeScreen() {
         target = { name: 'commercialSpaces', params: { type: 'commercial', title: 'Commercial Spaces' } };
         title = 'Commercial Spaces';
         break;
-      case 'pgHostels':
-        target = { name: 'pgHostels', params: { title: 'PG & Hostels' } };
-        title = 'PG & Hostels';
-        break;
       case 'manage':
         target = { name: 'propertyManagement' };
         title = 'Property Management';
@@ -278,24 +288,14 @@ export default function HomeScreen() {
     >
       {/* ── 1. Header Bar ── */}
       <View style={styles.header}>
-        {/* Left: Menu & Seedha Properties Brand */}
+        {/* Left: Seedha Properties Brand */}
         <View style={styles.headerLeft}>
-          <TouchableOpacity
-            style={styles.menuButton}
-            onPress={() => push({ name: 'landing' })}
-            activeOpacity={0.7}
-          >
-            <Menu size={20} color="#000000" strokeWidth={2.2} />
-          </TouchableOpacity>
-
           <TouchableOpacity
             style={styles.brandContainer}
             onPress={() => setTab('home')}
             activeOpacity={0.8}
           >
-            <View style={styles.logoBadge}>
-              <House size={13} color="#FFFFFF" strokeWidth={2.4} />
-            </View>
+            <SeedhaMark dimension={26} variant="blue" />
             <View style={styles.brandTextStack}>
               <Text style={styles.brandTitle}>Seedha</Text>
               <Text style={styles.brandSubtitle}>PROPERTIES</Text>
@@ -447,33 +447,6 @@ export default function HomeScreen() {
                 </View>
                 <Text style={[styles.categoryText, isHovered && styles.categoryTextHovered]}>
                   Commercial
-                </Text>
-              </TouchableOpacity>
-            );
-          })()}
-
-          {/* 3B. PG/Hostels */}
-          {(() => {
-            const isHovered = hoveredCategory === 'pgHostels';
-            return (
-              <TouchableOpacity
-                style={[
-                  styles.categoryCard,
-                  { minWidth: 84 },
-                  isHovered && styles.categoryCardHovered,
-                ]}
-                onPress={() => handleCategoryPress('pgHostels')}
-                activeOpacity={0.8}
-                {...({
-                  onMouseEnter: () => setHoveredCategory('pgHostels'),
-                  onMouseLeave: () => setHoveredCategory(null),
-                } as any)}
-              >
-                <View style={[styles.categoryIconBox, isHovered && styles.categoryIconBoxHovered]}>
-                  <BedDouble size={20} color="#1E201E" strokeWidth={2} />
-                </View>
-                <Text style={[styles.categoryText, isHovered && styles.categoryTextHovered]}>
-                  PG/Hostels
                 </Text>
               </TouchableOpacity>
             );
@@ -787,8 +760,8 @@ export default function HomeScreen() {
       <View style={styles.locationsSection}>
         <View style={styles.sectionHeaderRow}>
           <View>
-            <Text style={styles.sectionTitle}>Popular Locations</Text>
-            <Text style={styles.sectionSubtitle}>
+            <Text style={styles.sectionTitleBlack}>Popular Locations</Text>
+            <Text style={styles.sectionSubtitleMuted}>
               Top curated Hyderabad localities
             </Text>
           </View>
@@ -1052,14 +1025,6 @@ const styles = StyleSheet.create({
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-  },
-  menuButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 9999,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   brandContainer: {
     flexDirection: 'row',
@@ -1098,12 +1063,12 @@ const styles = StyleSheet.create({
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
   notifButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 9999,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#F4F3F0',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1111,20 +1076,20 @@ const styles = StyleSheet.create({
   },
   notifDot: {
     position: 'absolute',
-    top: 11,
-    right: 11,
+    top: 7,
+    right: 7,
     width: 8,
     height: 8,
-    borderRadius: 9999,
+    borderRadius: 4,
     backgroundColor: '#863838',
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: '#FAF9F6',
   },
   profileAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 9999,
-    backgroundColor: '#09130E',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#0F172A',
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1138,7 +1103,7 @@ const styles = StyleSheet.create({
   },
   avatarInitialsText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   guestAvatarBox: {
@@ -1483,19 +1448,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     paddingHorizontal: 20,
     marginBottom: 12,
-  },
-  sectionTitle: {
-    fontFamily: 'Plus Jakarta Sans',
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#1A1C1A',
-    letterSpacing: -0.2,
-  },
-  sectionSubtitle: {
-    fontFamily: 'Plus Jakarta Sans',
-    fontSize: 12,
-    color: '#434844',
-    marginTop: 2,
   },
   viewAllText: {
     fontFamily: 'Plus Jakarta Sans',

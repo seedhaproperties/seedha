@@ -17,6 +17,7 @@ import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { RateLimitGuard, RateLimit } from '../redis/rate-limit.guard.js';
 class SendOtpDto {
     identifier;
     phone;
@@ -448,6 +449,8 @@ __decorate([
 ], AuthController.prototype, "login", null);
 __decorate([
     Post('send-otp'),
+    UseGuards(RateLimitGuard),
+    RateLimit(10, 60),
     HttpCode(HttpStatus.OK),
     ApiOperation({
         summary: 'Send 6-digit OTP via MSG91',
@@ -462,6 +465,8 @@ __decorate([
 ], AuthController.prototype, "sendOtp", null);
 __decorate([
     Post('resend-otp'),
+    UseGuards(RateLimitGuard),
+    RateLimit(10, 60),
     HttpCode(HttpStatus.OK),
     ApiOperation({
         summary: 'Resend OTP via MSG91',
@@ -476,6 +481,8 @@ __decorate([
 ], AuthController.prototype, "resendOtp", null);
 __decorate([
     Post('verify-otp'),
+    UseGuards(RateLimitGuard),
+    RateLimit(15, 60),
     HttpCode(HttpStatus.OK),
     ApiOperation({
         summary: 'Verify OTP and generate JWT authentication tokens',

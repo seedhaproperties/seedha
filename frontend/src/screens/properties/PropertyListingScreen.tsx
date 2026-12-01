@@ -1,16 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TextInput, TouchableOpacity, Modal, StyleSheet } from 'react-native';
-import { SlidersHorizontal, LayoutGrid, List, Map, ArrowUpDown, Search, Check } from 'lucide-react-native';
+import { View, Text, ScrollView, TextInput, TouchableOpacity, Modal, StyleSheet, Platform } from 'react-native';
+import { SlidersHorizontal, ArrowUpDown, Search, Check } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
 import { properties } from '../../data/properties';
 import { api } from '../../services/api';
+import { detectLiveLocation } from '../../services/locationService';
+import {
+  LiveLocationButton,
+  LiveLocationStatusBanner,
+  type LocationDetectStatus,
+} from '../../components/LiveLocationControl';
 import PropertyCard from '../../components/PropertyCard';
 import TopBar from '../../components/TopBar';
 import EmptyState from '../../components/EmptyState';
 import type { ListingType, Property } from '../../types';
 import colors from '../../theme/colors';
+import { dsShadows } from '../../theme/designSystem';
 
-type ViewMode = 'grid' | 'list';
 type SortBy = 'relevance' | 'price_asc' | 'price_desc' | 'newest';
 
 const sortOptions: { value: SortBy; label: string }[] = [
@@ -26,11 +32,26 @@ export default function PropertyListingScreen() {
   const type = params.type;
   const title = typeof params.title === 'string' ? params.title : 'Property Listings';
   const location = typeof params.location === 'string' ? params.location : '';
-  const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [sortBy, setSortBy] = useState<SortBy>('relevance');
   const [showSort, setShowSort] = useState(false);
   const [searchQuery, setSearchQuery] = useState(location || '');
   const [liveProperties, setLiveProperties] = useState<Property[]>([]);
+  const [locationStatus, setLocationStatus] = useState<LocationDetectStatus>('idle');
+  const [detectedLocation, setDetectedLocation] = useState<string | null>(null);
+  const [locationError, setLocationError] = useState('');
+
+  const handleLocationClick = async () => {
+    setLocationStatus('requesting');
+    setLocationError('');
+    const result = await detectLiveLocation();
+    if (result.status === 'success') {
+      setDetectedLocation(result.label);
+      setLocationStatus('success');
+    } else {
+      setLocationStatus(result.status);
+      setLocationError(result.errorMessage);
+    }
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -162,28 +183,29 @@ export default function PropertyListingScreen() {
           activeOpacity={0.8}
         >
           <ArrowUpDown size={13} color={colors.textSecondary} />
-          <Text style={styles.sortButtonText}>
+          <Text style={styles.sortButtonText} numberOfLines={1}>
             {sortOptions.find(s => s.value === sortBy)?.label}
           </Text>
         </TouchableOpacity>
 
-        <View style={styles.viewModeGroup}>
-          <TouchableOpacity
-            onPress={() => push({ name: 'propertyListing', params: { type, title, mapView: true } })}
-            style={styles.viewIconButton}
-            activeOpacity={0.8}
-          >
-            <Map size={15} color={colors.textSecondary} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setViewMode(v => v === 'grid' ? 'list' : 'grid')}
-            style={[styles.viewIconButton, styles.activeViewIcon]}
-            activeOpacity={0.8}
-          >
-            {viewMode === 'grid' ? <List size={15} color={colors.textWhite} /> : <LayoutGrid size={15} color={colors.textWhite} />}
-          </TouchableOpacity>
-        </View>
+        <LiveLocationButton
+          status={locationStatus}
+          detectedLabel={detectedLocation}
+          onPress={handleLocationClick}
+        />
       </View>
+
+      <LiveLocationStatusBanner
+        status={locationStatus}
+        detectedLabel={detectedLocation}
+        errorMessage={locationError}
+        onRetry={handleLocationClick}
+        onClearError={() => setLocationError('')}
+        onClearLocation={() => {
+          setDetectedLocation(null);
+          setLocationStatus('idle');
+        }}
+      />
 
       {/* Listings List */}
       <ScrollView style={styles.listArea} showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContent}>
@@ -193,21 +215,13 @@ export default function PropertyListingScreen() {
             ctaLabel="Clear Filters"
             onCta={() => setSearchQuery('')}
           />
-        ) : viewMode === 'grid' ? (
+        ) : (
           <View style={styles.gridWrap}>
             {filtered.map(p =>
               p && p.id ? (
                 <View key={p.id} style={styles.gridCol}>
                   <PropertyCard property={p} compact />
                 </View>
-              ) : null
-            )}
-          </View>
-        ) : (
-          <View style={styles.listWrap}>
-            {filtered.map(p =>
-              p && p.id ? (
-                <PropertyCard key={p.id} property={p} horizontal />
               ) : null
             )}
           </View>
@@ -251,18 +265,18 @@ export default function PropertyListingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: '#ECEEF5',
   },
   headerButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.surface,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 2,
     borderWidth: 1,
-    borderColor: colors.tertiary,
+    borderColor: '#E5E7EB',
   },
   searchContainer: {
     paddingHorizontal: 16,
@@ -271,22 +285,26 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: '#FFFFFF',
     borderRadius: 14,
-    paddingHorizontal: 12,
-    height: 42,
+    paddingHorizontal: 14,
+    height: 48,
     elevation: 1,
     borderWidth: 1,
-    borderColor: colors.tertiary,
+    borderColor: '#E5E7EB',
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
-    color: colors.primary,
+    fontSize: 14,
+    color: '#111827',
     marginLeft: 8,
+    paddingVertical: 0,
+    ...Platform.select({
+      web: { outlineWidth: 0, outlineStyle: 'none' } as any,
+    }),
   },
   chipsSection: {
-    height: 44,
+    height: 48,
     marginBottom: 6,
   },
   chipsScroll: {
@@ -297,28 +315,28 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 16,
     paddingVertical: 7,
-    borderRadius: 20,
-    height: 32,
+    borderRadius: 14,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
   activeChip: {
-    backgroundColor: colors.primary,
+    backgroundColor: '#000000',
   },
   inactiveChip: {
-    backgroundColor: colors.surface,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: colors.tertiary,
+    borderColor: '#E5E7EB',
   },
   chipText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
   },
   activeChipText: {
-    color: colors.textWhite,
+    color: '#FFFFFF',
   },
   inactiveChipText: {
-    color: colors.textSecondary,
+    color: '#374151',
   },
   toolbar: {
     flexDirection: 'row',
@@ -326,41 +344,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingBottom: 10,
+    gap: 10,
   },
   sortButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: '#FFFFFF',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
     elevation: 1,
     borderWidth: 1,
-    borderColor: colors.tertiary,
+    borderColor: '#E5E7EB',
+    flexShrink: 1,
+    minWidth: 0,
   },
   sortButtonText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textSecondary,
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#6B7280',
     marginLeft: 6,
-  },
-  viewModeGroup: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  viewIconButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 1,
-    borderWidth: 1,
-    borderColor: colors.tertiary,
-  },
-  activeViewIcon: {
-    backgroundColor: colors.primary,
+    flexShrink: 1,
   },
   listArea: {
     flex: 1,
@@ -382,14 +386,15 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: colors.modalOverlay,
     justifyContent: 'flex-end',
+    ...dsShadows.modalBackdrop,
   },
   modalContent: {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     padding: 20,
+    ...dsShadows.bottomSheet,
   },
   modalHandle: {
     width: 40,

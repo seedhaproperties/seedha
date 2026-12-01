@@ -75,7 +75,9 @@
       "phone": "+919876543210",
       "passwordHash": "hash",
       "role": "USER",
-      "updatedAt": "2026-11-23T11:14:27.083Z"
+      "updatedAt": "2026-12-01T03:18:03.301Z",
+      "avatarUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "avatarPublicId": "seedha-properties/avatars/img_1796095083301_1wlfrr"
     },
     {
       "id": "usr_1795407989051",
@@ -99,6 +101,15 @@
       "phone": "+919876543210",
       "passwordHash": "hash",
       "role": "USER"
+    },
+    {
+      "id": "usr_cloudinary_test",
+      "name": "Cloudinary User",
+      "email": "cloudinary@seedhaproperties.com",
+      "phone": "+919876543210",
+      "passwordHash": "hash",
+      "role": "USER",
+      "createdAt": "2026-12-01T03:18:03.301Z"
     }
   ],
   "properties": [
@@ -1949,10 +1960,10 @@
       "furnishing": "unfurnished",
       "parking": false,
       "images": [
-        "https://res.cloudinary.com/wef54cpt/image/upload/v1/seedha-properties/properties/img_1795432467053_58old9.jpg"
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
       ],
       "imagePublicIds": [
-        "seedha-properties/properties/img_1795432467053_58old9"
+        "seedha-properties/properties/img_1796095083282_4tv6zd"
       ],
       "amenities": [
         "Power Backup",
@@ -1970,7 +1981,7 @@
         "photos": []
       },
       "createdAt": "2026-11-21T15:11:55.730Z",
-      "updatedAt": "2026-11-23T11:14:27.053Z"
+      "updatedAt": "2026-12-01T03:18:03.283Z"
     },
     {
       "id": "prop-1795273862250",
@@ -2700,5 +2711,49 @@
       "avgTurnaroundHrs": 3.5,
       "initials": "SK"
     }
-  ]
+  ],
+  "chatConversations": [
+    {
+      "id": "conv_1796103066895_age27",
+      "propertyId": "fm-2",
+      "userId": "user_list_1",
+      "ownerName": "Property Owner",
+      "ownerPhone": "+91 98765 43210",
+      "propertyTitle": "3 BHK Flat",
+      "isUnlocked": false,
+      "messages": [
+        {
+          "id": "msg_1796103066895_hysf",
+          "conversationId": "conv_1796103066895_age27",
+          "senderId": "user_list_1",
+          "senderName": "Customer",
+          "senderType": "USER",
+          "text": "Hello, is this room available?",
+          "imageUrl": null,
+          "isPaymentPrompt": false,
+          "paymentAmount": null,
+          "paymentStatus": null,
+          "paymentTxnId": null,
+          "createdAt": "2026-12-01T05:31:06.895Z"
+        },
+        {
+          "id": "msg_1796103066896_oi8r",
+          "conversationId": "conv_1796103066895_age27",
+          "senderId": "owner_conv_1796103066895_age27",
+          "senderName": "Property Owner",
+          "senderType": "OWNER",
+          "text": "Yes, the room is still available! You are welcome to come by and check the space.",
+          "isPaymentPrompt": false,
+          "paymentAmount": null,
+          "paymentStatus": null,
+          "createdAt": "2026-12-01T05:31:07.095Z"
+        }
+      ],
+      "createdAt": "2026-12-01T05:31:06.895Z",
+      "updatedAt": "2026-12-01T05:31:06.895Z"
+    }
+  ],
+  "chatUnlocks": [],
+  "notifications": [],
+  "readNotificationIds": {}
 }

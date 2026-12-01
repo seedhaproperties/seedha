@@ -9,7 +9,7 @@ powershell -NoProfile -Command "Get-Process -Id (Get-NetTCPConnection -LocalPort
 start "Seedha Backend (Port 4000)" cmd /k "cd /d %~dp0backend && npm run start:dev"
 
 echo [2/3] Starting Admin Dashboard on Port 5173...
-start "Seedha Admin Dashboard (Port 5173)" cmd /k "cd /d %~dp0frontend\admin-dashboard && npm run dev"
+start "Seedha Admin Dashboard (Port 5173)" cmd /k "cd /d %~dp0admin-dashboard && npm run dev"
 
 echo [3/3] Freeing Port 8081 and Starting User App Expo Server (Expo Go + Web)...
 powershell -NoProfile -Command "Get-Process -Id (Get-NetTCPConnection -LocalPort 8081 -ErrorAction SilentlyContinue).OwningProcess -ErrorAction SilentlyContinue | Stop-Process -Force"

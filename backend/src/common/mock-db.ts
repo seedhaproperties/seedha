@@ -238,6 +238,58 @@ export interface TeamMemberRecord {
   initials: string;
 }
 
+export interface ChatMessageRecord {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  senderName: string;
+  senderType: 'USER' | 'OWNER' | 'ADMIN' | 'SYSTEM';
+  text: string;
+  imageUrl?: string | null;
+  isPaymentPrompt?: boolean;
+  paymentAmount?: number | null;
+  paymentStatus?: string | null;
+  paymentTxnId?: string | null;
+  createdAt: string;
+}
+
+export interface ChatConversationRecord {
+  id: string;
+  propertyId: string;
+  userId: string;
+  ownerName: string;
+  ownerPhone: string;
+  propertyTitle?: string;
+  isUnlocked?: boolean;
+  paidTxnId?: string;
+  messages: ChatMessageRecord[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChatUnlockRecord {
+  id: string;
+  propertyId: string;
+  userId: string;
+  amount: number;
+  gatewayTxnId: string;
+  purpose: string;
+  createdAt: string;
+}
+
+export interface NotificationRecord {
+  id: string;
+  userId?: string;
+  type: 'message' | 'visit' | 'property' | 'loan' | 'verified';
+  title: string;
+  body: string;
+  time: string;
+  unread: boolean;
+  screen?: string;
+  params?: any;
+  createdAt: string;
+}
+
 class InMemoryStore {
   private getPersistPaths(): string[] {
     const cwd = process.cwd();
@@ -267,6 +319,12 @@ class InMemoryStore {
           if (data.ownerBackgroundChecks?.length)
             this.ownerBackgroundChecks = data.ownerBackgroundChecks;
           if (data.teamMembers?.length) this.teamMembers = data.teamMembers;
+          if (data.chatConversations?.length) this.chatConversations = data.chatConversations;
+          if (data.chatUnlocks?.length) this.chatUnlocks = data.chatUnlocks;
+          if (data.notifications?.length) this.notifications = data.notifications;
+          if (data.readNotificationIds && typeof data.readNotificationIds === 'object') {
+            this.readNotificationIds = data.readNotificationIds;
+          }
           break;
         }
       }
@@ -286,6 +344,10 @@ class InMemoryStore {
         rentalAgreementOrders: this.rentalAgreementOrders,
         ownerBackgroundChecks: this.ownerBackgroundChecks,
         teamMembers: this.teamMembers,
+        chatConversations: this.chatConversations,
+        chatUnlocks: this.chatUnlocks,
+        notifications: this.notifications,
+        readNotificationIds: this.readNotificationIds,
       };
       const jsonStr = JSON.stringify(data, null, 2);
       for (const p of this.getPersistPaths()) {
@@ -547,6 +609,10 @@ class InMemoryStore {
   homeLoanRequests: HomeLoanRecord[] = [];
   rentalAgreementOrders: RentalAgreementRecord[] = [];
   ownerBackgroundChecks: OwnerBackgroundRecord[] = [];
+  chatConversations: ChatConversationRecord[] = [];
+  chatUnlocks: ChatUnlockRecord[] = [];
+  notifications: NotificationRecord[] = [];
+  readNotificationIds: Record<string, string[]> = {};
   bankLoanOffers: BankLoanOfferRecord[] = [
     {
       id: 'offer-sbi',

@@ -4,14 +4,16 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { EventsGateway } from '../events/events.gateway.js';
 import { FirebaseNotificationService } from '../firebase-notification/firebase-notification.service.js';
+import { RedisService } from '../redis/redis.service.js';
 import { AssignFieldWorkDto, RejectItemDto, LocationCheckDecisionDto, ContactOwnerDto, PrepareAgreementDto, CollectAndSendDigitalDto } from './admin.dto.js';
 export declare class AdminService {
     private readonly prisma;
     private readonly cloudinaryService;
     private readonly eventsGateway?;
     private readonly notificationService?;
+    private readonly redisService?;
     private readonly logger;
-    constructor(prisma: PrismaService, cloudinaryService: CloudinaryService, eventsGateway?: EventsGateway | undefined, notificationService?: FirebaseNotificationService | undefined);
+    constructor(prisma: PrismaService, cloudinaryService: CloudinaryService, eventsGateway?: EventsGateway | undefined, notificationService?: FirebaseNotificationService | undefined, redisService?: RedisService | undefined);
     getOverview(): Promise<{
         totalUsers: number;
         totalProperties: number;
@@ -206,6 +208,7 @@ export declare class AdminService {
     };
     getNotifications(): any[];
     getAllLoanOffers(includeInactive?: boolean): Promise<import("../../common/mock-db.js").BankLoanOfferRecord[] | {
+        isActive: boolean;
         id: string;
         createdAt: Date;
         updatedAt: Date;
@@ -227,7 +230,6 @@ export declare class AdminService {
         iconType: string | null;
         iconBg: string | null;
         iconColor: string | null;
-        isActive: boolean;
         sortOrder: number;
     }[]>;
     createLoanOffer(dto: any): Promise<{

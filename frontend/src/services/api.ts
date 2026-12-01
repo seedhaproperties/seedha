@@ -65,8 +65,78 @@ export function getAuthToken(): string | null {
   return currentAuthToken;
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+// ── In-Memory & Persistent Stale-While-Revalidate Cache ──
+interface CacheEntry<T> {
+  data: T;
+  timestamp: number;
+}
+
+const memoryCache = new Map<string, CacheEntry<any>>();
+const inFlightRequests = new Map<string, Promise<any>>();
+
+export function getCachedData<T>(key: string, maxAgeMs = 300000): T | null {
+  const mem = memoryCache.get(key);
+  if (mem && Date.now() - mem.timestamp < maxAgeMs) {
+    return mem.data as T;
+  }
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const raw = window.localStorage.getItem(`seedha_cache_${key}`);
+      if (raw) {
+        const item: CacheEntry<T> = JSON.parse(raw);
+        if (item && Date.now() - item.timestamp < maxAgeMs) {
+          memoryCache.set(key, item);
+          return item.data;
+        }
+      }
+    } catch {}
+  }
+  return null;
+}
+
+export function setCachedData<T>(key: string, data: T): void {
+  const entry: CacheEntry<T> = { data, timestamp: Date.now() };
+  memoryCache.set(key, entry);
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      window.localStorage.setItem(`seedha_cache_${key}`, JSON.stringify(entry));
+    } catch {}
+  }
+}
+
+// ── Early Background Render Wake-Up Signal ──
+export function wakeUpBackend(): void {
+  try {
+    // Ping root URL (/) which returns 200 OK across all backend versions and wakes up sleeping Render container
+    const rootUrl = getApiBaseUrl().replace(/\/api\/v1\/?$/, '') || 'https://seedha-backend-hpol.onrender.com';
+    fetch(rootUrl, { method: 'GET' }).catch(() => {});
+  } catch {}
+}
+
+if (typeof window !== 'undefined' || Platform.OS !== 'web') {
+  setTimeout(wakeUpBackend, 100);
+}
+
+export interface RequestOptions extends RequestInit {
+  timeoutMs?: number;
+  skipCache?: boolean;
+}
+
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const method = (options.method || 'GET').toUpperCase();
+  const isGet = method === 'GET';
   const url = `${getApiBaseUrl()}${path}`;
+  const cacheKey = `${method}:${path}`;
+
+  // Request deduplication for parallel identical GET requests
+  if (isGet && inFlightRequests.has(cacheKey) && !options.skipCache) {
+    return inFlightRequests.get(cacheKey) as Promise<T>;
+  }
+
+  // Fast adaptive timeouts: 8s for session/health check to prevent blocking app startup; 20s for general calls
+  const defaultTimeout = path.includes('/auth/me') || path.includes('/health') ? 8000 : 20000;
+  const timeoutMs = options.timeoutMs ?? defaultTimeout;
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'bypass-tunnel-reminder': 'true',
@@ -76,36 +146,52 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   };
 
   const controller = new AbortController();
-  // 35s timeout to gracefully accommodate Render cold starts & SMTP handshakes
-  const timeoutId = setTimeout(() => controller.abort(), 35000);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-  try {
-    const res = await fetch(url, { ...options, headers, signal: controller.signal });
-    clearTimeout(timeoutId);
-    const text = await res.text();
-    let data: any = {};
-    if (text && text.trim()) {
-      try {
-        data = JSON.parse(text);
-      } catch {
-        data = { message: text };
+  const fetchPromise = (async () => {
+    try {
+      const res = await fetch(url, { ...options, headers, signal: controller.signal });
+      clearTimeout(timeoutId);
+      const text = await res.text();
+      let data: any = {};
+      if (text && text.trim()) {
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = { message: text };
+        }
+      }
+      if (!res.ok) {
+        throw new Error(data.message || `Request failed with status ${res.status}`);
+      }
+
+      // Automatically store in cache for GET requests
+      if (isGet && !options.skipCache) {
+        setCachedData(cacheKey, data);
+      }
+      return data as T;
+    } catch (err: any) {
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        throw new Error('Connection timed out. Please check your network and make sure the server is reachable.');
+      }
+      // Suppress console spam for expected 401 checks (e.g. /auth/me for unauthenticated visitors)
+      if (path !== '/auth/me') {
+        console.warn(`[API] fetch to ${url} failed:`, err.message);
+      }
+      throw err;
+    } finally {
+      if (isGet) {
+        inFlightRequests.delete(cacheKey);
       }
     }
-    if (!res.ok) {
-      throw new Error(data.message || `Request failed with status ${res.status}`);
-    }
-    return data;
-  } catch (err: any) {
-    clearTimeout(timeoutId);
-    if (err.name === 'AbortError') {
-      throw new Error('Connection timed out. Please check your network and make sure the server is reachable.');
-    }
-    // Suppress console spam for expected 401 checks (e.g. /auth/me for unauthenticated visitors)
-    if (path !== '/auth/me') {
-      console.warn(`[API] fetch to ${url} failed:`, err.message);
-    }
-    throw err;
+  })();
+
+  if (isGet) {
+    inFlightRequests.set(cacheKey, fetchPromise);
   }
+
+  return fetchPromise;
 }
 
 export const api = {
@@ -281,6 +367,18 @@ export const api = {
       const q = searchParams.toString();
       return request<any>(`/properties${q ? `?${q}` : ''}`);
     },
+    getCachedList: (type?: string): any[] | null => {
+      const q = type ? `?type=${type.toUpperCase()}` : '';
+      const cached = getCachedData<any>(`GET:/properties${q}`, 600000);
+      if (cached && (cached.properties || cached.data || Array.isArray(cached))) {
+        return cached.properties || cached.data || cached;
+      }
+      return null;
+    },
+    setCachedList: (list: any[], type?: string): void => {
+      const q = type ? `?type=${type.toUpperCase()}` : '';
+      setCachedData(`GET:/properties${q}`, { properties: list });
+    },
     getAll: (params?: any) => api.properties.list(params),
     get: (id: string) => request<any>(`/properties/${id}`),
     getOwner: (id: string) => request<any>(`/properties/${id}/owner`),
@@ -330,12 +428,16 @@ export const api = {
 
   // ── Payments & Transactions ──
   payments: {
+    getConfig: () =>
+      request<{ keyId: string; mode: string; currency: string }>('/payments/config'),
     createOrder: (payload: {
       amount: number;
       purpose: string;
       propertyId?: string;
       customerName?: string;
       customerPhone?: string;
+      customerEmail?: string;
+      gatewayMethod?: string;
     }) =>
       request<any>('/payments/create-order', {
         method: 'POST',
@@ -344,14 +446,33 @@ export const api = {
     verify: (payload: {
       orderId: string;
       paymentTxnId: string;
+      signature?: string;
       gateway: string;
       amount: number;
       purpose: string;
       propertyId?: string;
       customerName?: string;
       customerPhone?: string;
+      customerEmail?: string;
+      gatewayMethod?: string;
+      status?: 'SUCCESS' | 'FAILED' | 'CANCELLED';
+      failureReason?: string;
     }) =>
       request<any>('/payments/verify', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    cancel: (payload: {
+      orderId: string;
+      paymentTxnId?: string;
+      amount: number;
+      purpose: string;
+      propertyId?: string;
+      customerName?: string;
+      customerPhone?: string;
+      failureReason?: string;
+    }) =>
+      request<any>('/payments/cancel', {
         method: 'POST',
         body: JSON.stringify(payload),
       }),
@@ -364,15 +485,20 @@ export const api = {
   chat: {
     send: (payload: {
       propertyId: string;
+      userId?: string;
+      propertyTitle?: string;
       text?: string;
       message?: string;
+      imageUrl?: string;
       senderName?: string;
-      senderType?: 'USER' | 'OWNER';
+      senderType?: 'USER' | 'OWNER' | 'SYSTEM';
       senderRole?: 'CUSTOMER' | 'OWNER';
       ownerName?: string;
       ownerPhone?: string;
       isPaymentPrompt?: boolean;
       paymentAmount?: number;
+      paymentStatus?: string;
+      paymentTxnId?: string;
     }) =>
       request<any>('/chat/message', {
         method: 'POST',
@@ -380,13 +506,59 @@ export const api = {
           ...payload,
           text: payload.text || payload.message,
           message: payload.message || payload.text,
-          senderType: payload.senderType || (payload.senderRole === 'CUSTOMER' ? 'USER' : payload.senderRole) || 'USER',
+          senderType:
+            payload.senderType ||
+            (payload.senderRole === 'CUSTOMER' ? 'USER' : payload.senderRole) ||
+            'USER',
         }),
       }),
-    getConversation: (propertyId: string) =>
-      request<any>(`/chat/conversation/${propertyId}`),
-    getStatus: (propertyId: string) =>
-      request<{ isUnlocked: boolean; unlockFee: number; paidTxnId?: string }>(`/chat/status/${propertyId}`),
+    getConversation: (propertyId: string, userId?: string) =>
+      request<any>(
+        `/chat/conversation/${encodeURIComponent(propertyId)}${
+          userId ? `?userId=${encodeURIComponent(userId)}` : ''
+        }`,
+      ),
+    listConversations: (userId?: string) =>
+      request<any[]>(
+        `/chat/conversations${userId ? `?userId=${encodeURIComponent(userId)}` : ''}`,
+      ),
+    getStatus: (propertyId: string, userId?: string) =>
+      request<{ isUnlocked: boolean; unlockFee: number; paidTxnId?: string }>(
+        `/chat/status/${encodeURIComponent(propertyId)}${
+          userId ? `?userId=${encodeURIComponent(userId)}` : ''
+        }`,
+      ),
+    unlock: (payload: {
+      propertyId: string;
+      userId?: string;
+      paymentTxnId?: string;
+      amount?: number;
+      ownerName?: string;
+      ownerPhone?: string;
+      senderName?: string;
+      propertyTitle?: string;
+    }) =>
+      request<{
+        success: boolean;
+        isUnlocked: boolean;
+        unlockFee: number;
+        paidTxnId?: string;
+        systemMessage?: any;
+      }>('/chat/unlock', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    markPaid: (payload: {
+      propertyId: string;
+      messageId?: string;
+      paymentTxnId?: string;
+      amount?: number;
+      userId?: string;
+    }) =>
+      request<{ success: boolean; paymentStatus: string; paymentTxnId: string }>('/chat/mark-paid', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
     webhook: (payload: any) =>
       request<any>('/chat/webhook', {
         method: 'POST',
@@ -599,5 +771,24 @@ export const api = {
     checkHealth: () => request<any>('/notifications/health'),
     getUserNotifications: (userId?: string) =>
       request<any[]>(`/notifications/feed${userId ? `?userId=${encodeURIComponent(userId)}` : ''}`),
+    markRead: (id: string, userId?: string) =>
+      request<{ success: boolean }>('/notifications/read', {
+        method: 'POST',
+        body: JSON.stringify({ id, userId }),
+      }),
+    markAllRead: (ids?: string[], userId?: string) =>
+      request<{ success: boolean }>('/notifications/read-all', {
+        method: 'POST',
+        body: JSON.stringify({ ids, userId }),
+      }),
   },
 };
+
+export function isDummyNotification(item: any): boolean {
+  if (!item) return true;
+  if (item.id === 'welcome-1') return true;
+  const text = `${item.title || ''} ${item.body || ''}`;
+  return /socket\s*e2e|e2e\s*test|e2e\s*villa|dummy|sample\s*test|krishan|jhon\s*pent\s*house|mdr072/i.test(
+    text,
+  );
+}

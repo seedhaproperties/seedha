@@ -24,6 +24,7 @@ export interface PropertyStatusUpdatedSocketPayload {
 
 type PropertyCreatedListener = (request: PropertyRequest) => void;
 type PropertyStatusListener = (payload: PropertyStatusUpdatedSocketPayload) => void;
+type NotificationListener = (payload: any) => void;
 type ConnectionListener = (connected: boolean) => void;
 type ReconnectListener = () => void;
 
@@ -33,15 +34,26 @@ class AdminSocketService {
   private maxProcessedEvents = 200;
   private propertyCreatedListeners = new Set<PropertyCreatedListener>();
   private propertyStatusListeners = new Set<PropertyStatusListener>();
+  private notificationListeners = new Set<NotificationListener>();
   private connectionListeners = new Set<ConnectionListener>();
   private reconnectListeners = new Set<ReconnectListener>();
 
   public getSocketUrl(): string {
-    if ((import.meta as any).env?.VITE_SOCKET_URL) {
-      return (import.meta as any).env.VITE_SOCKET_URL;
+    const envSocketUrl = (import.meta as any).env?.VITE_SOCKET_URL;
+    if (envSocketUrl && String(envSocketUrl).trim() !== '') {
+      return String(envSocketUrl).replace(/\/+$/, '');
+    }
+    const envApiUrl = (import.meta as any).env?.VITE_API_URL;
+    if (envApiUrl && String(envApiUrl).trim() !== '') {
+      return String(envApiUrl).replace(/\/api\/v1\/?$/, '').replace(/\/+$/, '');
     }
     if (typeof window !== 'undefined' && window.location?.hostname) {
-      return `http://${window.location.hostname}:4000`;
+      const isLocal =
+        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (isLocal) {
+        return `http://${window.location.hostname}:4000`;
+      }
+      return 'https://seedha-backend-hpol.onrender.com';
     }
     return 'http://localhost:4000';
   }
@@ -212,6 +224,23 @@ class AdminSocketService {
       }
     });
 
+    this.socket.on('notification:new', (payload: any) => {
+      if (!payload || !payload.id) return;
+      if (this.isDuplicateEvent(payload.eventId || payload.id)) return;
+
+      this.notificationListeners.forEach((listener) => {
+        try {
+          listener(payload);
+        } catch (e) {
+          console.error('[AdminSocket] Error in notification listener:', e);
+        }
+      });
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('seedha:notification', { detail: payload }));
+      }
+    });
+
     return this.socket;
   }
 
@@ -240,6 +269,13 @@ class AdminSocketService {
     this.propertyStatusListeners.add(listener);
     return () => {
       this.propertyStatusListeners.delete(listener);
+    };
+  }
+
+  public onNotification(listener: NotificationListener): () => void {
+    this.notificationListeners.add(listener);
+    return () => {
+      this.notificationListeners.delete(listener);
     };
   }
 

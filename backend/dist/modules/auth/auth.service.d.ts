@@ -7,16 +7,18 @@ import { EmailService } from '../email/email.service.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { Msg91Service } from './msg91.service.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
+import { RedisService } from '../redis/redis.service.js';
 export declare class AuthService {
     private readonly jwtService;
     private readonly emailService;
     private readonly prisma;
     private readonly msg91Service;
     private readonly cloudinaryService;
+    private readonly redisService?;
     private readonly logger;
     private otpStore;
     private googleClient;
-    constructor(jwtService: JwtService, emailService: EmailService, prisma: PrismaService, msg91Service: Msg91Service, cloudinaryService: CloudinaryService);
+    constructor(jwtService: JwtService, emailService: EmailService, prisma: PrismaService, msg91Service: Msg91Service, cloudinaryService: CloudinaryService, redisService?: RedisService | undefined);
     findUser(identifier: string): Promise<UserRecord | null>;
     createUser(userData: {
         name: string;

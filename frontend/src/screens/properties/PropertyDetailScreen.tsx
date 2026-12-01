@@ -75,11 +75,8 @@ export default function PropertyDetailScreen() {
   // Detect the exact flow (pg, commercial, buy, rent, flatmates)
   const explicitFlow = currentScreen?.params?.flow as string | undefined;
 
-  // PG / Hostel flow detection
-  const isPg =
-    explicitFlow === 'pg' ||
-    Boolean((property as any)?.pgCategory) ||
-    Boolean(property?.id && property.id.startsWith('pg-'));
+  // PG / Hostel feature removed
+  const isPg = false;
 
   // Commercial flow detection
   const isCommercial =
@@ -1933,12 +1930,14 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   floatingCircleBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.12,
@@ -2632,47 +2631,49 @@ const styles = StyleSheet.create({
   },
   compareBtn: {
     flex: 1,
-    height: 44,
+    height: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
-    backgroundColor: '#F8FAFC',
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     gap: 6,
   },
   compareBtnText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#475569',
+    color: '#374151',
   },
   chatBtn: {
     flex: 1,
-    height: 44,
+    height: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#0F172A',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     gap: 6,
     backgroundColor: '#FFFFFF',
   },
   chatBtnText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#111827',
   },
   bookVisitBtn: {
-    height: 48,
+    height: 52,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: '#000000',
     gap: 8,
   },
   bookVisitBtnText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: '#FFFFFF',
   },

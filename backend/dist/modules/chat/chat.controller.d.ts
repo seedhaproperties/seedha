@@ -1,34 +1,23 @@
 import { ChatService } from './chat.service.js';
-import { SendChatMessageDto, ChatWebhookDto } from './chat.dto.js';
+import { SendChatMessageDto, UnlockChatDto, MarkChatPaymentDto, ChatWebhookDto } from './chat.dto.js';
 export declare class ChatController {
     private readonly chatService;
     constructor(chatService: ChatService);
+    private resolveUserId;
     sendMessage(dto: SendChatMessageDto, req: any): Promise<{
         success: boolean;
-        conversationId: string;
-        userMessage: {
-            id: string;
-            text: string;
-            message: string;
-            from: string;
-            senderType: string;
-            senderRole: string;
-            senderName: string;
-            createdAt: Date;
-            isPaymentPrompt: boolean;
-            paymentAmount: number | null;
-            paymentStatus: string | null;
-        };
-        ownerReply: any;
-        error?: undefined;
-    } | {
-        success: boolean;
-        error: any;
+        error: string;
         conversationId?: undefined;
         userMessage?: undefined;
         ownerReply?: undefined;
+    } | {
+        success: boolean;
+        conversationId: string;
+        userMessage: any;
+        ownerReply: any;
+        error?: undefined;
     }>;
-    getChatStatus(propertyId: string, req: any): Promise<{
+    getChatStatus(propertyId: string, queryUserId: string | undefined, req: any): Promise<{
         isUnlocked: boolean;
         unlockFee: number;
         paidTxnId?: undefined;
@@ -36,26 +25,33 @@ export declare class ChatController {
     } | {
         isUnlocked: boolean;
         unlockFee: number;
-        paidTxnId: string;
+        paidTxnId: string | undefined;
         purpose: string;
     }>;
-    getConversation(propertyId: string, req: any): Promise<{
-        messages: {
-            id: string;
-            text: string;
-            message: string;
-            from: string;
-            senderType: string;
-            senderRole: string;
-            senderName: string;
-            createdAt: Date;
-            isPaymentPrompt: boolean;
-            paymentAmount: number | null;
-            paymentStatus: string | null;
-        }[];
+    unlockChat(dto: UnlockChatDto, req: any): Promise<{
+        success: boolean;
+        isUnlocked: boolean;
+        unlockFee: number;
+        paidTxnId: string;
+        systemMessage: any;
+    }>;
+    markPaymentCompleted(dto: MarkChatPaymentDto, req: any): Promise<{
+        success: boolean;
+        paymentStatus: string;
+        paymentTxnId: string;
+        amount: number;
+    }>;
+    listConversations(queryUserId: string | undefined, req: any): Promise<any[]>;
+    getConversation(propertyId: string, queryUserId: string | undefined, req: any): Promise<{
+        id: string;
+        propertyId: string;
+        userId: string;
+        ownerName: string;
+        ownerPhone: string;
+        isUnlocked: boolean;
         property: {
-            title: string;
             id: string;
+            title: string;
             city: string;
             ownerPhone: string;
             images: string[];
@@ -63,14 +59,44 @@ export declare class ChatController {
             location: string;
             ownerName: string;
         } | null;
+        messages: {
+            id: any;
+            text: string;
+            message: string;
+            imageUrl: any;
+            from: string;
+            senderType: any;
+            senderRole: string;
+            senderName: any;
+            createdAt: any;
+            isPaymentPrompt: boolean;
+            paymentAmount: any;
+            paymentStatus: any;
+            paymentTxnId: any;
+        }[];
+    } | {
         id: string;
-        createdAt: Date;
-        updatedAt: Date;
+        propertyId: string;
         userId: string;
-        ownerPhone: string;
-        ownerId: string | null;
         ownerName: string;
-        propertyId: string | null;
+        ownerPhone: string;
+        isUnlocked: boolean;
+        messages: {
+            id: any;
+            text: string;
+            message: string;
+            imageUrl: any;
+            from: string;
+            senderType: any;
+            senderRole: string;
+            senderName: any;
+            createdAt: any;
+            isPaymentPrompt: boolean;
+            paymentAmount: any;
+            paymentStatus: any;
+            paymentTxnId: any;
+        }[];
+        property?: undefined;
     } | null>;
     handleWebhook(dto: ChatWebhookDto): Promise<{
         success: boolean;

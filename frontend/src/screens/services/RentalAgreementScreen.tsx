@@ -466,118 +466,124 @@ export default function RentalAgreementScreen() {
       </View>
       )}
 
-      {/* 5-Step Stepper Bar for Contract, Property, Parties & Summary */}
+      {/* 5-Step Stepper Bar for Contract, Property, Parties, Summary & Pay */}
       {(step === 'contract' || step === 'property' || step === 'parties' || step === 'preview' || step === 'pay') && (
-        <View style={styles.contractStepperWrap}>
-          {/* Step 1: Contract */}
-          <TouchableOpacity
-            style={styles.contractStepItem}
-            onPress={() => setStep('contract')}
-            activeOpacity={0.8}
+        <View style={styles.contractStepperOuter}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.contractStepperWrap}
           >
-            {step === 'property' || step === 'parties' || step === 'preview' || step === 'pay' ? (
-              <View style={styles.contractStepBadgeDone}>
-                <Check size={12} color="#FFFFFF" strokeWidth={3} />
-              </View>
-            ) : (
-              <View style={styles.contractStepBadgeActive}>
-                <Text style={styles.contractStepBadgeTextActive}>1</Text>
-              </View>
-            )}
-            <Text style={step === 'contract' ? styles.contractStepLabelActive : styles.contractStepLabelInactive}>
-              Contract
-            </Text>
-          </TouchableOpacity>
-
-          <Text style={styles.contractStepDot}>·</Text>
-
-          {/* Step 2: Property */}
-          <TouchableOpacity
-            style={styles.contractStepItem}
-            onPress={() => setStep('property')}
-            activeOpacity={0.8}
-          >
-            {step === 'parties' || step === 'preview' || step === 'pay' ? (
-              <View style={styles.contractStepBadgeDone}>
-                <Check size={12} color="#FFFFFF" strokeWidth={3} />
-              </View>
-            ) : (
-              <View style={step === 'property' ? styles.contractStepBadgeActive : styles.contractStepBadgeInactive}>
-                <Text style={step === 'property' ? styles.contractStepBadgeTextActive : styles.contractStepBadgeTextInactive}>
-                  2
-                </Text>
-              </View>
-            )}
-            <Text style={step === 'property' ? styles.contractStepLabelActive : styles.contractStepLabelInactive}>
-              Property
-            </Text>
-          </TouchableOpacity>
-
-          <Text style={styles.contractStepDot}>·</Text>
-
-          {/* Step 3: Parties */}
-          <TouchableOpacity
-            style={styles.contractStepItem}
-            onPress={() => setStep('parties')}
-            activeOpacity={0.8}
-          >
-            {step === 'preview' || step === 'pay' ? (
-              <View style={styles.contractStepBadgeDone}>
-                <Check size={12} color="#FFFFFF" strokeWidth={3} />
-              </View>
-            ) : (
-              <View style={step === 'parties' ? styles.contractStepBadgeActive : styles.contractStepBadgeInactive}>
-                <Text style={step === 'parties' ? styles.contractStepBadgeTextActive : styles.contractStepBadgeTextInactive}>
-                  3
-                </Text>
-              </View>
-            )}
-            <Text style={step === 'parties' ? styles.contractStepLabelActive : styles.contractStepLabelInactive}>
-              Parties
-            </Text>
-          </TouchableOpacity>
-
-          <Text style={styles.contractStepDot}>·</Text>
-
-          {/* Step 4: Summary */}
-          <TouchableOpacity
-            style={styles.contractStepItem}
-            onPress={() => setStep('preview')}
-            activeOpacity={0.8}
-          >
-            {step === 'pay' ? (
-              <View style={styles.contractStepBadgeDone}>
-                <Check size={12} color="#FFFFFF" strokeWidth={3} />
-              </View>
-            ) : (
-              <View style={step === 'preview' ? styles.contractStepBadgeActive : styles.contractStepBadgeInactive}>
-                <Text style={step === 'preview' ? styles.contractStepBadgeTextActive : styles.contractStepBadgeTextInactive}>
-                  4
-                </Text>
-              </View>
-            )}
-            <Text style={step === 'preview' ? styles.contractStepLabelActive : styles.contractStepLabelInactive}>
-              Summary
-            </Text>
-          </TouchableOpacity>
-
-          <Text style={styles.contractStepDot}>·</Text>
-
-          {/* Step 5: Pay */}
-          <TouchableOpacity
-            style={styles.contractStepItem}
-            onPress={() => setStep('pay')}
-            activeOpacity={0.8}
-          >
-            <View style={step === 'pay' ? styles.contractStepBadgeActive : styles.contractStepBadgeInactive}>
-              <Text style={step === 'pay' ? styles.contractStepBadgeTextActive : styles.contractStepBadgeTextInactive}>
-                5
+            {/* Step 1: Contract */}
+            <TouchableOpacity
+              style={styles.contractStepItem}
+              onPress={() => setStep('contract')}
+              activeOpacity={0.8}
+            >
+              {step === 'property' || step === 'parties' || step === 'preview' || step === 'pay' ? (
+                <View style={styles.contractStepBadgeDone}>
+                  <Check size={10} color="#FFFFFF" strokeWidth={3} />
+                </View>
+              ) : (
+                <View style={styles.contractStepBadgeActive}>
+                  <Text style={styles.contractStepBadgeTextActive}>1</Text>
+                </View>
+              )}
+              <Text style={step === 'contract' ? styles.contractStepLabelActive : styles.contractStepLabelInactive} numberOfLines={1}>
+                Contract
               </Text>
-            </View>
-            <Text style={step === 'pay' ? styles.contractStepLabelActive : styles.contractStepLabelInactive}>
-              Pay
-            </Text>
-          </TouchableOpacity>
+            </TouchableOpacity>
+
+            <Text style={styles.contractStepDot}>·</Text>
+
+            {/* Step 2: Property */}
+            <TouchableOpacity
+              style={styles.contractStepItem}
+              onPress={() => setStep('property')}
+              activeOpacity={0.8}
+            >
+              {step === 'parties' || step === 'preview' || step === 'pay' ? (
+                <View style={styles.contractStepBadgeDone}>
+                  <Check size={10} color="#FFFFFF" strokeWidth={3} />
+                </View>
+              ) : (
+                <View style={step === 'property' ? styles.contractStepBadgeActive : styles.contractStepBadgeInactive}>
+                  <Text style={step === 'property' ? styles.contractStepBadgeTextActive : styles.contractStepBadgeTextInactive}>
+                    2
+                  </Text>
+                </View>
+              )}
+              <Text style={step === 'property' ? styles.contractStepLabelActive : styles.contractStepLabelInactive} numberOfLines={1}>
+                Property
+              </Text>
+            </TouchableOpacity>
+
+            <Text style={styles.contractStepDot}>·</Text>
+
+            {/* Step 3: Parties */}
+            <TouchableOpacity
+              style={styles.contractStepItem}
+              onPress={() => setStep('parties')}
+              activeOpacity={0.8}
+            >
+              {step === 'preview' || step === 'pay' ? (
+                <View style={styles.contractStepBadgeDone}>
+                  <Check size={10} color="#FFFFFF" strokeWidth={3} />
+                </View>
+              ) : (
+                <View style={step === 'parties' ? styles.contractStepBadgeActive : styles.contractStepBadgeInactive}>
+                  <Text style={step === 'parties' ? styles.contractStepBadgeTextActive : styles.contractStepBadgeTextInactive}>
+                    3
+                  </Text>
+                </View>
+              )}
+              <Text style={step === 'parties' ? styles.contractStepLabelActive : styles.contractStepLabelInactive} numberOfLines={1}>
+                Parties
+              </Text>
+            </TouchableOpacity>
+
+            <Text style={styles.contractStepDot}>·</Text>
+
+            {/* Step 4: Summary */}
+            <TouchableOpacity
+              style={styles.contractStepItem}
+              onPress={() => setStep('preview')}
+              activeOpacity={0.8}
+            >
+              {step === 'pay' ? (
+                <View style={styles.contractStepBadgeDone}>
+                  <Check size={10} color="#FFFFFF" strokeWidth={3} />
+                </View>
+              ) : (
+                <View style={step === 'preview' ? styles.contractStepBadgeActive : styles.contractStepBadgeInactive}>
+                  <Text style={step === 'preview' ? styles.contractStepBadgeTextActive : styles.contractStepBadgeTextInactive}>
+                    4
+                  </Text>
+                </View>
+              )}
+              <Text style={step === 'preview' ? styles.contractStepLabelActive : styles.contractStepLabelInactive} numberOfLines={1}>
+                Summary
+              </Text>
+            </TouchableOpacity>
+
+            <Text style={styles.contractStepDot}>·</Text>
+
+            {/* Step 5: Pay */}
+            <TouchableOpacity
+              style={styles.contractStepItem}
+              onPress={() => setStep('pay')}
+              activeOpacity={0.8}
+            >
+              <View style={step === 'pay' ? styles.contractStepBadgeActive : styles.contractStepBadgeInactive}>
+                <Text style={step === 'pay' ? styles.contractStepBadgeTextActive : styles.contractStepBadgeTextInactive}>
+                  5
+                </Text>
+              </View>
+              <Text style={step === 'pay' ? styles.contractStepLabelActive : styles.contractStepLabelInactive} numberOfLines={1}>
+                Pay
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
         </View>
       )}
 
@@ -3287,7 +3293,7 @@ export default function RentalAgreementScreen() {
 
   contractStepDot: {
     color: '#9CA3AF',
-    fontSize: 14,
+    fontSize: 11,
     fontWeight: '700',
     marginHorizontal: 1,
   },
@@ -3715,63 +3721,68 @@ export default function RentalAgreementScreen() {
                         fontSize: 15,
                         fontWeight: '700',
   },
-                        contractStepperWrap: {
-                          flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        paddingHorizontal: 16,
-                        paddingTop: 4,
-                        paddingBottom: 14,
-                        backgroundColor: '#ECEEF5',
+  contractStepperOuter: {
+    backgroundColor: '#ECEEF5',
   },
-                        contractStepItem: {
-                          flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 4,
+  contractStepperWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexGrow: 1,
+    paddingHorizontal: 12,
+    paddingTop: 4,
+    paddingBottom: 14,
+    backgroundColor: '#ECEEF5',
+    gap: 2,
   },
-                        contractStepBadgeActive: {
-                          width: 20,
-                        height: 20,
-                        borderRadius: 10,
-                        backgroundColor: '#000000',
-                        alignItems: 'center',
-                        justifyContent: 'center',
+  contractStepItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
   },
-                        contractStepBadgeDone: {
-                          width: 20,
-                        height: 20,
-                        borderRadius: 10,
-                        backgroundColor: '#16A34A',
-                        alignItems: 'center',
-                        justifyContent: 'center',
+  contractStepBadgeActive: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#000000',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-                        contractStepBadgeTextActive: {
-                          color: '#FFFFFF',
-                        fontSize: 11,
-                        fontWeight: '700',
+  contractStepBadgeDone: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#16A34A',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-                        contractStepLabelActive: {
-                          fontSize: 13,
-                        fontWeight: '700',
-                        color: '#111827',
+  contractStepBadgeTextActive: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
   },
-                        contractStepBadgeInactive: {
-                          width: 20,
-                        height: 20,
-                        borderRadius: 10,
-                        backgroundColor: '#E5E7EB',
-                        alignItems: 'center',
-                        justifyContent: 'center',
+  contractStepLabelActive: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#111827',
   },
-                        contractStepBadgeTextInactive: {
-                          color: '#6B7280',
-                        fontSize: 11,
-                        fontWeight: '600',
+  contractStepBadgeInactive: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#E5E7EB',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-                        contractStepLabelInactive: {
-                          fontSize: 13,
-                        color: '#9CA3AF',
-                        fontWeight: '500',
+  contractStepBadgeTextInactive: {
+    color: '#6B7280',
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  contractStepLabelInactive: {
+    fontSize: 11.5,
+    color: '#9CA3AF',
+    fontWeight: '500',
   },
                         contractContentPadding: {
                           paddingHorizontal: 16,

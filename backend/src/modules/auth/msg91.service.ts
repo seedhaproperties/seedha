@@ -1,5 +1,6 @@
-import { Injectable, Logger, BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException, UnauthorizedException, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { RedisService } from '../redis/redis.service.js';
 
 export interface Msg91SendOtpResponse {
   message: string;
@@ -25,7 +26,10 @@ export class Msg91Service {
   private lastRequestTime = new Map<string, number>();
   private localOtpStore = new Map<string, LocalOtpEntry>();
 
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    @Optional() private readonly redisService?: RedisService,
+  ) {}
 
   private get authKey(): string {
     return (
@@ -165,12 +169,17 @@ export class Msg91Service {
     // ── MOCK OTP MODE ──
     if (this.isMockMode) {
       const devOtp = Math.floor(100000 + Math.random() * 900000).toString();
-      this.localOtpStore.set(msg91, {
+      const otpEntry: LocalOtpEntry = {
         otp: devOtp,
         expiresAt: now + 10 * 60 * 1000, // 10 minutes
         attempts: 0,
-      });
+      };
+      this.localOtpStore.set(msg91, otpEntry);
       this.lastRequestTime.set(msg91, now);
+      if (this.redisService) {
+        await this.redisService.setJson(`otp:mobile:${msg91}`, otpEntry, 600);
+        await this.redisService.set(`otp:cooldown:${msg91}`, String(now), 30);
+      }
 
       this.logger.log(`\n========================================================`);
       this.logger.log(`🧪 [MOCK OTP MODE - NO SMS SENT]`);
@@ -260,17 +269,21 @@ export class Msg91Service {
 
     // ── MOCK OTP MODE ──
     if (this.isMockMode) {
-      const entry = this.localOtpStore.get(msg91);
+      const entry =
+        (await this.redisService?.getJson<LocalOtpEntry>(`otp:mobile:${msg91}`)) ||
+        this.localOtpStore.get(msg91);
 
       if (cleanOtp === '123456') {
         this.logger.log(`🧪 [Mock Mode] Accepted fixed test OTP 123456 for ${e164}`);
         if (entry) this.localOtpStore.delete(msg91);
+        await this.redisService?.del(`otp:mobile:${msg91}`);
         return true;
       }
 
       if (entry && entry.otp === cleanOtp && Date.now() <= entry.expiresAt) {
         this.logger.log(`🧪 [Mock Mode] Accepted generated dev OTP ${cleanOtp} for ${e164}`);
         this.localOtpStore.delete(msg91);
+        await this.redisService?.del(`otp:mobile:${msg91}`);
         return true;
       }
 

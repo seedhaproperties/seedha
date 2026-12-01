@@ -12,9 +12,10 @@ export declare class PropertiesController {
         lng: number;
     }[]>;
     getMySaved(req: any): Promise<{
+        id: string;
         description: string;
         title: string;
-        id: string;
+        verified: boolean;
         createdAt: Date;
         updatedAt: Date;
         city: string;
@@ -42,7 +43,6 @@ export declare class PropertiesController {
         floor: string | null;
         totalFloors: number | null;
         status: import("@prisma/client").$Enums.PropertyStatus;
-        verified: boolean;
         featured: boolean;
         rejectionReason: string | null;
         fieldAgentName: string | null;
@@ -50,15 +50,7 @@ export declare class PropertiesController {
         verifiedAt: Date | null;
         publishedAt: Date | null;
     }[]>;
-    findAll(query: QueryPropertyDto, userId?: string, ownerOnly?: string): Promise<{
-        total: number;
-        properties: import("../../common/mock-db.js").PropertyRecord[];
-    } | {
-        total: number;
-        radiusUsedKm: number;
-        properties: any[];
-        data: any[];
-    }>;
+    findAll(query: QueryPropertyDto, userId?: string, ownerOnly?: string): Promise<any>;
     getMyProperties(req: any, queryUserId?: string): Promise<{
         total: number;
         properties: import("../../common/mock-db.js").PropertyRecord[];
@@ -82,45 +74,7 @@ export declare class PropertiesController {
         message: string;
         property: any;
     }>;
-    findOne(id: string): Promise<import("../../common/mock-db.js").PropertyRecord | {
-        description: string;
-        title: string;
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-        city: string;
-        pincode: string | null;
-        ownerPhone: string;
-        ownerId: string | null;
-        images: string[];
-        listingType: import("@prisma/client").$Enums.ListingType;
-        propertyType: string;
-        price: number;
-        priceLabel: string;
-        location: string;
-        latitude: number | null;
-        longitude: number | null;
-        area: number;
-        bedrooms: number;
-        bathrooms: number;
-        furnishing: string;
-        parking: boolean;
-        deposit: number | null;
-        maintenance: number | null;
-        amenities: string[];
-        ownerName: string;
-        facing: string | null;
-        floor: string | null;
-        totalFloors: number | null;
-        status: import("@prisma/client").$Enums.PropertyStatus;
-        verified: boolean;
-        featured: boolean;
-        rejectionReason: string | null;
-        fieldAgentName: string | null;
-        fieldNotes: string | null;
-        verifiedAt: Date | null;
-        publishedAt: Date | null;
-    }>;
+    findOne(id: string): Promise<any>;
     getOwnerDetails(id: string): Promise<{
         propertyId: any;
         title: any;

@@ -3,6 +3,7 @@ import { PropertyRecord } from '../../common/mock-db.js';
 import { CreatePropertyDto, QueryPropertyDto, UploadPropertyImageDto } from './properties.dto.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { EventsGateway } from '../events/events.gateway.js';
+import { RedisService } from '../redis/redis.service.js';
 export declare const SERVICEABLE_LOCALITIES: {
     locality: string;
     city: string;
@@ -14,62 +15,16 @@ export declare class PropertiesService {
     private readonly prisma;
     private readonly cloudinaryService;
     private readonly eventsGateway?;
+    private readonly redisService?;
     private readonly logger;
-    constructor(prisma: PrismaService, cloudinaryService: CloudinaryService, eventsGateway?: EventsGateway | undefined);
-    findAll(query: QueryPropertyDto): Promise<{
-        total: number;
-        radiusUsedKm: number;
-        properties: any[];
-        data: any[];
-    } | {
-        total: number;
-        properties: never[];
-        data: never[];
-        radiusUsedKm?: undefined;
-    }>;
+    constructor(prisma: PrismaService, cloudinaryService: CloudinaryService, eventsGateway?: EventsGateway | undefined, redisService?: RedisService | undefined);
+    invalidatePropertyCache(): Promise<void>;
+    findAll(query: QueryPropertyDto): Promise<any>;
     findUserProperties(userId?: string): Promise<{
         total: number;
         properties: PropertyRecord[];
     }>;
-    findOne(id: string): Promise<PropertyRecord | {
-        description: string;
-        title: string;
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-        city: string;
-        pincode: string | null;
-        ownerPhone: string;
-        ownerId: string | null;
-        images: string[];
-        listingType: import("@prisma/client").$Enums.ListingType;
-        propertyType: string;
-        price: number;
-        priceLabel: string;
-        location: string;
-        latitude: number | null;
-        longitude: number | null;
-        area: number;
-        bedrooms: number;
-        bathrooms: number;
-        furnishing: string;
-        parking: boolean;
-        deposit: number | null;
-        maintenance: number | null;
-        amenities: string[];
-        ownerName: string;
-        facing: string | null;
-        floor: string | null;
-        totalFloors: number | null;
-        status: import("@prisma/client").$Enums.PropertyStatus;
-        verified: boolean;
-        featured: boolean;
-        rejectionReason: string | null;
-        fieldAgentName: string | null;
-        fieldNotes: string | null;
-        verifiedAt: Date | null;
-        publishedAt: Date | null;
-    }>;
+    findOne(id: string): Promise<any>;
     getOwnerDetails(id: string): Promise<{
         propertyId: any;
         title: any;
@@ -110,9 +65,10 @@ export declare class PropertiesService {
         propertyId?: undefined;
     }>;
     getMySaved(userId?: string): Promise<{
+        id: string;
         description: string;
         title: string;
-        id: string;
+        verified: boolean;
         createdAt: Date;
         updatedAt: Date;
         city: string;
@@ -140,7 +96,6 @@ export declare class PropertiesService {
         floor: string | null;
         totalFloors: number | null;
         status: import("@prisma/client").$Enums.PropertyStatus;
-        verified: boolean;
         featured: boolean;
         rejectionReason: string | null;
         fieldAgentName: string | null;

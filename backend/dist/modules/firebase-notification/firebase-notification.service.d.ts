@@ -1,6 +1,8 @@
 import { OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../database/prisma.service.js';
+import { EventsGateway } from '../events/events.gateway.js';
+import { NotificationQueueService } from '../jobs/notification-queue.service.js';
 export interface SendPushNotificationResult {
     success: boolean;
     totalDevices: number;
@@ -12,10 +14,13 @@ export interface SendPushNotificationResult {
 export declare class FirebaseNotificationService implements OnModuleInit {
     private readonly configService;
     private readonly prisma;
+    private readonly eventsGateway?;
+    private readonly notificationQueue?;
     private readonly logger;
     private firebaseApp;
     private isConfigured;
-    private notificationHistory;
+    private formatRelativeTime;
+    private isTestArtifact;
     recordNotification(item: {
         userId?: string;
         type: 'message' | 'visit' | 'property' | 'loan' | 'verified';
@@ -27,17 +32,24 @@ export declare class FirebaseNotificationService implements OnModuleInit {
     }): {
         id: string;
         userId: string | undefined;
-        type: "property" | "message" | "verified" | "visit" | "loan";
+        type: "property" | "message" | "visit" | "loan" | "verified";
         title: string;
         body: string;
         time: string;
         unread: boolean;
         screen: string | undefined;
         params: any;
-        createdAt: Date;
+        createdAt: string;
+    };
+    markNotificationRead(userId: string, notificationId: string): {
+        success: boolean;
+        notificationId: string;
+    };
+    markAllNotificationsRead(userId: string, notificationIds?: string[]): {
+        success: boolean;
     };
     getUserNotificationFeed(userId?: string): Promise<any[]>;
-    constructor(configService: ConfigService, prisma: PrismaService);
+    constructor(configService: ConfigService, prisma: PrismaService, eventsGateway?: EventsGateway | undefined, notificationQueue?: NotificationQueueService | undefined);
     onModuleInit(): Promise<void>;
     private initFirebaseAdmin;
     checkHealth(): Promise<{
@@ -79,10 +91,10 @@ export declare class FirebaseNotificationService implements OnModuleInit {
     private sendMulticastToTokens;
     getDeviceTokensForUser(userId: string): Promise<{
         id: string;
+        token: string;
         createdAt: Date;
         updatedAt: Date;
         userId: string;
-        token: string;
         platform: string;
     }[]>;
     sendAnnouncement(title: string, body: string, data?: Record<string, string>): Promise<SendPushNotificationResult>;
