@@ -80,12 +80,12 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 28,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
   },
   welcomeText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginTop: 6,
   },
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   },
   exploreButtonText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textWhite,
   },
 });

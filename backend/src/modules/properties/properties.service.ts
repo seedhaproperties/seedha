@@ -129,7 +129,7 @@ export class PropertiesService {
           dbProps = await Promise.race([
             this.prisma.property.findMany({
               where: {
-                status: 'PUBLISHED',
+                status: { in: ['PUBLISHED', 'APPROVED'] as any },
                 ...typeWhere,
                 ...(query.city ? { city: { contains: query.city, mode: 'insensitive' } } : {}),
                 ...(query.location ? { location: { contains: query.location, mode: 'insensitive' } } : {}),
@@ -139,6 +139,11 @@ export class PropertiesService {
                 ...(query.minPrice !== undefined ? { price: { gte: Number(query.minPrice) } } : {}),
                 ...(query.maxPrice !== undefined ? { price: { lte: Number(query.maxPrice) } } : {}),
               },
+              orderBy: [
+                { publishedAt: 'desc' },
+                { updatedAt: 'desc' },
+                { createdAt: 'desc' },
+              ],
             }),
             new Promise<any[]>((_, reject) => setTimeout(() => reject(new Error('Prisma timeout')), 8000)),
           ]);
@@ -275,8 +280,15 @@ export class PropertiesService {
         };
       });
 
-      // Sort all results nearest first
-      results.sort((a, b) => a.distanceKm - b.distanceKm);
+      // Sort nearest first when location is active, then newest approved/uploaded first
+      results.sort((a, b) => {
+        if (a.distanceKm !== b.distanceKm) {
+          return a.distanceKm - b.distanceKm;
+        }
+        const tA = new Date(a.publishedAt || a.verifiedAt || a.updatedAt || a.createdAt || 0).getTime();
+        const tB = new Date(b.publishedAt || b.verifiedAt || b.updatedAt || b.createdAt || 0).getTime();
+        return tB - tA;
+      });
 
       // Radius calculation & auto-expansion
       let finalProps = results;

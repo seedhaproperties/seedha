@@ -29,7 +29,7 @@ export const NotificationsPage: React.FC = () => {
     <div className="space-y-6 max-w-4xl">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-medium text-slate-900 tracking-tight">
             Alerts & SLA Notifications
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -38,7 +38,7 @@ export const NotificationsPage: React.FC = () => {
         </div>
         <button
           onClick={handleMarkAllRead}
-          className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+          className="text-xs font-medium text-emerald-600 hover:text-emerald-700 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 transition-colors"
         >
           Mark all as read
         </button>
@@ -71,7 +71,7 @@ export const NotificationsPage: React.FC = () => {
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <h4 className="text-sm font-bold text-slate-800">{n.title}</h4>
+                    <h4 className="text-sm font-medium text-slate-800">{n.title}</h4>
                     {!n.read && (
                       <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     )}

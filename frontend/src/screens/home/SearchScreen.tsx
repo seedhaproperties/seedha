@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   },
   suggestionsHeaderTitle: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
   },
   suggestionTitleText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   suggestionCityText: {
@@ -396,12 +396,12 @@ const styles = StyleSheet.create({
   },
   pincodePillText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   sectionHeader: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   },
   clearText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.primary,
   },
   recentList: {
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
   },
   locationTitle: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   locationSub: {

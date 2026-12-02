@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     letterSpacing: -0.3,
   },
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   prefRow: {
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   },
   prefTitle: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   prefSub: {
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   },
   updateLink: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   sessionsList: {
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   },
   sessionDevice: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   sessionLoc: {
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   versionText: {
     fontSize: 12,
     color: '#94A3B8',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   deleteBox: {
     flexDirection: 'row',
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   },
   deleteText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#EF4444',
   },
 });

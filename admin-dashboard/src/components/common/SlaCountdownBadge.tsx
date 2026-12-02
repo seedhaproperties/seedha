@@ -31,7 +31,7 @@ export const SlaCountdownBadge: React.FC<SlaCountdownBadgeProps> = ({
 
   if (minutesRemaining <= 0) {
     return (
-      <span className="inline-flex items-center gap-1 text-xs text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full font-semibold animate-pulse">
+      <span className="inline-flex items-center gap-1 text-xs text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full font-medium animate-pulse">
         <AlertTriangle className="w-3 h-3" />
         SLA Breached
       </span>

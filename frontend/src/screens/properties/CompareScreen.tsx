@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     letterSpacing: -0.2,
   },
@@ -752,7 +752,7 @@ const styles = StyleSheet.create({
   },
   badgeLetterText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   badgeVerified: {
@@ -768,7 +768,7 @@ const styles = StyleSheet.create({
   },
   propertyThumbTitle: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   propertyThumbLocation: {
@@ -784,7 +784,7 @@ const styles = StyleSheet.create({
   },
   changeTextBtnLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
 
@@ -812,7 +812,7 @@ const styles = StyleSheet.create({
   },
   tapToAddText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     textAlign: 'center',
   },
@@ -823,7 +823,7 @@ const styles = StyleSheet.create({
   },
   pickHeading: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 14,
   },
@@ -866,12 +866,12 @@ const styles = StyleSheet.create({
   },
   categoryBadgeText: {
     fontSize: 9.5,
-    fontWeight: '700',
+    fontWeight: '500',
     letterSpacing: 0.2,
   },
   itemTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 2,
   },
@@ -882,7 +882,7 @@ const styles = StyleSheet.create({
   },
   itemPrice: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
 
@@ -918,7 +918,7 @@ const styles = StyleSheet.create({
   tableValueCell: {
     fontSize: 12,
     color: '#1E293B',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   tableValueCellA: {
     flex: 1.2,
@@ -946,7 +946,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 12,
   },
@@ -977,7 +977,7 @@ const styles = StyleSheet.create({
   },
   amenityColHeaderText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
   amenityItemRow: {
@@ -1012,7 +1012,7 @@ const styles = StyleSheet.create({
   },
   legendTitle: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 4,
   },
@@ -1058,7 +1058,7 @@ const styles = StyleSheet.create({
   },
   viewABtnText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   viewBBtn: {
@@ -1078,7 +1078,7 @@ const styles = StyleSheet.create({
   },
   viewBBtnText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 
@@ -1113,7 +1113,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   modalScroll: {

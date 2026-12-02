@@ -271,21 +271,9 @@ export default function NotificationsScreen() {
 
           <View style={styles.headerTitleWrap}>
             <Text style={styles.headerTitle}>Notifications</Text>
-            <View style={styles.liveBadge}>
-              <View style={styles.liveDot} />
-              <Text style={styles.liveText}>LIVE</Text>
-            </View>
           </View>
 
-          <TouchableOpacity
-            onPress={markAllRead}
-            activeOpacity={0.8}
-            disabled={newItems.length === 0}
-          >
-            <Text style={[styles.markReadText, newItems.length === 0 && { opacity: 0.4 }]}>
-              Mark all read
-            </Text>
-          </TouchableOpacity>
+          <View style={{ width: 40 }} />
         </View>
       </View>
 
@@ -420,7 +408,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     letterSpacing: -0.3,
   },
@@ -441,13 +429,13 @@ const styles = StyleSheet.create({
   },
   liveText: {
     fontSize: 9,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: 0.6,
   },
   markReadText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   scrollArea: {
@@ -481,7 +469,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   emptySubtitle: {
@@ -495,7 +483,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#94A3B8',
     letterSpacing: 0.8,
     marginLeft: 4,
@@ -531,12 +519,12 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   cardTitleRead: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#334155',
   },
   cardBody: {

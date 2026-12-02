@@ -71,7 +71,7 @@ export const RequestInfoModal: React.FC<RequestInfoModalProps> = ({
               <HelpCircle className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-800">Request Information / Documents</h3>
+              <h3 className="text-base font-medium text-slate-800">Request Information / Documents</h3>
               <p className="text-xs text-slate-500 truncate max-w-xs">{propertyTitle}</p>
             </div>
           </div>
@@ -85,7 +85,7 @@ export const RequestInfoModal: React.FC<RequestInfoModalProps> = ({
 
         <div className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-medium text-slate-600 uppercase tracking-wider mb-2">
               Select Missing Documents to Request
             </label>
             <div className="space-y-2">
@@ -115,7 +115,7 @@ export const RequestInfoModal: React.FC<RequestInfoModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-medium text-slate-600 uppercase tracking-wider mb-1.5">
               Specific Message for the Owner
             </label>
             <textarea
@@ -140,7 +140,7 @@ export const RequestInfoModal: React.FC<RequestInfoModalProps> = ({
             type="button"
             disabled={(selectedItems.length === 0 && !customNote.trim()) || isSubmitting}
             onClick={handleSend}
-            className="px-5 py-2 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50 rounded-xl shadow-sm transition-all flex items-center gap-2"
+            className="px-5 py-2 text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50 rounded-xl shadow-sm transition-all flex items-center gap-2"
           >
             <Send className="w-4 h-4" />
             <span>{isSubmitting ? 'Sending...' : 'Send Request'}</span>

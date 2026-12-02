@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   },
   verifyHeading: {
     fontSize: 28,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     letterSpacing: -0.5,
     marginBottom: 8,
@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
     borderColor: '#CBD5E1',
     textAlign: 'center',
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
     backgroundColor: '#F8FAFC',
     paddingHorizontal: 0,
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   },
   verifyBtnText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   verifyFooter: {
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
   },
   resendActionText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   changeNumberBtn: {

@@ -123,7 +123,7 @@ export const Topbar: React.FC = () => {
         >
           <Bell className="w-5 h-5" />
           {unreadCount > 0 && (
-            <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white">
+            <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-white text-[10px] font-medium rounded-full flex items-center justify-center ring-2 ring-white">
               {unreadCount}
             </span>
           )}
@@ -133,11 +133,11 @@ export const Topbar: React.FC = () => {
 
         {/* User preview */}
         <div className="flex items-center gap-2.5 pl-1">
-          <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+          <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-medium text-xs shadow-sm">
             {user?.name?.charAt(0) || 'A'}
           </div>
           <div className="hidden md:block text-left">
-            <p className="text-xs font-semibold text-slate-800 leading-none">
+            <p className="text-xs font-medium text-slate-800 leading-none">
               {user?.name || 'Murali Krishna'}
             </p>
             <p className="text-[10px] text-slate-500 leading-none mt-1">Super Admin</p>

@@ -123,7 +123,7 @@ export const DashboardPage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Operations Overview</h1>
+          <h1 className="text-2xl font-medium text-slate-900 tracking-tight">Operations Overview</h1>
           <p className="text-sm text-slate-500 mt-1">
             Real-time pipeline across Seedha Properties business verticals.
           </p>
@@ -131,7 +131,7 @@ export const DashboardPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <Link
             to="/requests"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl shadow-sm transition-all"
           >
             <Inbox className="w-4 h-4" />
             <span>Open All Requests</span>
@@ -143,14 +143,14 @@ export const DashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
               Total Submissions
             </span>
             <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
               <Inbox className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-slate-900 mt-2">
+          <p className="text-2xl font-medium text-slate-900 mt-2">
             {metrics.totalRequests !== undefined ? metrics.totalRequests : requests.length}
           </p>
           <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-medium mt-1">
@@ -161,14 +161,14 @@ export const DashboardPage: React.FC = () => {
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-blue-600 uppercase tracking-wider">
+            <span className="text-xs font-medium text-blue-600 uppercase tracking-wider">
               New Submissions
             </span>
             <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-blue-700 mt-2">
+          <p className="text-2xl font-medium text-blue-700 mt-2">
             {metrics.newRequests !== undefined
               ? metrics.newRequests
               : requests.filter((r) => r.status === 'new').length}
@@ -178,14 +178,14 @@ export const DashboardPage: React.FC = () => {
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-600 uppercase tracking-wider">
+            <span className="text-xs font-medium text-amber-600 uppercase tracking-wider">
               Under Review / Field
             </span>
             <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-amber-700 mt-2">
+          <p className="text-2xl font-medium text-amber-700 mt-2">
             {metrics.inReview !== undefined
               ? metrics.inReview
               : requests.filter(
@@ -200,14 +200,14 @@ export const DashboardPage: React.FC = () => {
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">
+            <span className="text-xs font-medium text-emerald-600 uppercase tracking-wider">
               Live Published
             </span>
             <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <Globe className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-emerald-700 mt-2">
+          <p className="text-2xl font-medium text-emerald-700 mt-2">
             {metrics.published !== undefined
               ? metrics.published
               : requests.filter((r) => r.status === 'published').length}
@@ -217,14 +217,14 @@ export const DashboardPage: React.FC = () => {
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-rose-600 uppercase tracking-wider">
+            <span className="text-xs font-medium text-rose-600 uppercase tracking-wider">
               SLA Urgent (&lt;60m)
             </span>
             <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
               <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-rose-700 mt-2">
+          <p className="text-2xl font-medium text-rose-700 mt-2">
             {metrics.slaAlerts !== undefined
               ? metrics.slaAlerts
               : requests.filter(
@@ -242,7 +242,7 @@ export const DashboardPage: React.FC = () => {
       <div>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Business Vertical Pipelines</h2>
+            <h2 className="text-lg font-medium text-slate-900">Business Vertical Pipelines</h2>
             <p className="text-xs text-slate-500">
               Select any vertical to inspect active submissions and workflow queues.
             </p>
@@ -270,12 +270,12 @@ export const DashboardPage: React.FC = () => {
                     >
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
                       {count} total
                     </span>
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">
+                  <h3 className="text-base font-medium text-slate-800 group-hover:text-emerald-700 transition-colors">
                     {mod.label}
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">{mod.subtitle}</p>
@@ -285,8 +285,8 @@ export const DashboardPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold">
-                  <span className={pending > 0 ? 'text-amber-600 font-bold' : 'text-slate-400'}>
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-medium">
+                  <span className={pending > 0 ? 'text-amber-600 font-medium' : 'text-slate-400'}>
                     {pending} in active pipeline
                   </span>
                   <span className="text-emerald-600 group-hover:translate-x-1 transition-transform flex items-center gap-1">
@@ -308,7 +308,7 @@ export const DashboardPage: React.FC = () => {
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-800">Priority SLA Queue</h3>
+              <h3 className="text-base font-medium text-slate-800">Priority SLA Queue</h3>
               <p className="text-xs text-slate-500">
                 Requests approaching SLA deadline requiring verification or triage.
               </p>
@@ -316,7 +316,7 @@ export const DashboardPage: React.FC = () => {
           </div>
           <Link
             to="/requests"
-            className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
+            className="text-xs font-medium text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
           >
             <span>View All Queue</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -326,7 +326,7 @@ export const DashboardPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/75 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              <tr className="border-b border-slate-100 bg-slate-50/75 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
                 <th className="py-3 px-6">ID & Module</th>
                 <th className="py-3 px-6">Property / Title</th>
                 <th className="py-3 px-6">Owner / Applicant</th>
@@ -339,13 +339,13 @@ export const DashboardPage: React.FC = () => {
               {urgentRequests.map((req) => (
                 <tr key={req.id} className="hover:bg-slate-50/60 transition-colors">
                   <td className="py-3.5 px-6 whitespace-nowrap">
-                    <span className="font-mono text-xs font-semibold text-slate-900 block">
+                    <span className="font-mono text-xs font-medium text-slate-900 block">
                       {req.code || req.id}
                     </span>
                     <ModuleBadge module={req.module} showIcon={false} />
                   </td>
                   <td className="py-3.5 px-6">
-                    <p className="font-semibold text-slate-800 truncate max-w-xs">{req.title}</p>
+                    <p className="font-medium text-slate-800 truncate max-w-xs">{req.title}</p>
                     <div className="flex items-center gap-1 text-xs text-slate-500 mt-0.5">
                       <MapPin className="w-3 h-3 text-slate-400" />
                       <span>{req.locality}, {req.city}</span>
@@ -367,7 +367,7 @@ export const DashboardPage: React.FC = () => {
                   <td className="py-3.5 px-6 whitespace-nowrap text-right">
                     <Link
                       to={`/requests/${req.id}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white text-xs font-medium transition-colors"
                     >
                       <span>Review</span>
                       <ArrowRight className="w-3 h-3" />

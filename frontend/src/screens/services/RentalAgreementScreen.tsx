@@ -2624,7 +2624,7 @@ export default function RentalAgreementScreen() {
                                   <View style={styles.paySpeedNoticeBox}>
                                     <Clock size={16} color="#111827" strokeWidth={2} style={{ marginTop: 2 }} />
                                     <Text style={styles.paySpeedNoticeText}>
-                                      <Text style={{ fontWeight: '700', color: '#111827' }}>
+                                      <Text style={{ fontWeight: '500', color: '#111827' }}>
                                         Submit your draft before 3 PM
                                       </Text>{' '}
                                       for same or next day delivery. After 3 PM, processing starts the next working day. Sundays and public holidays are excluded.
@@ -2899,7 +2899,7 @@ export default function RentalAgreementScreen() {
       >
         <SafeAreaView style={{ flex: 1, backgroundColor: '#ECEEF5' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E5E7EB' }}>
-            <Text style={{ fontSize: 17, fontWeight: '700', color: '#111827' }}>Draft Agreement Preview</Text>
+            <Text style={{ fontSize: 17, fontWeight: '500', color: '#111827' }}>Draft Agreement Preview</Text>
             <TouchableOpacity
               onPress={() => setShowDraftModal(false)}
               style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' }}
@@ -2981,7 +2981,7 @@ export default function RentalAgreementScreen() {
   },
   successMainTitle: {
     fontSize: 26,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     textAlign: 'center',
     marginTop: 20,
@@ -3012,7 +3012,7 @@ export default function RentalAgreementScreen() {
   successDownloadBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   successDeliveryCard: {
     backgroundColor: '#FFFFFF',
@@ -3033,7 +3033,7 @@ export default function RentalAgreementScreen() {
   },
   successDeliveryCardTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   successDeliveryRow: {
@@ -3076,7 +3076,7 @@ export default function RentalAgreementScreen() {
   },
   successDoneBtnText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
 
@@ -3107,7 +3107,7 @@ export default function RentalAgreementScreen() {
   },
   paySectionTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   paySectionSubtitle: {
@@ -3132,7 +3132,7 @@ export default function RentalAgreementScreen() {
   },
   payItemTitle: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   payItemSubtitle: {
@@ -3143,7 +3143,7 @@ export default function RentalAgreementScreen() {
   },
   payItemPrice: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 6,
   },
@@ -3163,7 +3163,7 @@ export default function RentalAgreementScreen() {
   },
   payAddBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   payAddBtnTextActive: {
@@ -3193,7 +3193,7 @@ export default function RentalAgreementScreen() {
   },
   payDeliveryTitle: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   payDeliverySub: {
@@ -3226,12 +3226,12 @@ export default function RentalAgreementScreen() {
   },
   payAddAddressBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   paySpeedPrice: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   paySpeedNoticeBox: {
@@ -3251,7 +3251,7 @@ export default function RentalAgreementScreen() {
   },
   paySummaryCardTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 14,
   },
@@ -3281,12 +3281,12 @@ export default function RentalAgreementScreen() {
   },
   paySummaryTotalLabel: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   paySummaryTotalValue: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
 
@@ -3294,7 +3294,7 @@ export default function RentalAgreementScreen() {
   contractStepDot: {
     color: '#9CA3AF',
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     marginHorizontal: 1,
   },
   summaryStatusCard: {
@@ -3323,7 +3323,7 @@ export default function RentalAgreementScreen() {
   },
   summaryGaugeText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   summaryStatusInfo: {
@@ -3332,7 +3332,7 @@ export default function RentalAgreementScreen() {
   },
   summaryStatusTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 3,
   },
@@ -3350,7 +3350,7 @@ export default function RentalAgreementScreen() {
   },
   summaryPreviewLinkText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   summaryHeroCard: {
@@ -3367,7 +3367,7 @@ export default function RentalAgreementScreen() {
   },
   summaryHeroTitle: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     marginBottom: 4,
   },
@@ -3391,7 +3391,7 @@ export default function RentalAgreementScreen() {
   },
   summaryHeroStatVal: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     marginBottom: 3,
   },
@@ -3418,7 +3418,7 @@ export default function RentalAgreementScreen() {
   },
   summarySectionTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   summaryEditBtn: {
@@ -3432,7 +3432,7 @@ export default function RentalAgreementScreen() {
   },
   summaryEditBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   summaryRow: {
@@ -3519,7 +3519,7 @@ export default function RentalAgreementScreen() {
   },
                         headerTitle: {
                           fontSize: 18,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#111827',
   },
                         headerSub: {
@@ -3564,7 +3564,7 @@ export default function RentalAgreementScreen() {
   },
                         introHeroTitle: {
                           fontSize: 22,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#FFFFFF',
                         marginTop: 20,
                         lineHeight: 28,
@@ -3598,12 +3598,12 @@ export default function RentalAgreementScreen() {
   },
                         introRupeeIcon: {
                           fontSize: 18,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#111827',
   },
                         introStatVal: {
                           fontSize: 15,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#111827',
                         marginTop: 6,
   },
@@ -3617,7 +3617,7 @@ export default function RentalAgreementScreen() {
   },
                         howItWorksTitle: {
                           fontSize: 16,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#111827',
                         marginBottom: 12,
   },
@@ -3659,7 +3659,7 @@ export default function RentalAgreementScreen() {
   },
                         stepNumText: {
                           fontSize: 10,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#FFFFFF',
   },
                         stepInfoCol: {
@@ -3668,7 +3668,7 @@ export default function RentalAgreementScreen() {
   },
                         stepTitle: {
                           fontSize: 14,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#111827',
   },
                         stepDesc: {
@@ -3693,7 +3693,7 @@ export default function RentalAgreementScreen() {
   },
                         privacyTitle: {
                           fontSize: 13,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#78350F',
   },
                         privacySub: {
@@ -3719,7 +3719,7 @@ export default function RentalAgreementScreen() {
                         introStartBtnText: {
                           color: '#FFFFFF',
                         fontSize: 15,
-                        fontWeight: '700',
+                        fontWeight: '500',
   },
   contractStepperOuter: {
     backgroundColor: '#ECEEF5',
@@ -3759,11 +3759,11 @@ export default function RentalAgreementScreen() {
   contractStepBadgeTextActive: {
     color: '#FFFFFF',
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   contractStepLabelActive: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   contractStepBadgeInactive: {
@@ -3777,7 +3777,7 @@ export default function RentalAgreementScreen() {
   contractStepBadgeTextInactive: {
     color: '#6B7280',
     fontSize: 10,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   contractStepLabelInactive: {
     fontSize: 11.5,
@@ -3821,7 +3821,7 @@ export default function RentalAgreementScreen() {
   },
                         cardMainTitle: {
                           fontSize: 16,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#111827',
   },
                         cardSubtitle: {
@@ -3868,7 +3868,7 @@ export default function RentalAgreementScreen() {
   },
                         currencySymbol: {
                           fontSize: 15,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#111827',
                         marginRight: 6,
   },
@@ -3894,12 +3894,12 @@ export default function RentalAgreementScreen() {
   },
                         stampPillText: {
                           fontSize: 14,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#374151',
   },
                         stampPillTextActive: {
                           color: '#FFFFFF',
-                        fontWeight: '700',
+                        fontWeight: '500',
   },
                         segmentedRow: {
                           flexDirection: 'row',
@@ -3926,7 +3926,7 @@ export default function RentalAgreementScreen() {
   },
                         segmentBtnTextActive: {
                           color: '#FFFFFF',
-                        fontWeight: '600',
+                        fontWeight: '500',
   },
                         subCardBox: {
                           backgroundColor: '#F9FAFB',
@@ -3938,7 +3938,7 @@ export default function RentalAgreementScreen() {
   },
                         subCardQuestion: {
                           fontSize: 12.5,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#374151',
                         marginBottom: 10,
   },
@@ -3966,7 +3966,7 @@ export default function RentalAgreementScreen() {
   },
                         radioCardTitle: {
                           fontSize: 13,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#111827',
   },
                         radioOuter: {
@@ -4043,7 +4043,7 @@ export default function RentalAgreementScreen() {
                         color: '#374151',
   },
                         dropdownMenuItemTextActive: {
-                          fontWeight: '700',
+                          fontWeight: '500',
                         color: '#111827',
   },
                         increaseRentField: {
@@ -4070,7 +4070,7 @@ export default function RentalAgreementScreen() {
   },
                         toggleTitle: {
                           fontSize: 13,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#111827',
   },
                         toggleSub: {
@@ -4105,7 +4105,7 @@ export default function RentalAgreementScreen() {
   },
                         contractDepositTitle: {
                           fontSize: 13,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#111827',
   },
                         contractDepositSub: {
@@ -4176,7 +4176,7 @@ export default function RentalAgreementScreen() {
   },
                         miniPillTextActive: {
                           color: '#FFFFFF',
-                        fontWeight: '600',
+                        fontWeight: '500',
   },
                         furnishingGrid: {
                           flexDirection: 'row',
@@ -4202,7 +4202,7 @@ export default function RentalAgreementScreen() {
   },
                         furnishCardTitle: {
                           fontSize: 11.5,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#111827',
                         textAlign: 'center',
                         marginTop: 4,
@@ -4232,7 +4232,7 @@ export default function RentalAgreementScreen() {
   },
                         furnishCountValue: {
                           fontSize: 12,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#111827',
   },
                         addCustomItemRow: {
@@ -4261,7 +4261,7 @@ export default function RentalAgreementScreen() {
                         addCustomItemBtnText: {
                           color: '#FFFFFF',
                         fontSize: 14,
-                        fontWeight: '700',
+                        fontWeight: '500',
   },
                         selectedItemsTagsRow: {
                           flexDirection: 'row',
@@ -4305,7 +4305,7 @@ export default function RentalAgreementScreen() {
   },
                         propertyTypeCardText: {
                           fontSize: 11,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#111827',
                         textAlign: 'center',
                         marginTop: 6,
@@ -4341,7 +4341,7 @@ export default function RentalAgreementScreen() {
   },
                         bhkPillTextSelected: {
                           color: '#FFFFFF',
-                        fontWeight: '600',
+                        fontWeight: '500',
   },
                         addressPreviewBox: {
                           backgroundColor: '#FFFFFF',
@@ -4359,7 +4359,7 @@ export default function RentalAgreementScreen() {
   },
                         addressPreviewText: {
                           fontSize: 13,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#111827',
   },
                         eSignNoticeBox: {
@@ -4410,7 +4410,7 @@ export default function RentalAgreementScreen() {
   },
                         partyTabText: {
                           fontSize: 14,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#6B7280',
   },
                         partyTabTextActive: {
@@ -4429,7 +4429,7 @@ export default function RentalAgreementScreen() {
   },
                         partyBadgeText: {
                           fontSize: 11,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#6B7280',
   },
                         partyBadgeTextActive: {
@@ -4470,7 +4470,7 @@ export default function RentalAgreementScreen() {
   },
                         partySubPillBadgeText: {
                           fontSize: 11,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#6B7280',
   },
                         partySubPillBadgeTextActive: {
@@ -4483,7 +4483,7 @@ export default function RentalAgreementScreen() {
   },
                         partySubPillTextActive: {
                           color: '#FFFFFF',
-                        fontWeight: '600',
+                        fontWeight: '500',
   },
                         partyAddPill: {
                           flexDirection: 'row',
@@ -4499,7 +4499,7 @@ export default function RentalAgreementScreen() {
   },
                         partyAddPillText: {
                           fontSize: 13,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#111827',
   },
                         partyCard: {
@@ -4523,12 +4523,12 @@ export default function RentalAgreementScreen() {
   },
                         partyCardTitle: {
                           fontSize: 15,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: '#111827',
   },
                         partyRemoveText: {
                           fontSize: 13,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#EF4444',
   },
                         partyField: {
@@ -4562,7 +4562,7 @@ export default function RentalAgreementScreen() {
   },
                         phonePrefix: {
                           fontSize: 14,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#111827',
                         marginRight: 6,
   },
@@ -4602,7 +4602,7 @@ export default function RentalAgreementScreen() {
   },
                         partyAccordionTitle: {
                           fontSize: 13.5,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: '#1E293B',
   },
                         partyAccordionBody: {
@@ -4644,7 +4644,7 @@ export default function RentalAgreementScreen() {
   },
                         genderPillTextActive: {
                           color: '#FFFFFF',
-                        fontWeight: '700',
+                        fontWeight: '500',
   },
                         contentPadding: {
                           padding: 16,
@@ -4670,12 +4670,12 @@ export default function RentalAgreementScreen() {
   },
                         heroBadgeText: {
                           fontSize: 11,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: colors.secondary,
   },
                         heroTitle: {
                           fontSize: 18,
-                        fontWeight: '800',
+                        fontWeight: '500',
                         color: colors.primary,
                         marginBottom: 6,
   },
@@ -4686,13 +4686,13 @@ export default function RentalAgreementScreen() {
   },
                         sectionHeading: {
                           fontSize: 15,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: colors.primary,
                         marginBottom: 12,
   },
                         subHeading: {
                           fontSize: 14,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: colors.primary,
                         marginTop: 6,
                         marginBottom: 10,
@@ -4724,7 +4724,7 @@ export default function RentalAgreementScreen() {
   },
                         roleTitle: {
                           fontSize: 14,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: colors.primary,
                         marginBottom: 4,
   },
@@ -4761,7 +4761,7 @@ export default function RentalAgreementScreen() {
   },
                         stepBadgeText: {
                           fontSize: 12,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: colors.secondary,
   },
                         formGroup: {
@@ -4773,7 +4773,7 @@ export default function RentalAgreementScreen() {
   },
                         inputLabel: {
                           fontSize: 13,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: colors.primary,
                         marginBottom: 6,
   },
@@ -4806,12 +4806,12 @@ export default function RentalAgreementScreen() {
   },
                         tenureChipText: {
                           fontSize: 12,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: colors.textSecondary,
   },
                         tenureChipTextActive: {
                           color: colors.textWhite,
-                        fontWeight: '700',
+                        fontWeight: '500',
   },
                         stampPaper: {
                           backgroundColor: '#FAF7EE',
@@ -4830,7 +4830,7 @@ export default function RentalAgreementScreen() {
   },
                         stampGovText: {
                           fontSize: 12,
-                        fontWeight: '800',
+                        fontWeight: '500',
                         color: '#8A6D3B',
                         letterSpacing: 1,
   },
@@ -4841,13 +4841,13 @@ export default function RentalAgreementScreen() {
   },
                         stampValue: {
                           fontSize: 13,
-                        fontWeight: '800',
+                        fontWeight: '500',
                         color: '#8A6D3B',
                         marginTop: 4,
   },
                         legalTitle: {
                           fontSize: 14,
-                        fontWeight: '800',
+                        fontWeight: '500',
                         textAlign: 'center',
                         color: colors.primary,
                         letterSpacing: 0.5,
@@ -4867,7 +4867,7 @@ export default function RentalAgreementScreen() {
   },
                         clauseTitle: {
                           fontSize: 11,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: colors.primary,
                         marginBottom: 4,
   },
@@ -4895,7 +4895,7 @@ export default function RentalAgreementScreen() {
   },
                         sigRole: {
                           fontSize: 10,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: colors.primary,
   },
                         sigStatus: {
@@ -4913,7 +4913,7 @@ export default function RentalAgreementScreen() {
   },
                         invoiceTitle: {
                           fontSize: 15,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: colors.primary,
                         marginBottom: 12,
                         borderBottomWidth: 1,
@@ -4931,7 +4931,7 @@ export default function RentalAgreementScreen() {
   },
                         invoiceVal: {
                           fontSize: 13,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: colors.primary,
   },
                         invoiceTotalRow: {
@@ -4942,12 +4942,12 @@ export default function RentalAgreementScreen() {
   },
                         invoiceTotalLabel: {
                           fontSize: 14,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: colors.primary,
   },
                         invoiceTotalVal: {
                           fontSize: 16,
-                        fontWeight: '800',
+                        fontWeight: '500',
                         color: colors.primary,
   },
                         payCard: {
@@ -4981,7 +4981,7 @@ export default function RentalAgreementScreen() {
   },
                         payTitle: {
                           fontSize: 13,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: colors.primary,
   },
                         orderWrap: {
@@ -4991,7 +4991,7 @@ export default function RentalAgreementScreen() {
   },
                         orderTitle: {
                           fontSize: 18,
-                        fontWeight: '700',
+                        fontWeight: '500',
                         color: colors.primary,
                         marginTop: 18,
   },
@@ -5015,7 +5015,7 @@ export default function RentalAgreementScreen() {
   },
                         successTitle: {
                           fontSize: 22,
-                        fontWeight: '800',
+                        fontWeight: '500',
                         color: colors.primary,
                         textAlign: 'center',
   },
@@ -5058,7 +5058,7 @@ export default function RentalAgreementScreen() {
                         downloadBtnText: {
                           color: colors.textWhite,
                         fontSize: 14,
-                        fontWeight: '700',
+                        fontWeight: '500',
   },
                         shareBtn: {
                           flexDirection: 'row',
@@ -5075,7 +5075,7 @@ export default function RentalAgreementScreen() {
                         shareBtnText: {
                           color: colors.primary,
                         fontSize: 14,
-                        fontWeight: '700',
+                        fontWeight: '500',
   },
                         homeReturnBtn: {
                           alignItems: 'center',
@@ -5084,7 +5084,7 @@ export default function RentalAgreementScreen() {
   },
                         homeReturnBtnText: {
                           fontSize: 13,
-                        fontWeight: '600',
+                        fontWeight: '500',
                         color: colors.textSecondary,
   },
                         primaryButton: {
@@ -5100,6 +5100,6 @@ export default function RentalAgreementScreen() {
                         primaryButtonText: {
                           color: colors.textWhite,
                         fontSize: 15,
-                        fontWeight: '700',
+                        fontWeight: '500',
   },
 });

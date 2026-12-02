@@ -49,7 +49,7 @@ export const LoginPage: React.FC = () => {
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white mx-auto shadow-xl shadow-emerald-500/20 mb-4 ring-4 ring-emerald-500/20">
             <ShieldCheck className="w-9 h-9" />
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center justify-center gap-2">
+          <h1 className="text-2xl font-medium text-white tracking-tight flex items-center justify-center gap-2">
             <span>Seedha Properties</span>
             <span className="text-emerald-400">Ops</span>
           </h1>
@@ -61,7 +61,7 @@ export const LoginPage: React.FC = () => {
         {/* Card */}
         <div className="bg-white rounded-2xl shadow-2xl p-8 border border-slate-100">
           <div className="mb-6">
-            <h2 className="text-xl font-bold text-slate-900">Sign in to Admin Portal</h2>
+            <h2 className="text-xl font-medium text-slate-900">Sign in to Admin Portal</h2>
             <p className="text-xs text-slate-500 mt-1">
               Authorized personnel only. Sessions are monitored and audited.
             </p>
@@ -76,7 +76,7 @@ export const LoginPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 uppercase tracking-wider mb-1.5">
                 Admin Work Email
               </label>
               <div className="relative">
@@ -94,7 +94,7 @@ export const LoginPage: React.FC = () => {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                <label className="block text-xs font-medium text-slate-700 uppercase tracking-wider">
                   Password
                 </label>
               </div>
@@ -114,7 +114,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm shadow-md shadow-emerald-600/20 hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl text-sm shadow-md shadow-emerald-600/20 hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <span>{loading ? 'Authenticating...' : 'Sign In as Administrator'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -127,7 +127,7 @@ export const LoginPage: React.FC = () => {
             <button
               type="button"
               onClick={handleDemoFill}
-              className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
+              className="text-xs font-medium text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Fill Admin Demo</span>

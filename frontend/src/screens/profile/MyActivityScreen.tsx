@@ -886,7 +886,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     letterSpacing: -0.3,
   },
@@ -920,7 +920,7 @@ const styles = StyleSheet.create({
   },
   mainSegmentText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   mainSegmentTextActive: {
@@ -938,7 +938,7 @@ const styles = StyleSheet.create({
   },
   mainBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
   mainBadgeTextActive: {
@@ -969,7 +969,7 @@ const styles = StyleSheet.create({
   },
   subSegmentText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   subSegmentTextActive: {
@@ -987,7 +987,7 @@ const styles = StyleSheet.create({
   },
   subBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
   subBadgeTextActive: {
@@ -1012,7 +1012,7 @@ const styles = StyleSheet.create({
   },
   filterPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   filterPillTextActive: {
@@ -1059,7 +1059,7 @@ const styles = StyleSheet.create({
   },
   propertyTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     flex: 1,
     marginRight: 6,
@@ -1075,7 +1075,7 @@ const styles = StyleSheet.create({
   },
   upcomingBadgeText: {
     fontSize: 10,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   completedBadge: {
@@ -1089,7 +1089,7 @@ const styles = StyleSheet.create({
   },
   completedBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#10B981',
   },
   cancelledBadge: {
@@ -1103,7 +1103,7 @@ const styles = StyleSheet.create({
   },
   cancelledBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#EF4444',
   },
   locRow: {
@@ -1141,7 +1141,7 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
   agentName: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   cardActionsRow: {
@@ -1161,7 +1161,7 @@ const styles = StyleSheet.create({
   },
   actionBtnSecondaryText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   actionBtnDanger: {
@@ -1174,7 +1174,7 @@ const styles = StyleSheet.create({
   },
   actionBtnDangerText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#EF4444',
   },
   actionBtnPrimary: {
@@ -1189,7 +1189,7 @@ const styles = StyleSheet.create({
   },
   actionBtnPrimaryText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   fullWidthActionBtn: {
@@ -1201,7 +1201,7 @@ const styles = StyleSheet.create({
   },
   fullWidthActionText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   visitorRow: {
@@ -1218,7 +1218,7 @@ const styles = StyleSheet.create({
   },
   visitorAvatarText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   visitorInfo: {
@@ -1227,7 +1227,7 @@ const styles = StyleSheet.create({
   },
   visitorName: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   visitorSub: {
@@ -1243,7 +1243,7 @@ const styles = StyleSheet.create({
   },
   needsReplyText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#D97706',
   },
   confirmedBadge: {
@@ -1254,7 +1254,7 @@ const styles = StyleSheet.create({
   },
   confirmedBadgeText: {
     fontSize: 10,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   newBadge: {
@@ -1265,7 +1265,7 @@ const styles = StyleSheet.create({
   },
   newBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#D97706',
   },
   innerSnippetBox: {
@@ -1287,7 +1287,7 @@ const styles = StyleSheet.create({
   },
   snippetTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   snippetLoc: {
@@ -1317,7 +1317,7 @@ const styles = StyleSheet.create({
   },
   enquiryPropTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   enquiryPropSub: {
@@ -1333,7 +1333,7 @@ const styles = StyleSheet.create({
   },
   repliedBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#10B981',
   },
   awaitingBadge: {
@@ -1344,7 +1344,7 @@ const styles = StyleSheet.create({
   },
   awaitingBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#D97706',
   },
   closedBadge: {
@@ -1355,7 +1355,7 @@ const styles = StyleSheet.create({
   },
   closedBadgeText: {
     fontSize: 10,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   sentBubble: {
@@ -1404,7 +1404,7 @@ const styles = StyleSheet.create({
   },
   chatActionText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   inlineReplyBox: {

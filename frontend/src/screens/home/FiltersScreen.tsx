@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginLeft: 14,
     letterSpacing: -0.2,
@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 10,
     letterSpacing: -0.1,
@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
   },
   budgetValue: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#0F172A',
   },
 
@@ -575,7 +575,7 @@ const styles = StyleSheet.create({
   },
   genderChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   /* ── Chips ── */
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   helperText: {
     fontSize: 11,
@@ -639,7 +639,7 @@ const styles = StyleSheet.create({
   },
   cancelBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   viewResultsBtn: {
@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
   },
   viewResultsBtnText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

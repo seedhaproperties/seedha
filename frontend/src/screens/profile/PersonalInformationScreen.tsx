@@ -347,7 +347,7 @@ export default function PersonalInformationScreen() {
         {/* Status Banners */}
         {saveSuccessMsg ? (
           <View style={{ backgroundColor: '#DCFCE7', paddingVertical: 8, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: '#86EFAC' }}>
-            <Text style={{ color: '#166534', fontSize: 13, fontWeight: '600', textAlign: 'center' }}>
+            <Text style={{ color: '#166534', fontSize: 13, fontWeight: '500', textAlign: 'center' }}>
               ✓ {saveSuccessMsg}
             </Text>
           </View>
@@ -355,7 +355,7 @@ export default function PersonalInformationScreen() {
 
         {saveErrorMsg ? (
           <View style={{ backgroundColor: '#FEE2E2', paddingVertical: 8, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: '#FCA5A5' }}>
-            <Text style={{ color: '#991B1B', fontSize: 13, fontWeight: '600', textAlign: 'center' }}>
+            <Text style={{ color: '#991B1B', fontSize: 13, fontWeight: '500', textAlign: 'center' }}>
               ✕ {saveErrorMsg}
             </Text>
           </View>
@@ -380,7 +380,7 @@ export default function PersonalInformationScreen() {
               />
             ) : (
               <View style={[styles.avatarImg, { backgroundColor: '#1E293B', justifyContent: 'center', alignItems: 'center' }]}>
-                <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '700' }}>
+                <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '500' }}>
                   {(fullName && fullName.trim().charAt(0).toUpperCase()) || 'U'}
                 </Text>
               </View>
@@ -401,7 +401,7 @@ export default function PersonalInformationScreen() {
               style={{ paddingVertical: 4, paddingHorizontal: 12, borderRadius: 8, backgroundColor: '#F1F5F9', borderWidth: 1, borderColor: '#E2E8F0' }}
               activeOpacity={0.7}
             >
-              <Text style={{ fontSize: 12, fontWeight: '600', color: '#334155' }}>
+              <Text style={{ fontSize: 12, fontWeight: '500', color: '#334155' }}>
                 {avatarUrl ? 'Change Photo' : 'Upload Photo'}
               </Text>
             </TouchableOpacity>
@@ -412,7 +412,7 @@ export default function PersonalInformationScreen() {
                 activeOpacity={0.7}
               >
                 <Trash2 size={12} color="#EF4444" strokeWidth={2} />
-                <Text style={{ fontSize: 12, fontWeight: '600', color: '#EF4444' }}>Remove</Text>
+                <Text style={{ fontSize: 12, fontWeight: '500', color: '#EF4444' }}>Remove</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -1376,7 +1376,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     letterSpacing: -0.3,
   },
@@ -1393,7 +1393,7 @@ const styles = StyleSheet.create({
   },
   editBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   scrollArea: {
@@ -1443,7 +1443,7 @@ const styles = StyleSheet.create({
   },
   profileName: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   verifiedRow: {
@@ -1454,7 +1454,7 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#10B981',
   },
   sectionCard: {
@@ -1471,7 +1471,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 4,
   },
@@ -1497,7 +1497,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 11,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   twoColRow: {
@@ -1521,7 +1521,7 @@ const styles = StyleSheet.create({
   },
   inlineAgeBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#2563EB',
   },
   modernDobTrigger: {
@@ -1538,7 +1538,7 @@ const styles = StyleSheet.create({
   },
   modernDobValueText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     flex: 1,
   },
@@ -1575,7 +1575,7 @@ const styles = StyleSheet.create({
   },
   modernCalHeaderSub: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#94A3B8',
     letterSpacing: 1.2,
   },
@@ -1592,12 +1592,12 @@ const styles = StyleSheet.create({
   },
   calHeaderAgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#93C5FD',
   },
   modernCalHeaderDate: {
     fontSize: 19,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#FFFFFF',
     marginTop: 8,
     marginBottom: 14,
@@ -1621,12 +1621,12 @@ const styles = StyleSheet.create({
   },
   calSegmentText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#94A3B8',
   },
   calSegmentTextActive: {
     color: '#0F172A',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   modernCalBody: {
     paddingHorizontal: 16,
@@ -1666,12 +1666,12 @@ const styles = StyleSheet.create({
   },
   modernMonthTitleText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   modernYearBadgeText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#2563EB',
   },
   modernWeekdayRow: {
@@ -1686,7 +1686,7 @@ const styles = StyleSheet.create({
     width: '14.28%',
     textAlign: 'center',
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#94A3B8',
   },
   modernDaysGrid: {
@@ -1714,23 +1714,23 @@ const styles = StyleSheet.create({
   },
   modernDayCellText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   modernDayCellTextSelected: {
     color: '#FFFFFF',
-    fontWeight: '800',
+    fontWeight: '500',
   },
   modernDayCellTextToday: {
     color: '#2563EB',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   tabContentBlock: {
     paddingVertical: 4,
   },
   tabInstruction: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
     marginBottom: 10,
   },
@@ -1756,7 +1756,7 @@ const styles = StyleSheet.create({
   },
   monthCardText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   monthCardTextSelected: {
@@ -1789,12 +1789,12 @@ const styles = StyleSheet.create({
   },
   decadeChipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   decadeChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   decadeYearsGrid: {
     flexDirection: 'row',
@@ -1819,7 +1819,7 @@ const styles = StyleSheet.create({
   },
   decadeYearText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   decadeYearTextSelected: {
@@ -1847,7 +1847,7 @@ const styles = StyleSheet.create({
   },
   presetCardAge: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   presetCardAgeActive: {
@@ -1881,7 +1881,7 @@ const styles = StyleSheet.create({
   },
   calResetBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   calSecondaryBtn: {
@@ -1892,7 +1892,7 @@ const styles = StyleSheet.create({
   },
   calSecondaryBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#334155',
   },
   calConfirmBtn: {
@@ -1906,7 +1906,7 @@ const styles = StyleSheet.create({
   },
   calConfirmBtnText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   genderChipsRow: {
@@ -1930,7 +1930,7 @@ const styles = StyleSheet.create({
   },
   genderChipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   genderChipTextActive: {
@@ -1957,7 +1957,7 @@ const styles = StyleSheet.create({
   },
   roleChipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   roleChipTextActive: {
@@ -1982,7 +1982,7 @@ const styles = StyleSheet.create({
   bottomSaveBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   contactItem: {
     flexDirection: 'row',
@@ -2016,7 +2016,7 @@ const styles = StyleSheet.create({
   },
   contactVal: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   notAddedText: {
@@ -2031,7 +2031,7 @@ const styles = StyleSheet.create({
   },
   changePillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   addPillBtn: {
@@ -2042,7 +2042,7 @@ const styles = StyleSheet.create({
   },
   addPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   modalOverlay: {
@@ -2066,7 +2066,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   closeBtn: {
@@ -2102,7 +2102,7 @@ const styles = StyleSheet.create({
   },
   stepNum: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
   stepNumActive: {
@@ -2115,7 +2115,7 @@ const styles = StyleSheet.create({
   },
   stepLabelActive: {
     color: '#1E293B',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   stepLine: {
     flex: 1,
@@ -2131,7 +2131,7 @@ const styles = StyleSheet.create({
   },
   modalInputLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
     marginBottom: 8,
   },
@@ -2144,7 +2144,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 14,
     color: '#1E293B',
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: 16,
   },
   modalSubMessage: {
@@ -2187,7 +2187,7 @@ const styles = StyleSheet.create({
   },
   otpBoxText: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   otpDisplayBox: {
@@ -2199,7 +2199,7 @@ const styles = StyleSheet.create({
   },
   otpDisplayText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     letterSpacing: 2,
   },
@@ -2214,7 +2214,7 @@ const styles = StyleSheet.create({
   },
   modalPrimaryBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   successDoneBtn: {
@@ -2229,7 +2229,7 @@ const styles = StyleSheet.create({
   },
   successDoneBtnText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   otpFooterRow: {
@@ -2241,7 +2241,7 @@ const styles = StyleSheet.create({
   },
   wrongNumberText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   resendTimerText: {
@@ -2265,7 +2265,7 @@ const styles = StyleSheet.create({
   },
   successTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   successSubtitle: {

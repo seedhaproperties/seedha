@@ -99,8 +99,8 @@ export const colors = {
   radiusPill: 24,
 
   // Typography
-  fontFamily: 'Plus Jakarta Sans',
-  fontFamilyStack: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  fontFamily: 'Poppins',
+  fontFamilyStack: "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   fontWeightRegular: '400',
   fontWeightMedium: '500',
   fontWeightSemiBold: '600',

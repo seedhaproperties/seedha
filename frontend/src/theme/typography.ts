@@ -1,9 +1,9 @@
 // Centralized Typography Design Token System for Seedha Properties
-// Font Family: Plus Jakarta Sans (Primary font family across Native & Web)
+// Font Family: Poppins (Primary font family across Native & Web)
 
 export const typography = {
-  fontFamily: 'Plus Jakarta Sans',
-  fontFamilyStack: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  fontFamily: 'Poppins',
+  fontFamilyStack: "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
 
   // Font Weight Scale
   weightRegular: '400' as const,   // Body, descriptions

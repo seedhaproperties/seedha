@@ -8,6 +8,7 @@ import {
   Platform,
   TouchableOpacity,
   Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
@@ -19,6 +20,11 @@ const LETTERS = ['S', 'E', 'E', 'D', 'H', 'A'];
 
 export default function SplashScreen() {
   const { setTab } = useApp();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const uiScale = Math.min(1.08, Math.max(0.8, windowWidth / 390));
+  const cardSize = Math.round(80 * uiScale);
+  const iconSize = Math.round(54 * uiScale);
+  const letterFontSize = Math.round(30 * uiScale);
   const isNative = Platform.OS !== 'web';
   const hasNavigated = useRef(false);
   const videoRef = useRef<any>(null);
@@ -65,7 +71,7 @@ export default function SplashScreen() {
         try {
           videoRef.current.defaultMuted = true;
           videoRef.current.muted = true;
-          videoRef.current.playbackRate = 1.35; // Snappy playback: 5.6s video plays smoothly in ~4s
+          videoRef.current.playbackRate = 0.75; // Smooth, unhurried splash video playback
           const playPromise = videoRef.current.play();
           if (playPromise && typeof playPromise.catch === 'function') {
             playPromise.catch((e: any) => {
@@ -80,77 +86,77 @@ export default function SplashScreen() {
 
       const safetyTimer = setTimeout(() => {
         navigateNext();
-      }, 3500);
+      }, 8500);
       return () => clearTimeout(safetyTimer);
     }
 
-    // Snappy, high-energy native animation sequence (total ~1.4s):
+    // Smooth, unhurried native animation sequence (~2.6s):
     Animated.sequence([
-      // Stage 1: Fast dropping light beam (0 - 180ms)
+      // Stage 1: Dropping light beam
       Animated.parallel([
         Animated.timing(beamY, {
           toValue: 0,
-          duration: 180,
+          duration: 350,
           easing: Easing.bezier(0.2, 0.8, 0.35, 1),
           useNativeDriver: isNative,
         }),
         Animated.timing(beamScaleY, {
           toValue: 1.25,
-          duration: 140,
+          duration: 280,
           useNativeDriver: isNative,
         }),
       ]),
 
-      // Stage 2: Beam impacts center & squircle pops open with crisp spring (180 - 360ms)
+      // Stage 2: Beam impacts center & squircle pops open
       Animated.parallel([
         Animated.timing(beamOpacity, {
           toValue: 0,
-          duration: 60,
+          duration: 120,
           useNativeDriver: isNative,
         }),
         Animated.spring(cardScale, {
           toValue: 1,
-          friction: 6,
-          tension: 90,
+          friction: 7,
+          tension: 65,
           useNativeDriver: isNative,
         }),
       ]),
 
-      // Stage 3: Black handshake house icon fades in inside card (360 - 520ms)
+      // Stage 3: Black handshake house icon fades in inside card
       Animated.parallel([
         Animated.timing(iconOpacity, {
           toValue: 1,
-          duration: 160,
+          duration: 260,
           useNativeDriver: isNative,
         }),
         Animated.spring(iconScale, {
           toValue: 1,
           friction: 7,
-          tension: 90,
+          tension: 70,
           useNativeDriver: isNative,
         }),
       ]),
 
-      // Stage 4: Card slides left while "SEEDHA" reveals letter-by-letter (520 - 780ms)
+      // Stage 4: Card slides left while "SEEDHA" reveals letter-by-letter
       Animated.parallel([
         Animated.timing(cardTranslateX, {
-          toValue: -68,
-          duration: 220,
+          toValue: -Math.round(78 * uiScale),
+          duration: 380,
           easing: Easing.bezier(0.18, 0.9, 0.3, 1),
           useNativeDriver: isNative,
         }),
         Animated.stagger(
-          30,
+          65,
           letterAnims.map((anim) =>
             Animated.parallel([
               Animated.timing(anim.opacity, {
                 toValue: 1,
-                duration: 120,
+                duration: 200,
                 useNativeDriver: isNative,
               }),
               Animated.timing(anim.translateX, {
                 toValue: 0,
-                duration: 120,
+                duration: 200,
                 easing: Easing.out(Easing.ease),
                 useNativeDriver: isNative,
               }),
@@ -159,13 +165,13 @@ export default function SplashScreen() {
         ),
       ]),
 
-      // Stage 5: Crisp hold on the completed brand (780 - 1200ms)
-      Animated.delay(450),
+      // Stage 5: Hold on the completed brand
+      Animated.delay(850),
 
-      // Stage 6: Quick fade transition to app
+      // Stage 6: Smooth fade transition to app
       Animated.timing(screenOpacity, {
         toValue: 0,
-        duration: 180,
+        duration: 260,
         easing: Easing.inOut(Easing.ease),
         useNativeDriver: isNative,
       }),
@@ -173,10 +179,10 @@ export default function SplashScreen() {
       navigateNext();
     });
 
-    // Fallback safety timer for native
+    // Fallback safety timer (longer on web so the full video plays until onEnded)
     const safetyTimer = setTimeout(() => {
       navigateNext();
-    }, 2200);
+    }, !isNative ? 6000 : 3200);
 
     return () => clearTimeout(safetyTimer);
   }, []);
@@ -244,6 +250,11 @@ export default function SplashScreen() {
             style={[
               styles.cardContainer,
               {
+                width: cardSize,
+                height: cardSize,
+                left: -cardSize / 2,
+                top: -cardSize / 2,
+                borderRadius: Math.round(22 * uiScale),
                 transform: [
                   { translateX: cardTranslateX },
                   { scale: cardScale },
@@ -253,25 +264,25 @@ export default function SplashScreen() {
           >
             <Animated.Image
               source={require('../../../assets/logo_icon_black.png')}
-              style={[
-                styles.cardIcon,
-                {
-                  opacity: iconOpacity,
-                  transform: [{ scale: iconScale }],
-                },
-              ]}
+              style={{
+                width: iconSize,
+                height: iconSize,
+                opacity: iconOpacity,
+                transform: [{ scale: iconScale }],
+              }}
               resizeMode="contain"
             />
           </Animated.View>
 
           {/* Staggered Typewriter Wordmark "SEEDHA" */}
-          <View style={styles.textContainer} pointerEvents="none">
+          <View style={[styles.textContainer, { left: Math.round(-14 * uiScale), top: Math.round(-18 * uiScale) }]} pointerEvents="none">
             {LETTERS.map((char, index) => (
               <Animated.Text
                 key={index}
                 style={[
                   styles.letter,
                   {
+                    fontSize: letterFontSize,
                     opacity: letterAnims[index].opacity,
                     transform: [{ translateX: letterAnims[index].translateX }],
                   },
@@ -358,7 +369,7 @@ const styles = StyleSheet.create({
   },
   letter: {
     fontSize: 32,
-    fontWeight: '900',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: 2,
     fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif-black',

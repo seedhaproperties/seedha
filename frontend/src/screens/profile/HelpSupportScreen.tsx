@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     letterSpacing: -0.3,
   },
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
   },
   channelTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   channelSub: {
@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 12,
   },
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   },
   faqQuestion: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     flex: 1,
     marginRight: 10,
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
   },
   raiseTicketText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   ticketsList: {
@@ -525,7 +525,7 @@ const styles = StyleSheet.create({
   },
   ticketSubject: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   ticketNo: {
@@ -546,7 +546,7 @@ const styles = StyleSheet.create({
   },
   ticketBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   textInProgress: {
     color: '#D97706',
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   closeBtn: {
@@ -587,7 +587,7 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
     marginBottom: 6,
   },
@@ -620,7 +620,7 @@ const styles = StyleSheet.create({
   },
   attachBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   submitBtn: {
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
   },
   submitBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

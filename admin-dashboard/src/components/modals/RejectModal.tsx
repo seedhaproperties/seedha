@@ -67,7 +67,7 @@ export const RejectModal: React.FC<RejectModalProps> = ({
               <Ban className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-800">Reject Property Request</h3>
+              <h3 className="text-base font-medium text-slate-800">Reject Property Request</h3>
               <p className="text-xs text-slate-500 truncate max-w-xs">{propertyTitle}</p>
             </div>
           </div>
@@ -81,7 +81,7 @@ export const RejectModal: React.FC<RejectModalProps> = ({
 
         <div className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-medium text-slate-600 uppercase tracking-wider mb-2">
               Select Common Reason
             </label>
             <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
@@ -94,7 +94,7 @@ export const RejectModal: React.FC<RejectModalProps> = ({
                     onClick={() => handleTemplateChange(label)}
                     className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
                       selectedTemplate === label
-                        ? 'border-rose-500 bg-rose-50 text-rose-700 font-semibold'
+                        ? 'border-rose-500 bg-rose-50 text-rose-700 font-medium'
                         : 'border-slate-200 hover:bg-slate-50 text-slate-700'
                     }`}
                   >
@@ -106,7 +106,7 @@ export const RejectModal: React.FC<RejectModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-medium text-slate-600 uppercase tracking-wider mb-1.5">
               Rejection Notice Sent to Owner / Applicant
             </label>
             <textarea
@@ -138,7 +138,7 @@ export const RejectModal: React.FC<RejectModalProps> = ({
             type="button"
             disabled={!reason.trim() || isSubmitting}
             onClick={handleConfirmReject}
-            className="px-5 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 rounded-xl shadow-sm transition-all"
+            className="px-5 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 rounded-xl shadow-sm transition-all"
           >
             {isSubmitting ? 'Rejecting...' : 'Confirm Rejection'}
           </button>

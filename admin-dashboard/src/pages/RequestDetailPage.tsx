@@ -75,11 +75,11 @@ export const RequestDetailPage: React.FC = () => {
   if (!request) {
     return (
       <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
-        <h2 className="text-lg font-bold text-slate-800">Request Not Found</h2>
+        <h2 className="text-lg font-medium text-slate-800">Request Not Found</h2>
         <p className="text-sm text-slate-500 mt-1">The request ID {id} does not exist.</p>
         <Link
           to="/requests"
-          className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold"
+          className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Requests</span>
@@ -139,7 +139,7 @@ export const RequestDetailPage: React.FC = () => {
           </button>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono text-sm font-bold text-slate-900">{request.code || request.id}</span>
+              <span className="font-mono text-sm font-medium text-slate-900">{request.code || request.id}</span>
               <ModuleBadge module={request.module} />
               <StatusBadge status={request.status} />
               <SlaCountdownBadge
@@ -147,7 +147,7 @@ export const RequestDetailPage: React.FC = () => {
                 status={request.status}
               />
             </div>
-            <h1 className="text-xl font-bold text-slate-900 mt-1">{request.title}</h1>
+            <h1 className="text-xl font-medium text-slate-900 mt-1">{request.title}</h1>
           </div>
         </div>
 
@@ -155,7 +155,7 @@ export const RequestDetailPage: React.FC = () => {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setContactOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all"
           >
             <Phone className="w-3.5 h-3.5" />
             <span>Contact Owner</span>
@@ -163,7 +163,7 @@ export const RequestDetailPage: React.FC = () => {
 
           <button
             onClick={() => setAssignOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl transition-all"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl transition-all"
           >
             <UserPlus className="w-3.5 h-3.5" />
             <span>{request.assignedTo ? 'Reassign' : 'Assign Staff'}</span>
@@ -171,7 +171,7 @@ export const RequestDetailPage: React.FC = () => {
 
           <button
             onClick={() => setRequestInfoOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-xl transition-all"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-xl transition-all"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             <span>Request Info</span>
@@ -180,7 +180,7 @@ export const RequestDetailPage: React.FC = () => {
           {request.status !== 'published' && (
             <button
               onClick={() => setPublishOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-sm"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Approve Listing</span>
@@ -190,7 +190,7 @@ export const RequestDetailPage: React.FC = () => {
           {request.status !== 'rejected' && request.status !== 'published' && (
             <button
               onClick={() => setRejectOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-all"
             >
               <Ban className="w-3.5 h-3.5" />
               <span>Reject</span>
@@ -207,7 +207,7 @@ export const RequestDetailPage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                <h3 className="text-sm font-medium text-slate-800 uppercase tracking-wider">
                   Module Workflow: {moduleMeta.label}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">{moduleMeta.flowSummary}</p>
@@ -225,11 +225,11 @@ export const RequestDetailPage: React.FC = () => {
               request.module === 'pg_hostel') && (
               <div className="space-y-4">
                 <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                  <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">
+                  <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">
                     1. Submission Received
                   </div>
                   <div
-                    className={`p-2.5 rounded-xl border font-semibold ${
+                    className={`p-2.5 rounded-xl border font-medium ${
                       request.assignedTo || request.assignedToId
                         ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                         : 'bg-slate-50 border-slate-200 text-slate-500'
@@ -238,7 +238,7 @@ export const RequestDetailPage: React.FC = () => {
                     2. Staff Assigned
                   </div>
                   <div
-                    className={`p-2.5 rounded-xl border font-semibold ${
+                    className={`p-2.5 rounded-xl border font-medium ${
                       request.status === 'verified' || request.status === 'published'
                         ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                         : 'bg-slate-50 border-slate-200 text-slate-500'
@@ -247,7 +247,7 @@ export const RequestDetailPage: React.FC = () => {
                     3. Field Verified
                   </div>
                   <div
-                    className={`p-2.5 rounded-xl border font-semibold ${
+                    className={`p-2.5 rounded-xl border font-medium ${
                       request.status === 'published'
                         ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                         : 'bg-slate-50 border-slate-200 text-slate-500'
@@ -261,7 +261,7 @@ export const RequestDetailPage: React.FC = () => {
                   {request.status !== 'verified' && request.status !== 'published' && (
                     <button
                       onClick={() => setFieldVisitOpen(true)}
-                      className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all flex items-center gap-1.5"
+                      className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium rounded-xl shadow-sm transition-all flex items-center gap-1.5"
                     >
                       <CheckSquare className="w-3.5 h-3.5" />
                       <span>Execute Field Visit Checklist</span>
@@ -270,7 +270,7 @@ export const RequestDetailPage: React.FC = () => {
                   {request.status !== 'published' && (
                     <button
                       onClick={() => setPublishOpen(true)}
-                      className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-1.5"
+                      className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-xl shadow-sm transition-all flex items-center gap-1.5"
                     >
                       <Globe className="w-3.5 h-3.5" />
                       <span>Approve & Publish Listing</span>
@@ -285,8 +285,8 @@ export const RequestDetailPage: React.FC = () => {
               <div className="space-y-4">
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-semibold text-slate-600">Location Verification</p>
-                    <p className="text-sm font-bold text-slate-900 mt-0.5">
+                    <p className="text-xs font-medium text-slate-600">Location Verification</p>
+                    <p className="text-sm font-medium text-slate-900 mt-0.5">
                       {request.locationCheck
                         ? `Status: ${request.locationCheck.status.toUpperCase()} (${request.locationCheck.distanceKm} km from ${request.locationCheck.nearestHub})`
                         : 'Location check pending'}
@@ -294,7 +294,7 @@ export const RequestDetailPage: React.FC = () => {
                   </div>
                   <button
                     onClick={() => setLocationCheckOpen(true)}
-                    className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 shadow-sm self-start sm:self-auto"
+                    className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-xl transition-all flex items-center gap-1.5 shadow-sm self-start sm:self-auto"
                   >
                     <Navigation className="w-3.5 h-3.5" />
                     <span>Run Service Radius Check</span>
@@ -328,14 +328,14 @@ export const RequestDetailPage: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-slate-500 block">Current Stage</span>
-                      <span className="inline-block px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-[10px]">
+                      <span className="inline-block px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-medium text-[10px]">
                         {request.homeLoan.stage}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-blue-200/60">
-                    <span className="text-xs font-semibold text-slate-600">Advance Stage:</span>
+                    <span className="text-xs font-medium text-slate-600">Advance Stage:</span>
                     {[
                       'contacted',
                       'docs_collected',
@@ -348,7 +348,7 @@ export const RequestDetailPage: React.FC = () => {
                         onClick={() => handleAdvanceLoanStage(st)}
                         className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors ${
                           request.homeLoan?.stage === st
-                            ? 'bg-blue-600 text-white font-bold'
+                            ? 'bg-blue-600 text-white font-medium'
                             : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                         }`}
                       >
@@ -385,21 +385,21 @@ export const RequestDetailPage: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-slate-500 block">Agreement State</span>
-                      <span className="inline-block px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold text-[10px]">
+                      <span className="inline-block px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-medium text-[10px]">
                         {request.rentalAgreement.stage}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-teal-200/60">
-                    <span className="text-xs font-semibold text-slate-600">Update State:</span>
+                    <span className="text-xs font-medium text-slate-600">Update State:</span>
                     {['draft', 'review', 'esign_pending', 'delivered'].map((st) => (
                       <button
                         key={st}
                         onClick={() => handleAdvanceAgreementStage(st)}
                         className={`px-2.5 py-1 text-xs rounded-lg font-medium transition-colors ${
                           request.rentalAgreement?.stage === st
-                            ? 'bg-teal-600 text-white font-bold'
+                            ? 'bg-teal-600 text-white font-medium'
                             : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                         }`}
                       >
@@ -419,7 +419,7 @@ export const RequestDetailPage: React.FC = () => {
                     {request.ownerBackground.checks?.map((c) => (
                       <div key={c.id} className="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200">
                         <span className="font-medium text-slate-800">{c.label}</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
                           c.status === 'passed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                         }`}>
                           {c.status.toUpperCase()}
@@ -429,12 +429,12 @@ export const RequestDetailPage: React.FC = () => {
                   </div>
 
                   <div className="pt-2 border-t border-rose-200/60 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-700">
+                    <span className="text-xs font-medium text-slate-700">
                       Overall Result: <strong>{request.ownerBackground.result.toUpperCase()}</strong>
                     </span>
                     <button
                       onClick={() => setPublishOpen(true)}
-                      className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm"
+                      className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg shadow-sm"
                     >
                       Issue Verified Clearance
                     </button>
@@ -447,7 +447,7 @@ export const RequestDetailPage: React.FC = () => {
           {/* Photo Gallery */}
           {photos.length > 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3">
+              <h3 className="text-sm font-medium text-slate-800 uppercase tracking-wider mb-3">
                 Property Visuals & High-Res Inspection Media ({photos.length})
               </h3>
               <div className="space-y-3">
@@ -479,7 +479,7 @@ export const RequestDetailPage: React.FC = () => {
 
           {/* Detailed Property Specs Grid */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4">
+            <h3 className="text-sm font-medium text-slate-800 uppercase tracking-wider mb-4">
               Property Specifications & Description
             </h3>
 
@@ -492,20 +492,20 @@ export const RequestDetailPage: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 text-xs">
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <span className="text-slate-400 block font-medium">Price / Value</span>
-                <span className="text-sm font-bold text-slate-800 mt-0.5 block">
+                <span className="text-sm font-medium text-slate-800 mt-0.5 block">
                   {request.priceDisplay}
                 </span>
               </div>
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <span className="text-slate-400 block font-medium">Location</span>
-                <span className="text-sm font-bold text-slate-800 mt-0.5 block truncate">
+                <span className="text-sm font-medium text-slate-800 mt-0.5 block truncate">
                   {request.locality}, {request.city}
                 </span>
               </div>
               {request.areaSqFt && (
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                   <span className="text-slate-400 block font-medium">Built-up Area</span>
-                  <span className="text-sm font-bold text-slate-800 mt-0.5 block">
+                  <span className="text-sm font-medium text-slate-800 mt-0.5 block">
                     {request.areaSqFt} sq.ft
                   </span>
                 </div>
@@ -513,7 +513,7 @@ export const RequestDetailPage: React.FC = () => {
               {request.configLabel && (
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                   <span className="text-slate-400 block font-medium">Configuration</span>
-                  <span className="text-sm font-bold text-slate-800 mt-0.5 block truncate">
+                  <span className="text-sm font-medium text-slate-800 mt-0.5 block truncate">
                     {request.configLabel}
                   </span>
                 </div>
@@ -521,7 +521,7 @@ export const RequestDetailPage: React.FC = () => {
               {request.furnishing && (
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                   <span className="text-slate-400 block font-medium">Furnishing</span>
-                  <span className="text-sm font-bold text-slate-800 mt-0.5 block">
+                  <span className="text-sm font-medium text-slate-800 mt-0.5 block">
                     {request.furnishing}
                   </span>
                 </div>
@@ -529,7 +529,7 @@ export const RequestDetailPage: React.FC = () => {
               {request.availability && (
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                   <span className="text-slate-400 block font-medium">Availability</span>
-                  <span className="text-sm font-bold text-slate-800 mt-0.5 block">
+                  <span className="text-sm font-medium text-slate-800 mt-0.5 block">
                     {request.availability}
                   </span>
                 </div>
@@ -541,7 +541,7 @@ export const RequestDetailPage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                <h3 className="text-sm font-medium text-slate-800 uppercase tracking-wider">
                   Submitted Verification Documents ({request.documents?.length || 0})
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -567,7 +567,7 @@ export const RequestDetailPage: React.FC = () => {
                         <FileText className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 truncate">
-                        <p className="text-xs font-bold text-slate-800 truncate">{doc.name || doc.title}</p>
+                        <p className="text-xs font-medium text-slate-800 truncate">{doc.name || doc.title}</p>
                         <p className="text-[10px] text-slate-500 font-mono mt-0.5">
                           {doc.type || doc.fileType} • {doc.size || doc.fileSize || '1.2 MB'}
                         </p>
@@ -588,7 +588,7 @@ export const RequestDetailPage: React.FC = () => {
 
           {/* Audit Trail & Event History */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4">
+            <h3 className="text-sm font-medium text-slate-800 uppercase tracking-wider mb-4">
               Operational Audit Trail ({request.auditLog?.length || 0})
             </h3>
             <div className="space-y-4">
@@ -596,7 +596,7 @@ export const RequestDetailPage: React.FC = () => {
                 <div key={log.id} className="flex items-start gap-3 text-xs">
                   <div className="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 flex-shrink-0" />
                   <div className="flex-1">
-                    <p className="font-semibold text-slate-800">{log.action}</p>
+                    <p className="font-medium text-slate-800">{log.action}</p>
                     {(log.detail || log.details) && <p className="text-slate-500 mt-0.5">{log.detail || log.details}</p>}
                     <p className="text-[10px] text-slate-400 mt-1 font-mono">
                       {new Date(log.timestamp).toLocaleString('en-IN')} • {log.actor || log.performedBy}
@@ -613,11 +613,11 @@ export const RequestDetailPage: React.FC = () => {
           {/* Owner / Applicant Contact Card */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <h3 className="text-xs font-medium text-slate-700 uppercase tracking-wider">
                 Owner / Submitter
               </h3>
               {request.ownerContacted && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                   <CheckCircle2 className="w-3 h-3" />
                   Contacted
                 </span>
@@ -625,11 +625,11 @@ export const RequestDetailPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-slate-900 text-white font-bold text-base flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-slate-900 text-white font-medium text-base flex items-center justify-center">
                 {ownerName.charAt(0)}
               </div>
               <div>
-                <p className="text-base font-bold text-slate-900">{ownerName}</p>
+                <p className="text-base font-medium text-slate-900">{ownerName}</p>
                 <p className="text-xs text-slate-500 font-mono">{ownerPhone}</p>
               </div>
             </div>
@@ -638,14 +638,14 @@ export const RequestDetailPage: React.FC = () => {
               <a
                 href={`tel:${ownerPhone}`}
                 onClick={() => setContactOpen(true)}
-                className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-blue-200 bg-blue-50/60 hover:bg-blue-100 text-blue-700 font-semibold text-xs transition-colors"
+                className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-blue-200 bg-blue-50/60 hover:bg-blue-100 text-blue-700 font-medium text-xs transition-colors"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>Call Owner</span>
               </a>
               <button
                 onClick={() => setContactOpen(true)}
-                className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs transition-colors"
+                className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100 text-emerald-700 font-medium text-xs transition-colors"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>WhatsApp</span>
@@ -656,12 +656,12 @@ export const RequestDetailPage: React.FC = () => {
           {/* Assigned Staff Card */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <h3 className="text-xs font-medium text-slate-700 uppercase tracking-wider">
                 Assigned Operations Staff
               </h3>
               <button
                 onClick={() => setAssignOpen(true)}
-                className="text-xs font-semibold text-purple-600 hover:text-purple-700"
+                className="text-xs font-medium text-purple-600 hover:text-purple-700"
               >
                 {agentName ? 'Change' : 'Assign'}
               </button>
@@ -670,11 +670,11 @@ export const RequestDetailPage: React.FC = () => {
             {agentName ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-purple-600 text-white font-bold text-sm flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-full bg-purple-600 text-white font-medium text-sm flex items-center justify-center">
                     {agentName.charAt(0)}
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-slate-900">{agentName}</p>
+                    <p className="text-sm font-medium text-slate-900">{agentName}</p>
                     <p className="text-xs text-purple-700 font-medium">{request.assignedTo?.role || 'Field Officer'}</p>
                   </div>
                 </div>
@@ -689,7 +689,7 @@ export const RequestDetailPage: React.FC = () => {
                 <p className="text-xs text-slate-500 mb-2">No agent assigned yet</p>
                 <button
                   onClick={() => setAssignOpen(true)}
-                  className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl"
+                  className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium rounded-xl"
                 >
                   Assign Field Agent
                 </button>
@@ -699,14 +699,14 @@ export const RequestDetailPage: React.FC = () => {
 
           {/* Fast Decision Box */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            <h3 className="text-xs font-medium text-slate-700 uppercase tracking-wider mb-2">
               Decision & Action
             </h3>
 
             {request.status !== 'published' && (
               <button
                 onClick={() => setPublishOpen(true)}
-                className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl text-xs shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2"
               >
                 <Globe className="w-4 h-4" />
                 <span>Approve & Publish to Seedha</span>
@@ -716,7 +716,7 @@ export const RequestDetailPage: React.FC = () => {
             {request.status !== 'verified' && request.status !== 'published' && (
               <button
                 onClick={() => setFieldVisitOpen(true)}
-                className="w-full py-2.5 px-4 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-xs transition-all flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-xl text-xs transition-all flex items-center justify-center gap-2"
               >
                 <CheckSquare className="w-4 h-4" />
                 <span>Verify Field Visit</span>
@@ -725,7 +725,7 @@ export const RequestDetailPage: React.FC = () => {
 
             <button
               onClick={() => setRequestInfoOpen(true)}
-              className="w-full py-2.5 px-4 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 font-semibold rounded-xl text-xs transition-all flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 font-medium rounded-xl text-xs transition-all flex items-center justify-center gap-2"
             >
               <HelpCircle className="w-4 h-4" />
               <span>Request Missing Info</span>
@@ -734,7 +734,7 @@ export const RequestDetailPage: React.FC = () => {
             {request.status !== 'rejected' && (
               <button
                 onClick={() => setRejectOpen(true)}
-                className="w-full py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold rounded-xl text-xs transition-all flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-medium rounded-xl text-xs transition-all flex items-center justify-center gap-2"
               >
                 <Ban className="w-4 h-4" />
                 <span>Reject Submission</span>

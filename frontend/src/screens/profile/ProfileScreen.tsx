@@ -166,7 +166,7 @@ export default function ProfileScreen() {
                   />
                 ) : (
                   <View style={[styles.avatarImage, { backgroundColor: '#1E293B', justifyContent: 'center', alignItems: 'center' }]}>
-                    <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700' }}>
+                    <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '500' }}>
                       {(displayName && displayName.trim().charAt(0).toUpperCase()) || 'U'}
                     </Text>
                   </View>
@@ -210,7 +210,7 @@ export default function ProfileScreen() {
               onPress={() => requireAuth(undefined, { name: 'profile' }, 'Profile')}
               activeOpacity={0.8}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '700' }}>Log In</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '500' }}>Log In</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -705,7 +705,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: -0.2,
   },
@@ -752,7 +752,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: -0.3,
   },
@@ -765,7 +765,7 @@ const styles = StyleSheet.create({
   },
   roleBadgeText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#CBD5E1',
     letterSpacing: 0.5,
   },
@@ -783,7 +783,7 @@ const styles = StyleSheet.create({
   },
   brandYellow: {
     color: '#FACC15',
-    fontWeight: '800',
+    fontWeight: '500',
   },
   editButton: {
     width: 36,
@@ -807,7 +807,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 12,
     letterSpacing: -0.2,
@@ -841,7 +841,7 @@ const styles = StyleSheet.create({
   },
   menuItemTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     letterSpacing: -0.2,
   },
@@ -860,7 +860,7 @@ const styles = StyleSheet.create({
   },
   counterText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
   activeServiceBadge: {
@@ -872,7 +872,7 @@ const styles = StyleSheet.create({
   },
   activeServiceText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#334155',
   },
   logoutButton: {
@@ -888,7 +888,7 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
     marginLeft: 8,
   },
@@ -918,7 +918,7 @@ const styles = StyleSheet.create({
   },
   editCountsBtnText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#2563EB',
   },
   modalOverlay: {
@@ -951,7 +951,7 @@ const styles = StyleSheet.create({
   },
   modalHeaderTitle: {
     fontSize: 17,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#0F172A',
   },
   modalHeaderSub: {
@@ -993,7 +993,7 @@ const styles = StyleSheet.create({
   },
   countItemTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   countItemSub: {
@@ -1022,7 +1022,7 @@ const styles = StyleSheet.create({
     height: 32,
     textAlign: 'center',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     padding: 0,
   },
@@ -1044,7 +1044,7 @@ const styles = StyleSheet.create({
   },
   resetDefaultText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   saveCountsBtn: {
@@ -1058,7 +1058,7 @@ const styles = StyleSheet.create({
   },
   saveCountsBtnText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

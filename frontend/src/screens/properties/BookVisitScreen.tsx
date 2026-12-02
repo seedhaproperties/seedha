@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     letterSpacing: -0.2,
   },
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
   },
   stepBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   stepBadgeTextActive: {
     color: '#FFFFFF',
@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
   },
   stepLabel: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   stepLabelActive: {
     color: '#0F172A',
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 14,
     letterSpacing: -0.2,
@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
   },
   dateNumber: {
     fontSize: 19,
-    fontWeight: '800',
+    fontWeight: '500',
     marginBottom: 2,
   },
   monthText: {
@@ -734,7 +734,7 @@ const styles = StyleSheet.create({
   },
   timeSlotText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   timeTextSelected: {
     color: '#FFFFFF',
@@ -765,7 +765,7 @@ const styles = StyleSheet.create({
   },
   confirmTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 4,
   },
@@ -813,7 +813,7 @@ const styles = StyleSheet.create({
   },
   confirmChipValue: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   yellowNoticeCard: {
@@ -854,7 +854,7 @@ const styles = StyleSheet.create({
   },
   continueBtnText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 
@@ -876,7 +876,7 @@ const styles = StyleSheet.create({
   },
   successTitle: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 8,
     textAlign: 'center',
@@ -918,7 +918,7 @@ const styles = StyleSheet.create({
   },
   confirmedPropertyTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 3,
   },
@@ -968,7 +968,7 @@ const styles = StyleSheet.create({
   addToCalendarBtnText: {
     color: '#000000',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   getDirectionsBtn: {
     flex: 1,
@@ -983,7 +983,7 @@ const styles = StyleSheet.create({
   getDirectionsBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   backPropertyTextBtn: {
     paddingVertical: 10,

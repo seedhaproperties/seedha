@@ -87,7 +87,7 @@ export const LocationCheckModal: React.FC<LocationCheckModalProps> = ({
               <Navigation className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-800">Service Radius Check</h3>
+              <h3 className="text-base font-medium text-slate-800">Service Radius Check</h3>
               <p className="text-xs text-slate-500 truncate max-w-xs">{request.locality}, {request.city}</p>
             </div>
           </div>
@@ -101,16 +101,16 @@ export const LocationCheckModal: React.FC<LocationCheckModalProps> = ({
 
         <div className="p-6 space-y-4">
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="flex items-center gap-2 text-slate-600 text-xs font-semibold mb-1">
+            <div className="flex items-center gap-2 text-slate-600 text-xs font-medium mb-1">
               <MapPin className="w-4 h-4 text-emerald-600" />
               <span>Target Property Location</span>
             </div>
-            <p className="text-sm font-bold text-slate-800">{request.locality}</p>
+            <p className="text-sm font-medium text-slate-800">{request.locality}</p>
             <p className="text-xs text-slate-500">{request.address || `${request.locality}, ${request.city}`}</p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-medium text-slate-600 uppercase tracking-wider mb-1.5">
               Select Nearest Operations Hub
             </label>
             <select
@@ -131,7 +131,7 @@ export const LocationCheckModal: React.FC<LocationCheckModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-medium text-slate-600 uppercase tracking-wider mb-1.5">
               Calculated Driving Distance (km)
             </label>
             <div className="flex items-center gap-3">
@@ -142,7 +142,7 @@ export const LocationCheckModal: React.FC<LocationCheckModalProps> = ({
                 max="100"
                 value={distanceKm}
                 onChange={(e) => setDistanceKm(parseFloat(e.target.value) || 0)}
-                className="w-32 text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none font-bold"
+                className="w-32 text-sm p-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none font-medium"
               />
               <span className="text-xs text-slate-500">
                 Max Allowed Radius: <strong className="text-slate-800">{maxRadius} km</strong>
@@ -155,7 +155,7 @@ export const LocationCheckModal: React.FC<LocationCheckModalProps> = ({
             <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-bold text-emerald-800">Location Match (Within Active Radius)</p>
+                <p className="text-xs font-medium text-emerald-800">Location Match (Within Active Radius)</p>
                 <p className="text-xs text-emerald-700 mt-0.5">
                   The property is within the {maxRadius} km service boundary of {selectedHub}. You can proceed to contact the owner and assign the field team.
                 </p>
@@ -165,7 +165,7 @@ export const LocationCheckModal: React.FC<LocationCheckModalProps> = ({
             <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-bold text-rose-800">Location Mismatch (Outside Radius)</p>
+                <p className="text-xs font-medium text-rose-800">Location Mismatch (Outside Radius)</p>
                 <p className="text-xs text-rose-700 mt-0.5">
                   The property is {distanceKm} km away, which exceeds the {maxRadius} km limit for this hub. This request should be rejected.
                 </p>
@@ -188,7 +188,7 @@ export const LocationCheckModal: React.FC<LocationCheckModalProps> = ({
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => handleConfirm(false)}
-                className="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-all shadow-sm"
+                className="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-all shadow-sm"
               >
                 Mismatch & Reject
               </button>
@@ -198,7 +198,7 @@ export const LocationCheckModal: React.FC<LocationCheckModalProps> = ({
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => handleConfirm(true)}
-                className="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-sm"
+                className="px-5 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-sm"
               >
                 Match: Approve for Contact
               </button>

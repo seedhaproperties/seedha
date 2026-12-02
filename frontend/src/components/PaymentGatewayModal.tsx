@@ -449,14 +449,14 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '500',
     letterSpacing: 1.2,
     color: colors.primary,
     marginBottom: 2,
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   closeBtn: {
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   },
   amountValue: {
     fontSize: 26,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   shieldBadge: {
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
   },
   shieldText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#15803D',
   },
   tabBar: {
@@ -525,12 +525,12 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   tabTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   scrollArea: {
     flexShrink: 1,
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textPrimary,
     marginBottom: 10,
   },
@@ -568,19 +568,19 @@ const styles = StyleSheet.create({
   },
   upiButtonText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   upiButtonTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   inputContainer: {
     marginBottom: 12,
   },
   inputLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
     marginBottom: 6,
   },
@@ -615,12 +615,12 @@ const styles = StyleSheet.create({
   bankName: {
     flex: 1,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   bankNameActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   termsRow: {
     flexDirection: 'row',
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   termsLink: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     textDecorationLine: 'underline',
   },
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
   payButtonText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   loadingRow: {
     flexDirection: 'row',
@@ -681,12 +681,12 @@ const styles = StyleSheet.create({
   termsHeaderTitle: {
     flex: 1,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   termsSectionHead: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
     marginTop: 10,
     marginBottom: 4,
@@ -706,6 +706,6 @@ const styles = StyleSheet.create({
   termsDoneText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
 });

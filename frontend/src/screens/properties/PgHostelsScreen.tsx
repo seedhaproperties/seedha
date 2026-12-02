@@ -763,7 +763,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     letterSpacing: -0.2,
   },
@@ -848,7 +848,7 @@ const styles = StyleSheet.create({
   },
   tabTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   utilityRow: {
     flexDirection: 'row',
@@ -882,7 +882,7 @@ const styles = StyleSheet.create({
   },
   locationTriggerText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   scrollArea: {
@@ -933,7 +933,7 @@ const styles = StyleSheet.create({
   pgBadgeText: {
     color: '#FFFFFF',
     fontSize: 9.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   heartCircle: {
     position: 'absolute',
@@ -960,7 +960,7 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontSize: 9.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   cardContent: {
@@ -968,7 +968,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 4,
   },
@@ -985,7 +985,7 @@ const styles = StyleSheet.create({
   },
   cardPrice: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 6,
   },
@@ -1013,7 +1013,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 6,
   },
@@ -1032,7 +1032,7 @@ const styles = StyleSheet.create({
   clearBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   modalBackdrop: {
     flex: 1,
@@ -1058,7 +1058,7 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 8,
     letterSpacing: -0.2,
@@ -1077,7 +1077,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
   },
   optionTextActive: {
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   optionTextInactive: {
@@ -1101,7 +1101,7 @@ const styles = StyleSheet.create({
   },
   radiusLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   radiusPill: {
@@ -1115,7 +1115,7 @@ const styles = StyleSheet.create({
   },
   radiusPillText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   radiusPillTextActive: {
@@ -1150,7 +1150,7 @@ const styles = StyleSheet.create({
   },
   chatOwnerBtnText: {
     fontSize: 10.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   },
   skipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textWhite,
   },
   bottomContent: {
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   },
   titleText: {
     fontSize: 32,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.textWhite,
     lineHeight: 38,
     marginBottom: 10,
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   },
   nextButtonText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textWhite,
     marginRight: 6,
   },
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.7)',
   },
   loginBold: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.tertiary,
   },
 });

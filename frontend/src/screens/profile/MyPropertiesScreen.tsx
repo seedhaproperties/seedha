@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     letterSpacing: -0.3,
   },
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
   },
   postBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   filterPillsScroll: {
@@ -532,7 +532,7 @@ const styles = StyleSheet.create({
   },
   filterPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   filterPillTextActive: {
@@ -549,7 +549,7 @@ const styles = StyleSheet.create({
   },
   filterBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
   filterBadgeTextActive: {
@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
   },
   typeBadgeText: {
     fontSize: 10,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   liveBadge: {
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
   },
   liveBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#10B981',
   },
   reviewBadge: {
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
   },
   reviewBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#D97706',
   },
   closedBadge: {
@@ -637,12 +637,12 @@ const styles = StyleSheet.create({
   },
   closedBadgeText: {
     fontSize: 10,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   propertyTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   locationText: {
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
   },
   priceText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginTop: 3,
   },
@@ -698,7 +698,7 @@ const styles = StyleSheet.create({
   },
   actionBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   actionBtnDanger: {
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
   },
   actionBtnDangerText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#EF4444',
   },
   emptyContainer: {
@@ -723,7 +723,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   emptySubtitle: {
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 11,
     color: '#DC2626',
-    fontWeight: '600',
+    fontWeight: '500',
     lineHeight: 15,
   },
 });

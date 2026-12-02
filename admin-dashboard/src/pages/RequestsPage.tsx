@@ -84,7 +84,12 @@ export const RequestsPage: React.FC = () => {
       status: currentStatus,
       search: searchQuery,
     });
-    setRequests(data);
+    const sorted = [...data].sort((a, b) => {
+      const tA = a.submittedAt ? new Date(a.submittedAt).getTime() : 0;
+      const tB = b.submittedAt ? new Date(b.submittedAt).getTime() : 0;
+      return tB - tA;
+    });
+    setRequests(sorted);
     setLoading(false);
   };
 
@@ -190,14 +195,14 @@ export const RequestsPage: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Requests & Submissions</h1>
+          <h1 className="text-2xl font-medium text-slate-900 tracking-tight">Requests & Submissions</h1>
           <p className="text-sm text-slate-500 mt-1">
             Review, verify, contact owners, assign field work, and publish listings.
           </p>
         </div>
         <button
           onClick={loadRequests}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-sm self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-sm self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Queue</span>
@@ -214,7 +219,7 @@ export const RequestsPage: React.FC = () => {
               <button
                 key={tab.key}
                 onClick={() => handleTabChange(tab.key)}
-                className={`flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-t-xl transition-all border-b-2 ${
+                className={`flex items-center gap-2 px-4 py-2.5 text-xs font-medium rounded-t-xl transition-all border-b-2 ${
                   isSelected
                     ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50'
                     : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/50'
@@ -233,7 +238,7 @@ export const RequestsPage: React.FC = () => {
         {/* Status Dropdown */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           <Filter className="w-4 h-4 text-slate-400 flex-shrink-0" />
-          <span className="text-xs font-semibold text-slate-500 flex-shrink-0">Status:</span>
+          <span className="text-xs font-medium text-slate-500 flex-shrink-0">Status:</span>
           <div className="flex items-center gap-1.5">
             {STATUS_FILTERS.map((sf) => (
               <button
@@ -241,7 +246,7 @@ export const RequestsPage: React.FC = () => {
                 onClick={() => handleStatusChange(sf.key)}
                 className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                   currentStatus === sf.key
-                    ? 'bg-slate-900 text-white font-semibold'
+                    ? 'bg-slate-900 text-white font-medium'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
@@ -269,7 +274,7 @@ export const RequestsPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/75 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              <tr className="border-b border-slate-100 bg-slate-50/75 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
                 <th className="py-3 px-6">ID & Module</th>
                 <th className="py-3 px-6">Property / Request Details</th>
                 <th className="py-3 px-6">Owner / Contact</th>
@@ -291,7 +296,7 @@ export const RequestsPage: React.FC = () => {
                   <tr key={req.id} className="hover:bg-slate-50/60 transition-colors">
                     {/* ID & Module */}
                     <td className="py-4 px-6 whitespace-nowrap">
-                      <span className="font-mono text-xs font-bold text-slate-900 block mb-1">
+                      <span className="font-mono text-xs font-medium text-slate-900 block mb-1">
                         {req.code || req.id}
                       </span>
                       <ModuleBadge module={req.module} />
@@ -301,7 +306,7 @@ export const RequestsPage: React.FC = () => {
                     <td className="py-4 px-6">
                       <Link
                         to={`/requests/${req.id}`}
-                        className="font-bold text-slate-900 hover:text-emerald-600 block line-clamp-1 transition-colors"
+                        className="font-medium text-slate-900 hover:text-emerald-600 block line-clamp-1 transition-colors"
                       >
                         {req.title}
                       </Link>
@@ -311,7 +316,7 @@ export const RequestsPage: React.FC = () => {
                           <span>{req.locality}, {req.city}</span>
                         </span>
                         <span>•</span>
-                        <span className="font-semibold text-slate-700">{req.priceDisplay}</span>
+                        <span className="font-medium text-slate-700">{req.priceDisplay}</span>
                       </div>
                     </td>
 
@@ -319,7 +324,7 @@ export const RequestsPage: React.FC = () => {
                     <td className="py-4 px-6 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <div>
-                          <p className="font-semibold text-slate-800 text-xs">
+                          <p className="font-medium text-slate-800 text-xs">
                             {req.ownerName || req.ownerOrUser?.name}
                           </p>
                           <p className="text-[11px] text-slate-500 font-mono">
@@ -341,11 +346,11 @@ export const RequestsPage: React.FC = () => {
                     <td className="py-4 px-6 whitespace-nowrap">
                       {req.assignedTo ? (
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 font-bold text-[11px] flex items-center justify-center">
+                          <div className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 font-medium text-[11px] flex items-center justify-center">
                             {req.assignedTo.name.charAt(0)}
                           </div>
                           <div>
-                            <p className="text-xs font-semibold text-slate-800">
+                            <p className="text-xs font-medium text-slate-800">
                               {req.assignedTo.name}
                             </p>
                             <p className="text-[10px] text-slate-500">{req.assignedTo.role}</p>
@@ -416,7 +421,7 @@ export const RequestsPage: React.FC = () => {
                               }
                             }}
                             title="Quick Approve & Publish to Public Listings"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium shadow-sm transition-colors"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Approve</span>
@@ -424,7 +429,7 @@ export const RequestsPage: React.FC = () => {
                         )}
                         <Link
                           to={`/requests/${req.id}`}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white text-xs font-semibold transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white text-xs font-medium transition-colors"
                         >
                           <span>Review</span>
                           <ArrowRight className="w-3 h-3" />

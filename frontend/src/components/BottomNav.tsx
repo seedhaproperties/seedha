@@ -65,7 +65,7 @@ export default function BottomNav() {
                 style={[
                   styles.tabLabel,
                   isActive
-                    ? { color: '#0F172A', fontWeight: '700' }
+                    ? { color: '#0F172A', fontWeight: '500' }
                     : { color: '#94A3B8', fontWeight: '500' },
                 ]}
               >
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   postLabel: {
     fontSize: 10,
     lineHeight: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
     letterSpacing: -0.2,
   },

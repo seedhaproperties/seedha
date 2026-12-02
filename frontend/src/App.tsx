@@ -1,57 +1,63 @@
-import React, { Suspense, lazy } from 'react';
-import { View, StyleSheet, Platform, ActivityIndicator } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, StyleSheet, Platform, Animated, Easing } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp, BYPASS_AUTH_FOR_DEV } from './context/AppContext';
 import { fcmService } from './services/fcmService';
 import { BottomNav } from './components';
-import SplashScreen from './screens/auth/SplashScreen';
-import LandingScreen from './screens/auth/LandingScreen';
-import HomeScreen from './screens/home/HomeScreen';
-
-const OnboardingScreen = lazy(() => import('./screens/auth/OnboardingScreen'));
-const MobileLoginScreen = lazy(() => import('./screens/auth/MobileLoginScreen'));
-const OTPScreen = lazy(() => import('./screens/auth/OTPScreen'));
-const ProfileSetupScreen = lazy(() => import('./screens/auth/ProfileSetupScreen'));
-const PropertyIntentScreen = lazy(() => import('./screens/auth/PropertyIntentScreen'));
-const LocationPermissionScreen = lazy(() => import('./screens/auth/LocationPermissionScreen'));
-const AuthSuccessScreen = lazy(() => import('./screens/auth/AuthSuccessScreen'));
-
-const SearchScreen = lazy(() => import('./screens/home/SearchScreen'));
-const FiltersScreen = lazy(() => import('./screens/home/FiltersScreen'));
-
-const BuyPropertiesScreen = lazy(() => import('./screens/properties/BuyPropertiesScreen'));
-const RentHomesScreen = lazy(() => import('./screens/properties/RentHomesScreen'));
-const CommercialSpacesScreen = lazy(() => import('./screens/properties/CommercialSpacesScreen'));
-const FlatmatesScreen = lazy(() => import('./screens/properties/FlatmatesScreen'));
-const PropertyListingScreen = lazy(() => import('./screens/properties/PropertyListingScreen'));
-const PropertyDetailScreen = lazy(() => import('./screens/properties/PropertyDetailScreen'));
-const PostPropertyScreen = lazy(() => import('./screens/properties/PostPropertyScreen'));
-const BookVisitScreen = lazy(() => import('./screens/properties/BookVisitScreen'));
-const CompareScreen = lazy(() => import('./screens/properties/CompareScreen'));
-const ChatScreen = lazy(() => import('./screens/properties/ChatScreen'));
-
-const HomeLoanScreen = lazy(() => import('./screens/services/HomeLoanScreen'));
-const RentalAgreementScreen = lazy(() => import('./screens/services/RentalAgreementScreen'));
-const PropertyManagementScreen = lazy(() => import('./screens/services/PropertyManagementScreen'));
-const OwnerVerificationScreen = lazy(() => import('./screens/services/OwnerVerificationScreen'));
-
-const ProfileScreen = lazy(() => import('./screens/profile/ProfileScreen'));
-const PersonalInformationScreen = lazy(() => import('./screens/profile/PersonalInformationScreen'));
-const MyPropertiesScreen = lazy(() => import('./screens/profile/MyPropertiesScreen'));
-const MyActivityScreen = lazy(() => import('./screens/profile/MyActivityScreen'));
-const SavedPropertiesScreen = lazy(() => import('./screens/profile/SavedPropertiesScreen'));
-const PaymentsScreen = lazy(() => import('./screens/profile/PaymentsScreen'));
-const MyDocumentsScreen = lazy(() => import('./screens/profile/MyDocumentsScreen'));
-const NotificationsScreen = lazy(() => import('./screens/profile/NotificationsScreen'));
-const HelpSupportScreen = lazy(() => import('./screens/profile/HelpSupportScreen'));
-const AccountSettingsScreen = lazy(() => import('./screens/profile/AccountSettingsScreen'));
-const PrivacySecurityScreen = lazy(() => import('./screens/profile/PrivacySecurityScreen'));
-
-const AdminLoginScreen = lazy(() => import('./screens/admin/AdminLoginScreen'));
-const AdminDashboardScreen = lazy(() => import('./screens/admin/AdminDashboardScreen'));
-const AdminReviewScreen = lazy(() => import('./screens/admin/AdminReviewScreen'));
-const AdminPortalScreen = lazy(() => import('./screens/admin/AdminPortalScreen'));
+import {
+  SplashScreen,
+  LandingScreen,
+  OnboardingScreen,
+  MobileLoginScreen,
+  OTPScreen,
+  ProfileSetupScreen,
+  PropertyIntentScreen,
+  LocationPermissionScreen,
+  AuthSuccessScreen,
+} from './screens/auth';
+import {
+  HomeScreen,
+  SearchScreen,
+  FiltersScreen,
+} from './screens/home';
+import {
+  BuyPropertiesScreen,
+  RentHomesScreen,
+  CommercialSpacesScreen,
+  FlatmatesScreen,
+  PropertyListingScreen,
+  PropertyDetailScreen,
+  PostPropertyScreen,
+  BookVisitScreen,
+  CompareScreen,
+  ChatScreen,
+} from './screens/properties';
+import {
+  HomeLoanScreen,
+  RentalAgreementScreen,
+  PropertyManagementScreen,
+  OwnerVerificationScreen,
+} from './screens/services';
+import {
+  ProfileScreen,
+  PersonalInformationScreen,
+  MyPropertiesScreen,
+  MyActivityScreen,
+  SavedPropertiesScreen,
+  PaymentsScreen,
+  MyDocumentsScreen,
+  NotificationsScreen,
+  HelpSupportScreen,
+  AccountSettingsScreen,
+  PrivacySecurityScreen,
+} from './screens/profile';
+import {
+  AdminLoginScreen,
+  AdminDashboardScreen,
+  AdminReviewScreen,
+  AdminPortalScreen,
+} from './screens/admin';
 
 import colors from './theme/colors';
 
@@ -63,6 +69,32 @@ const AUTH_SCREENS = new Set([
 
 function ScreenRouter() {
   const { currentScreen } = useApp();
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+  const slideAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (currentScreen.name === 'splash') {
+      fadeAnim.setValue(1);
+      slideAnim.setValue(0);
+      return;
+    }
+    fadeAnim.setValue(0.88);
+    slideAnim.setValue(6);
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 180,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 180,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+    ]).start();
+  }, [currentScreen.name]);
 
   const renderScreen = () => {
     switch (currentScreen.name) {
@@ -123,17 +155,14 @@ function ScreenRouter() {
 
   return (
     <View style={styles.routerContainer}>
-      <View style={styles.screenContainer}>
-        <Suspense
-          fallback={
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8FAFC' }}>
-              <ActivityIndicator size="small" color="#0F172A" />
-            </View>
-          }
-        >
-          {renderScreen()}
-        </Suspense>
-      </View>
+      <Animated.View
+        style={[
+          styles.screenContainer,
+          { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
+        ]}
+      >
+        {renderScreen()}
+      </Animated.View>
       {showBottomNav && <BottomNav />}
     </View>
   );
@@ -150,10 +179,20 @@ function MainAppShell() {
   React.useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     const styleId = 'seedha-web-input-reset';
+    if (!document.getElementById('seedha-poppins-font')) {
+      const link = document.createElement('link');
+      link.id = 'seedha-poppins-font';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500';
+      document.head.appendChild(link);
+    }
     if (document.getElementById(styleId)) return;
     const style = document.createElement('style');
     style.id = styleId;
     style.textContent = `
+      body, html, #root, input, textarea, select, button, div, span {
+        font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      }
       input, textarea, select {
         outline: none !important;
         box-shadow: none !important;

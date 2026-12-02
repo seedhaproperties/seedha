@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   filterCircle: {
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   },
   suggestionHeaderText: {
     fontSize: 10,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
     textTransform: 'uppercase',
   },
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
   },
   mapButtonText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginLeft: 6,
   },
@@ -403,13 +403,13 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginLeft: 6,
   },
   seeAllText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.secondary,
     marginRight: 2,
   },
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
   },
   savedTitle: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   savedLocation: {
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   },
   savedPrice: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
     marginTop: 4,
   },
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   },
   locationName: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginLeft: 4,
   },
@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
   },
   projectsTitle: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.textWhite,
   },
   projectsSub: {
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
   },
   projectsBadgeText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textWhite,
     marginLeft: 4,
   },
@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
   },
   tabPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   activeTabPillText: {
     color: colors.textWhite,
@@ -551,7 +551,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   emptySub: {
@@ -568,7 +568,7 @@ const styles = StyleSheet.create({
   },
   clearFiltersText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textWhite,
   },
   gridContainer: {

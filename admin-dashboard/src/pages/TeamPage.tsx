@@ -41,14 +41,14 @@ export const TeamPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Operations Staff & Field Agents</h1>
+          <h1 className="text-2xl font-medium text-slate-900 tracking-tight">Operations Staff & Field Agents</h1>
           <p className="text-sm text-slate-500 mt-1">
             Manage field agents, legal review officers, and loan advisors.
           </p>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium rounded-xl shadow-sm transition-all"
         >
           <UserPlus className="w-4 h-4" />
           <span>Add Team Member</span>
@@ -63,16 +63,16 @@ export const TeamPage: React.FC = () => {
           >
             <div>
               <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-full bg-purple-600 text-white font-bold text-base flex items-center justify-center">
+                <div className="w-12 h-12 rounded-full bg-purple-600 text-white font-medium text-base flex items-center justify-center">
                   {member.name.charAt(0)}
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200">
                   {member.activeTasks} active tasks
                 </span>
               </div>
 
-              <h3 className="text-base font-bold text-slate-900">{member.name}</h3>
-              <p className="text-xs text-purple-600 font-semibold mt-0.5">{member.role}</p>
+              <h3 className="text-base font-medium text-slate-900">{member.name}</h3>
+              <p className="text-xs text-purple-600 font-medium mt-0.5">{member.role}</p>
 
               <div className="mt-4 space-y-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
                 <div className="flex items-center gap-2">
@@ -93,7 +93,7 @@ export const TeamPage: React.FC = () => {
               </span>
               <a
                 href={`tel:${member.phone}`}
-                className="font-semibold text-purple-600 hover:text-purple-700"
+                className="font-medium text-purple-600 hover:text-purple-700"
               >
                 Call Agent
               </a>
@@ -107,7 +107,7 @@ export const TeamPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
           <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-100">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-              <h3 className="text-base font-bold text-slate-800">Add Staff Member</h3>
+              <h3 className="text-base font-medium text-slate-800">Add Staff Member</h3>
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200"
@@ -118,7 +118,7 @@ export const TeamPage: React.FC = () => {
 
             <form onSubmit={handleAddMember} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-medium text-slate-700 uppercase mb-1">
                   Full Name
                 </label>
                 <input
@@ -132,7 +132,7 @@ export const TeamPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-medium text-slate-700 uppercase mb-1">
                   Role
                 </label>
                 <select
@@ -148,7 +148,7 @@ export const TeamPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-medium text-slate-700 uppercase mb-1">
                   Phone Number
                 </label>
                 <input
@@ -162,7 +162,7 @@ export const TeamPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-medium text-slate-700 uppercase mb-1">
                   Operational Zone
                 </label>
                 <input
@@ -179,13 +179,13 @@ export const TeamPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-xl shadow-sm"
+                  className="px-5 py-2 text-xs font-medium text-white bg-purple-600 hover:bg-purple-700 rounded-xl shadow-sm"
                 >
                   Save Member
                 </button>

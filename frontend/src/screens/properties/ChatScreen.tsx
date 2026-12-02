@@ -1310,7 +1310,7 @@ const styles = StyleSheet.create({
   },
   headerInitialsText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 13.5,
     letterSpacing: 0.4,
   },
@@ -1320,7 +1320,7 @@ const styles = StyleSheet.create({
   },
   headerOwnerName: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   headerStatusRow: {
@@ -1393,7 +1393,7 @@ const styles = StyleSheet.create({
   },
   propertyTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 3,
   },
@@ -1405,7 +1405,7 @@ const styles = StyleSheet.create({
   },
   propertyPriceText: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#111827',
   },
 
@@ -1519,7 +1519,7 @@ const styles = StyleSheet.create({
   },
   promptHeaderText: {
     fontSize: 10.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     letterSpacing: 0.5,
   },
@@ -1536,7 +1536,7 @@ const styles = StyleSheet.create({
   },
   promptAmountValue: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#111827',
   },
   promptPayBtn: {
@@ -1548,7 +1548,7 @@ const styles = StyleSheet.create({
   },
   promptPayBtnText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   promptPaidBadge: {
@@ -1562,7 +1562,7 @@ const styles = StyleSheet.create({
   },
   promptPaidText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
 
@@ -1603,7 +1603,7 @@ const styles = StyleSheet.create({
   },
   unlockTitle: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   unlockSubtitle: {
@@ -1622,7 +1622,7 @@ const styles = StyleSheet.create({
   },
   unlockPayBtnText: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0D0E12',
   },
 
@@ -1729,7 +1729,7 @@ const styles = StyleSheet.create({
   uploadingText: {
     color: '#FFFFFF',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     marginTop: 6,
   },
 
@@ -1754,7 +1754,7 @@ const styles = StyleSheet.create({
   },
   photoModalTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   photoModalCloseBtn: {
@@ -1774,11 +1774,11 @@ const styles = StyleSheet.create({
   deviceUploadBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   orSelectLabel: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
     marginBottom: 12,
   },
@@ -1813,7 +1813,7 @@ const styles = StyleSheet.create({
   samplePhotoBadgeText: {
     color: '#FFFFFF',
     fontSize: 10,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   /* ── Fullscreen Image Preview Modal ── */

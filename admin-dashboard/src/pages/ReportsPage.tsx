@@ -38,7 +38,7 @@ export const ReportsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-2xl font-medium text-slate-900 tracking-tight">
           Operations & Verification Reports
         </h1>
         <p className="text-sm text-slate-500 mt-1">
@@ -49,34 +49,34 @@ export const ReportsPage: React.FC = () => {
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
             Total Throughput
           </span>
-          <p className="text-2xl font-bold text-slate-900 mt-2">{total} Cases</p>
+          <p className="text-2xl font-medium text-slate-900 mt-2">{total} Cases</p>
           <p className="text-xs text-emerald-600 font-medium mt-1">All 7 business verticals</p>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-emerald-600 uppercase tracking-wider">
+          <span className="text-xs font-medium text-emerald-600 uppercase tracking-wider">
             Clearance Pass Rate
           </span>
-          <p className="text-2xl font-bold text-emerald-700 mt-2">{passRate}%</p>
+          <p className="text-2xl font-medium text-emerald-700 mt-2">{passRate}%</p>
           <p className="text-xs text-slate-500 mt-1">{verified} listings published / verified</p>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-blue-600 uppercase tracking-wider">
+          <span className="text-xs font-medium text-blue-600 uppercase tracking-wider">
             Avg Turnaround Time
           </span>
-          <p className="text-2xl font-bold text-blue-700 mt-2">14.2 Hours</p>
+          <p className="text-2xl font-medium text-blue-700 mt-2">14.2 Hours</p>
           <p className="text-xs text-slate-500 mt-1">Target SLA: &lt; 24.0 Hours</p>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <span className="text-xs font-semibold text-rose-600 uppercase tracking-wider">
+          <span className="text-xs font-medium text-rose-600 uppercase tracking-wider">
             Rejection Ratio
           </span>
-          <p className="text-2xl font-bold text-rose-700 mt-2">
+          <p className="text-2xl font-medium text-rose-700 mt-2">
             {total > 0 ? Math.round((rejected / total) * 100) : 0}%
           </p>
           <p className="text-xs text-slate-500 mt-1">{rejected} fraudulent/mismatched</p>
@@ -86,12 +86,12 @@ export const ReportsPage: React.FC = () => {
       {/* Vertical Breakdown Table */}
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-          <h3 className="text-base font-bold text-slate-800">Vertical Breakdown & SLAs</h3>
+          <h3 className="text-base font-medium text-slate-800">Vertical Breakdown & SLAs</h3>
           <span className="text-xs font-mono text-slate-400">Past 30 Days</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 uppercase font-semibold">
+            <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 uppercase font-medium">
               <tr>
                 <th className="py-3 px-6">Module Vertical</th>
                 <th className="py-3 px-6">Submissions</th>
@@ -121,12 +121,12 @@ export const ReportsPage: React.FC = () => {
 
                 return (
                   <tr key={v.key}>
-                    <td className="py-3.5 px-6 font-bold text-slate-900">{v.label}</td>
+                    <td className="py-3.5 px-6 font-medium text-slate-900">{v.label}</td>
                     <td className="py-3.5 px-6">{sub}</td>
                     <td className="py-3.5 px-6 text-emerald-600">{ver}</td>
                     <td className="py-3.5 px-6 text-rose-600">{rej}</td>
                     <td className="py-3.5 px-6 font-mono">{v.avgSla}</td>
-                    <td className="py-3.5 px-6 text-emerald-600 font-bold">{compliance}%</td>
+                    <td className="py-3.5 px-6 text-emerald-600 font-medium">{compliance}%</td>
                   </tr>
                 );
               })}

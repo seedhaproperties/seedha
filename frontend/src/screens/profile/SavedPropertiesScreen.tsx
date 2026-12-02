@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     letterSpacing: -0.3,
   },
@@ -607,7 +607,7 @@ const styles = StyleSheet.create({
   },
   filterButtonText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     marginLeft: 6,
   },
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
   },
   tabPillText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   tabPillTextActive: {
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
   },
   tabBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
   tabBadgeTextActive: {
@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   emptySubtitle: {
@@ -714,7 +714,7 @@ const styles = StyleSheet.create({
   },
   typeBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: 0.2,
   },
@@ -744,13 +744,13 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
     letterSpacing: -0.2,
   },
   cardPrice: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   locationRow: {
@@ -789,7 +789,7 @@ const styles = StyleSheet.create({
   verifiedText: {
     fontSize: 12,
     color: '#10B981',
-    fontWeight: '600',
+    fontWeight: '500',
     marginLeft: 4,
   },
   modalBackdrop: {
@@ -821,7 +821,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     letterSpacing: -0.2,
   },
@@ -853,7 +853,7 @@ const styles = StyleSheet.create({
   },
   filterPillText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   filterPillTextActive: {
@@ -872,7 +872,7 @@ const styles = StyleSheet.create({
   },
   switchLabel: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   modalActions: {
@@ -889,7 +889,7 @@ const styles = StyleSheet.create({
   },
   resetButtonText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   applyButton: {
@@ -902,7 +902,7 @@ const styles = StyleSheet.create({
   },
   applyButtonText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   toastBanner: {
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
   toastText: {
     color: '#FFFFFF',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   exploreBtn: {
     marginTop: 14,
@@ -936,6 +936,6 @@ const styles = StyleSheet.create({
   exploreBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
   },
 });

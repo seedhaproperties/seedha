@@ -1014,7 +1014,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     letterSpacing: -0.3,
   },
@@ -1049,7 +1049,7 @@ const styles = StyleSheet.create({
   },
   totalPaidAmount: {
     fontSize: 28,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#FFFFFF',
     marginTop: 4,
     letterSpacing: -0.5,
@@ -1071,7 +1071,7 @@ const styles = StyleSheet.create({
   },
   statPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#E2E8F0',
   },
   filterPillsRow: {
@@ -1092,7 +1092,7 @@ const styles = StyleSheet.create({
   },
   filterPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   filterPillTextActive: {
@@ -1125,7 +1125,7 @@ const styles = StyleSheet.create({
   },
   txTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   txSubtitle: {
@@ -1138,7 +1138,7 @@ const styles = StyleSheet.create({
   },
   txAmount: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   statusPill: {
@@ -1158,7 +1158,7 @@ const styles = StyleSheet.create({
   },
   statusPillText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   statusTextPaid: {
     color: '#10B981',
@@ -1183,7 +1183,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 14,
   },
@@ -1211,7 +1211,7 @@ const styles = StyleSheet.create({
   },
   methodTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   methodSub: {
@@ -1221,7 +1221,7 @@ const styles = StyleSheet.create({
   },
   removeText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#EF4444',
   },
   addMethodBtn: {
@@ -1238,7 +1238,7 @@ const styles = StyleSheet.create({
   },
   addMethodText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   modalOverlay: {
@@ -1262,7 +1262,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   modalSubtitle: {
@@ -1284,7 +1284,7 @@ const styles = StyleSheet.create({
   },
   txHeroAmount: {
     fontSize: 32,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 6,
   },
@@ -1306,7 +1306,7 @@ const styles = StyleSheet.create({
   },
   detailsVal: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   breakdownBox: {
@@ -1315,7 +1315,7 @@ const styles = StyleSheet.create({
   },
   breakdownHeading: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 4,
   },
@@ -1341,12 +1341,12 @@ const styles = StyleSheet.create({
   },
   breakdownTotalLabel: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   breakdownTotalVal: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#1E293B',
   },
   timelineBox: {
@@ -1373,7 +1373,7 @@ const styles = StyleSheet.create({
   },
   timelineText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   downloadInvoiceBtn: {
@@ -1388,7 +1388,7 @@ const styles = StyleSheet.create({
   },
   downloadInvoiceText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   addTabsRow: {
@@ -1413,7 +1413,7 @@ const styles = StyleSheet.create({
   },
   addTabText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   addTabTextActive: {
@@ -1424,7 +1424,7 @@ const styles = StyleSheet.create({
   },
   formLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
     marginBottom: 6,
     marginTop: 10,
@@ -1437,7 +1437,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 11,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   chipsRow: {
@@ -1453,7 +1453,7 @@ const styles = StyleSheet.create({
   },
   chipBtnText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   toggleRow: {
@@ -1465,7 +1465,7 @@ const styles = StyleSheet.create({
   },
   toggleLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   securityRow: {
@@ -1499,7 +1499,7 @@ const styles = StyleSheet.create({
   },
   cancelBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   saveBtn: {
@@ -1514,7 +1514,7 @@ const styles = StyleSheet.create({
   },
   saveBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   cardPreview: {
@@ -1533,12 +1533,12 @@ const styles = StyleSheet.create({
   cardPreviewLabel: {
     fontSize: 10,
     color: '#93C5FD',
-    fontWeight: '600',
+    fontWeight: '500',
     textTransform: 'uppercase',
   },
   cardPreviewNumber: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: 2,
   },
@@ -1549,12 +1549,12 @@ const styles = StyleSheet.create({
   },
   cardPreviewHolder: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#DBEAFE',
   },
   cardPreviewExpiry: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#DBEAFE',
   },
   twoColRow: {
@@ -1590,7 +1590,7 @@ const styles = StyleSheet.create({
   bankName: {
     flex: 1,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   radioCircle: {
@@ -1625,7 +1625,7 @@ const styles = StyleSheet.create({
   },
   termsTriggerText: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#15803D',
   },
   termsOverlay: {
@@ -1651,12 +1651,12 @@ const styles = StyleSheet.create({
   termsHeaderTitle: {
     flex: 1,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   termsSectionTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginTop: 10,
     marginBottom: 4,
@@ -1676,6 +1676,6 @@ const styles = StyleSheet.create({
   termsDoneText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
 });

@@ -96,7 +96,7 @@ export function LiveLocationStatusBanner({
       <View style={styles.inlineLocationSuccess}>
         <CheckCircle2 size={15} color="#000000" />
         <Text style={styles.inlineLocationSuccessText}>
-          Live location: <Text style={{ fontWeight: '700', color: '#000000' }}>{detectedLabel}</Text>
+          Live location: <Text style={{ fontWeight: '500', color: '#000000' }}>{detectedLabel}</Text>
         </Text>
         <TouchableOpacity onPress={onClearLocation} style={{ padding: 2, marginLeft: 'auto' }}>
           <X size={14} color="#64748B" />
@@ -184,13 +184,13 @@ const styles = StyleSheet.create({
   },
   locationText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     flexShrink: 1,
   },
   locationTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   inlineLocationAlert: {
     flexDirection: 'row',
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   inlineRetryBtnText: {
     color: '#FFFFFF',
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   inlineLocationSuccess: {
     flexDirection: 'row',
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
   radiusTitleText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -286,6 +286,6 @@ const styles = StyleSheet.create({
   },
   radiusPillTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

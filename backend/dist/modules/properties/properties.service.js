@@ -139,7 +139,7 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
                     dbProps = await Promise.race([
                         this.prisma.property.findMany({
                             where: {
-                                status: 'PUBLISHED',
+                                status: { in: ['PUBLISHED', 'APPROVED'] },
                                 ...typeWhere,
                                 ...(query.city ? { city: { contains: query.city, mode: 'insensitive' } } : {}),
                                 ...(query.location ? { location: { contains: query.location, mode: 'insensitive' } } : {}),
@@ -149,6 +149,11 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
                                 ...(query.minPrice !== undefined ? { price: { gte: Number(query.minPrice) } } : {}),
                                 ...(query.maxPrice !== undefined ? { price: { lte: Number(query.maxPrice) } } : {}),
                             },
+                            orderBy: [
+                                { publishedAt: 'desc' },
+                                { updatedAt: 'desc' },
+                                { createdAt: 'desc' },
+                            ],
                         }),
                         new Promise((_, reject) => setTimeout(() => reject(new Error('Prisma timeout')), 8000)),
                     ]);
@@ -269,7 +274,14 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
                     ...(isFlatmate ? { roomType: roomT } : {}),
                 };
             });
-            results.sort((a, b) => a.distanceKm - b.distanceKm);
+            results.sort((a, b) => {
+                if (a.distanceKm !== b.distanceKm) {
+                    return a.distanceKm - b.distanceKm;
+                }
+                const tA = new Date(a.publishedAt || a.verifiedAt || a.updatedAt || a.createdAt || 0).getTime();
+                const tB = new Date(b.publishedAt || b.verifiedAt || b.updatedAt || b.createdAt || 0).getTime();
+                return tB - tA;
+            });
             let finalProps = results;
             let activeRadiusUsed = requestedRadius;
             if (requestedRadius < 9999) {

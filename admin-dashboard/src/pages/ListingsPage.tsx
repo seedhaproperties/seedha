@@ -64,7 +64,7 @@ export const ListingsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-medium text-slate-900 tracking-tight">
             Live Verified Listings
           </h1>
           <p className="text-sm text-slate-500 mt-1">
@@ -72,7 +72,7 @@ export const ListingsPage: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full flex items-center gap-1.5">
+          <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-medium rounded-full flex items-center gap-1.5">
             <Globe className="w-3.5 h-3.5" />
             <span>{listings.length} Active Listings</span>
           </span>
@@ -115,7 +115,7 @@ export const ListingsPage: React.FC = () => {
               <div className="absolute top-3 left-3">
                 <ModuleBadge module={item.module} />
               </div>
-              <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center gap-1 shadow-sm">
+              <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-medium flex items-center gap-1 shadow-sm">
                 <ShieldCheck className="w-3 h-3" />
                 <span>Verified</span>
               </div>
@@ -123,12 +123,12 @@ export const ListingsPage: React.FC = () => {
 
             <div className="p-5 flex-1 flex flex-col justify-between">
               <div>
-                <h3 className="font-bold text-slate-900 line-clamp-1">{item.title}</h3>
+                <h3 className="font-medium text-slate-900 line-clamp-1">{item.title}</h3>
                 <div className="flex items-center gap-1 text-xs text-slate-500 mt-1">
                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
                   <span>{item.locality}, {item.city}</span>
                 </div>
-                <p className="text-base font-extrabold text-emerald-700 mt-3">
+                <p className="text-base font-medium text-emerald-700 mt-3">
                   {item.priceDisplay}
                 </p>
                 <div className="mt-3 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100 flex items-center justify-between">
@@ -137,7 +137,7 @@ export const ListingsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold">
+              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-medium">
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => handleUnpublish(item.id)}

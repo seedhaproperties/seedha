@@ -43,9 +43,9 @@ export const dsColors = {
 
 export const dsTypography = {
   fontFamily: Platform.select({
-    ios: 'Plus Jakarta Sans, System',
-    android: 'Plus Jakarta Sans, sans-serif',
-    default: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    ios: 'Poppins, System',
+    android: 'Poppins, sans-serif',
+    default: "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   }),
 
   // Font Sizes

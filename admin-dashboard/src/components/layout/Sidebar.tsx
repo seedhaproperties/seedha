@@ -71,11 +71,11 @@ export const Sidebar: React.FC = () => {
       {/* Brand Header */}
       <div className="h-16 flex items-center justify-between px-5 border-b border-slate-800 bg-slate-950/40">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-900/30 font-bold">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-900/30 font-medium">
             <ShieldCheck className="w-5 h-5 text-white" />
           </div>
           <div>
-            <div className="font-bold text-white text-base tracking-tight flex items-center gap-1.5">
+            <div className="font-medium text-white text-base tracking-tight flex items-center gap-1.5">
               <span>Seedha</span>
               <span className="text-emerald-400">Ops</span>
             </div>
@@ -90,7 +90,7 @@ export const Sidebar: React.FC = () => {
       <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
         {/* Core Nav */}
         <div>
-          <p className="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
+          <p className="px-3 text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-2">
             Operations
           </p>
           <nav className="space-y-1">
@@ -107,7 +107,7 @@ export const Sidebar: React.FC = () => {
                   to={item.path}
                   className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                     isActive
-                      ? 'bg-emerald-600/20 text-emerald-400 font-semibold border-l-4 border-emerald-500 pl-2'
+                      ? 'bg-emerald-600/20 text-emerald-400 font-medium border-l-4 border-emerald-500 pl-2'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                   }`}
                 >
@@ -116,12 +116,12 @@ export const Sidebar: React.FC = () => {
                     <span>{item.name}</span>
                   </div>
                   {item.badgeKey === 'newRequests' && pendingCount > 0 && (
-                    <span className="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                    <span className="px-1.5 py-0.5 text-[11px] font-medium rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                       {pendingCount}
                     </span>
                   )}
                   {item.badgeKey === 'slaAlerts' && unreadCount > 0 && (
-                    <span className="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                    <span className="px-1.5 py-0.5 text-[11px] font-medium rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
                       {unreadCount}
                     </span>
                   )}
@@ -134,7 +134,7 @@ export const Sidebar: React.FC = () => {
         {/* 7 Business Modules */}
         <div>
           <div className="flex items-center justify-between px-3 mb-2">
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
               7 Business Modules
             </p>
           </div>
@@ -153,7 +153,7 @@ export const Sidebar: React.FC = () => {
                   to={`/requests?module=${mod.module}`}
                   className={`flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     isSelected
-                      ? 'bg-slate-800 text-emerald-400 font-semibold'
+                      ? 'bg-slate-800 text-emerald-400 font-medium'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
                   }`}
                 >
@@ -175,7 +175,7 @@ export const Sidebar: React.FC = () => {
         {/* Quick SLA Status */}
         <div className="bg-slate-950/50 border border-slate-800 rounded-xl p-3">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
               SLA Health
             </span>
             <span className="inline-flex w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
@@ -190,7 +190,7 @@ export const Sidebar: React.FC = () => {
       {/* User Footer */}
       <div className="p-3 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-emerald-700/50 border border-emerald-500/40 text-emerald-300 flex items-center justify-center font-bold text-xs flex-shrink-0">
+          <div className="w-8 h-8 rounded-full bg-emerald-700/50 border border-emerald-500/40 text-emerald-300 flex items-center justify-center font-medium text-xs flex-shrink-0">
             {user?.name?.charAt(0) || 'A'}
           </div>
           <div className="truncate">

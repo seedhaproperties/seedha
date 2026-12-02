@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginLeft: 12,
   },
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 8,
     textAlign: 'center',
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     fontSize: 15,
     color: colors.primary,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   errorRow: {
     flexDirection: 'row',
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: 12,
     color: colors.danger,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   loginBtn: {
     width: '100%',
@@ -199,6 +199,6 @@ const styles = StyleSheet.create({
   loginBtnText: {
     color: colors.textWhite,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
   },
 });

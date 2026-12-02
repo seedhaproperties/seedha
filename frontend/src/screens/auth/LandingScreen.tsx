@@ -316,13 +316,13 @@ const styles = StyleSheet.create({
   },
   brandTitle: {
     fontSize: 19,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     lineHeight: 21,
   },
   brandSub: {
     fontSize: 9,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
     letterSpacing: 1.8,
   },
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
   avatarText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   scroll: {
     flex: 1,
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     fontSize: 22,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#0F172A',
     lineHeight: 27,
     letterSpacing: -0.3,
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
   },
   quickTitle: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     lineHeight: 17,
   },
@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   fourColRow: {
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
   },
   catTitle: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   catSub: {
@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
   },
   verifyTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   verifySub: {
@@ -559,7 +559,7 @@ const styles = StyleSheet.create({
   },
   managementTitle: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   managementSub: {

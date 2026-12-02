@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     fontFamily: colors.fontFamily,
     flex: 1,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   goldMiniBadge: {
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   priceText: {
     fontFamily: colors.fontFamily,
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
     marginTop: 4,
   },
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
   badgeText: {
     fontFamily: colors.fontFamily,
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textWhite,
     letterSpacing: 0.3,
   },
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
   verifiedText: {
     fontFamily: colors.fontFamily,
     fontSize: 9.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
     marginLeft: 3,
   },
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
   verticalTitle: {
     fontFamily: colors.fontFamily,
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   priceRow: {
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
   verticalPrice: {
     fontFamily: colors.fontFamily,
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   verifiedPill: {
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
   verifiedPillText: {
     fontFamily: colors.fontFamily,
     fontSize: 9.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   cardFooter: {

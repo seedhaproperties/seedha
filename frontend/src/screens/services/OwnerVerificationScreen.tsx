@@ -2285,7 +2285,7 @@ const styles = StyleSheet.create({
   blackNumberStepCircleText: {
     color: '#FFFFFF',
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   ownershipStepConnectingLine: {
     width: 1.5,
@@ -2300,7 +2300,7 @@ const styles = StyleSheet.create({
   },
   ownershipStepYear: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   ownershipStepDesc: {
@@ -2324,7 +2324,7 @@ const styles = StyleSheet.create({
   },
   priceHistoryMainLabel: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   priceHistorySubLabel: {
@@ -2334,17 +2334,17 @@ const styles = StyleSheet.create({
   },
   priceHistoryMainVal: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   priceHistoryPrevVal: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#4B5563',
   },
   priceHistoryTimesVal: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
 
@@ -2376,7 +2376,7 @@ const styles = StyleSheet.create({
   },
   trustScoreNumber: {
     fontSize: 22,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   trustScoreInfoCol: {
@@ -2390,7 +2390,7 @@ const styles = StyleSheet.create({
   },
   trustScoreRating: {
     fontSize: 19,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     marginVertical: 2,
   },
@@ -2426,7 +2426,7 @@ const styles = StyleSheet.create({
   },
   reportTabBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#4B5563',
   },
   reportTabBtnTextActive: {
@@ -2440,7 +2440,7 @@ const styles = StyleSheet.create({
   },
   verifiedGreenBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#16A34A',
   },
   ownerProfileCardWhite: {
@@ -2469,7 +2469,7 @@ const styles = StyleSheet.create({
   },
   ownerProfileName: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   ownerProfileSub: {
@@ -2488,7 +2488,7 @@ const styles = StyleSheet.create({
   },
   ownerVerifiedPillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#16A34A',
   },
   reportWhiteCard: {
@@ -2511,7 +2511,7 @@ const styles = StyleSheet.create({
   },
   reportCardSectionTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   reportCheckRow: {
@@ -2527,7 +2527,7 @@ const styles = StyleSheet.create({
   },
   reportCheckTitle: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   reportCheckDesc: {
@@ -2556,7 +2556,7 @@ const styles = StyleSheet.create({
   },
   statMetricVal: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   statMetricLabel: {
@@ -2633,7 +2633,7 @@ const styles = StyleSheet.create({
   downloadReportBlackBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
 
@@ -2660,7 +2660,7 @@ const styles = StyleSheet.create({
   },
   completedBannerTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   completedBannerSub: {
@@ -2682,7 +2682,7 @@ const styles = StyleSheet.create({
   },
   summaryBoxTitle: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 12,
   },
@@ -2712,7 +2712,7 @@ const styles = StyleSheet.create({
   viewFullReportBlackBtnText: {
     color: '#FFFFFF',
     fontSize: 15.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   legalFootnoteRow: {
     flexDirection: 'row',
@@ -2742,7 +2742,7 @@ const styles = StyleSheet.create({
   },
   heroExpectedDateText: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     marginBottom: 14,
   },
@@ -2778,7 +2778,7 @@ const styles = StyleSheet.create({
   },
   inProgressCardTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 18,
   },
@@ -2816,7 +2816,7 @@ const styles = StyleSheet.create({
   },
   progressCircleNumber: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#9CA3AF',
   },
   progressTimelineLine: {
@@ -2831,7 +2831,7 @@ const styles = StyleSheet.create({
   },
   progressItemTitle: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   progressItemDesc: {
@@ -2842,13 +2842,13 @@ const styles = StyleSheet.create({
   },
   progressDoneText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#16A34A',
     marginTop: 4,
   },
   progressInProgressText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 4,
   },
@@ -2889,7 +2889,7 @@ const styles = StyleSheet.create({
   viewReportBtnText: {
     color: '#FFFFFF',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
 
@@ -2919,7 +2919,7 @@ const styles = StyleSheet.create({
   },
   verifiedSelectedPropertyTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   verifiedSelectedPropertyLoc: {
@@ -2929,7 +2929,7 @@ const styles = StyleSheet.create({
   },
   verifiedSelectedPropertyPrice: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 2,
   },
@@ -2947,7 +2947,7 @@ const styles = StyleSheet.create({
   },
   receiveCardTitle: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 14,
   },
@@ -2972,7 +2972,7 @@ const styles = StyleSheet.create({
   },
   receiveBlockHeading: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginLeft: 10,
   },
@@ -3000,7 +3000,7 @@ const styles = StyleSheet.create({
   },
   howItWorksCardTitle: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 14,
   },
@@ -3022,7 +3022,7 @@ const styles = StyleSheet.create({
   },
   howStepTitle: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   howStepSub: {
@@ -3057,7 +3057,7 @@ const styles = StyleSheet.create({
   },
   declaredHeaderTitle: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   declaredBadgeYellow: {
@@ -3068,7 +3068,7 @@ const styles = StyleSheet.create({
   },
   declaredBadgeText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#D97706',
   },
   declaredSubNotice: {
@@ -3112,7 +3112,7 @@ const styles = StyleSheet.create({
   payVerifiedDetailsBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   container: {
@@ -3148,7 +3148,7 @@ const styles = StyleSheet.create({
   },
   customHeaderTitle: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   customHeaderSubtitle: {
@@ -3199,7 +3199,7 @@ const styles = StyleSheet.create({
   },
   heroDarkTitle: {
     fontSize: 19,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     lineHeight: 25,
     marginBottom: 8,
@@ -3211,7 +3211,7 @@ const styles = StyleSheet.create({
   },
   selectionQuestionTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 12,
   },
@@ -3251,7 +3251,7 @@ const styles = StyleSheet.create({
   },
   homeOptionTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   homeOptionSubtitle: {
@@ -3305,13 +3305,13 @@ const styles = StyleSheet.create({
   },
   continueBlackBtnText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   // Step 1B: Saved Rental Home List Styles matching media_1794669292780_beb16492.jpg
   chooseSavedHomeHeading: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginHorizontal: 16,
     marginTop: 14,
@@ -3344,7 +3344,7 @@ const styles = StyleSheet.create({
   },
   savedRentalTitle: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   savedRentalLocationRow: {
@@ -3358,7 +3358,7 @@ const styles = StyleSheet.create({
   },
   savedRentalPrice: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 3,
   },
@@ -3382,7 +3382,7 @@ const styles = StyleSheet.create({
   continuePaymentRoundBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   // Form Screen Styles
   formSectionCard: {
@@ -3398,7 +3398,7 @@ const styles = StyleSheet.create({
   },
   formCardHeading: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 12,
   },
@@ -3429,7 +3429,7 @@ const styles = StyleSheet.create({
   },
   typePillText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#4B5563',
   },
   typePillTextActive: {
@@ -3502,7 +3502,7 @@ const styles = StyleSheet.create({
   },
   addPhotoText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 4,
   },
@@ -3537,7 +3537,7 @@ const styles = StyleSheet.create({
   continuePaymentBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   continuePaymentNotice: {
     fontSize: 11,
@@ -3565,7 +3565,7 @@ const styles = StyleSheet.create({
   },
   verifyingPropertyType: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 4,
   },
@@ -3580,7 +3580,7 @@ const styles = StyleSheet.create({
     color: '#4B5563',
   },
   verifyingOwnerBold: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   verifyingCardDivider: {
@@ -3660,12 +3660,12 @@ const styles = StyleSheet.create({
   },
   totalPriceLabel: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   totalPriceValue: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   paymentStickyBottomBar: {
@@ -3695,7 +3695,7 @@ const styles = StyleSheet.create({
   payRequestReportBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   payRequestNotice: {
     fontSize: 11.5,
@@ -3718,7 +3718,7 @@ const styles = StyleSheet.create({
   },
   cardHeading: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 10,
   },
@@ -3731,7 +3731,7 @@ const styles = StyleSheet.create({
   },
   verifiedBannerTitle: {
     fontSize: 17,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
     marginTop: 8,
     textAlign: 'center',
@@ -3753,13 +3753,13 @@ const styles = StyleSheet.create({
   },
   checkTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   checkStatusText: {
     fontSize: 11,
     color: colors.secondary,
-    fontWeight: '600',
+    fontWeight: '500',
     marginTop: 2,
   },
   divider: {
@@ -3784,7 +3784,7 @@ const styles = StyleSheet.create({
   downloadBtnText: {
     color: colors.textWhite,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   secondaryBtn: {
     alignItems: 'center',
@@ -3794,7 +3794,7 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     color: colors.textSecondary,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   /* ── Get Verified Details Payment Bottom Sheet Modal ── */
   paySheetBackdrop: {
@@ -3822,7 +3822,7 @@ const styles = StyleSheet.create({
   },
   paySheetTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     letterSpacing: -0.2,
   },
@@ -3918,7 +3918,7 @@ const styles = StyleSheet.create({
   paySheetTotalAmount: {
     fontSize: 16,
     color: '#0F172A',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   paySheetSubmitBtn: {
     flexDirection: 'row',
@@ -3932,7 +3932,7 @@ const styles = StyleSheet.create({
   },
   paySheetSubmitBtnText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   paySheetFooterNote: {
@@ -3953,7 +3953,7 @@ const styles = StyleSheet.create({
   },
   proceedBookVisitBtnText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
 });

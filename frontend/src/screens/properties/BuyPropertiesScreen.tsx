@@ -659,7 +659,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     letterSpacing: -0.2,
   },
@@ -750,7 +750,7 @@ const styles = StyleSheet.create({
   },
   tabTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   tabTextInactive: {
     color: '#6B7280',
@@ -874,7 +874,7 @@ const styles = StyleSheet.create({
   forSaleText: {
     color: '#FFFFFF',
     fontSize: 9.5,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.2,
   },
   heartCircle: {
@@ -912,7 +912,7 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontSize: 9.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
 
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 4,
   },
@@ -941,7 +941,7 @@ const styles = StyleSheet.create({
   },
   cardPrice: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
 
@@ -954,7 +954,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 6,
   },
@@ -974,7 +974,7 @@ const styles = StyleSheet.create({
   clearBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   /* ── Modal Bottom Sheet ── */
@@ -1002,7 +1002,7 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 4,
     letterSpacing: -0.2,
@@ -1034,7 +1034,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
   },
   optionTextActive: {
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   optionTextInactive: {
@@ -1098,7 +1098,7 @@ const styles = StyleSheet.create({
   },
   gpsTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 8,
     textAlign: 'center',
@@ -1113,7 +1113,7 @@ const styles = StyleSheet.create({
   },
   gpsCoordsText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
     backgroundColor: '#F8FAFC',
     paddingHorizontal: 12,
@@ -1136,7 +1136,7 @@ const styles = StyleSheet.create({
   gpsPrimaryBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   gpsSecondaryBtn: {
     width: '100%',

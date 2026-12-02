@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   activeChipText: {
     color: '#FFFFFF',
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 14,
   },

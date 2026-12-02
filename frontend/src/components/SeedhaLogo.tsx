@@ -14,7 +14,7 @@ interface MarkProps {
   variant?: 'blue' | 'dark' | 'white';
 }
 
-export function SeedhaMark({ size = 'default', dimension, style, variant = 'blue' }: MarkProps) {
+export function SeedhaMark({ size = 'default', dimension, style, variant = 'dark' }: MarkProps) {
   const isNav = size === 'nav';
   const isSm = size === 'sm';
   const isLg = size === 'lg';
@@ -22,7 +22,7 @@ export function SeedhaMark({ size = 'default', dimension, style, variant = 'blue
   const radius = Math.round(dim * 0.28);
   const iconDim = Math.round(dim * 0.72);
 
-  const bgColor = variant === 'blue' ? '#1D3989' : variant === 'white' ? '#FFFFFF' : '#0A0A14';
+  const bgColor = variant === 'white' ? '#FFFFFF' : '#000000';
   const iconSource =
     variant === 'white'
       ? require('../../assets/logo_icon_black.png')
@@ -50,7 +50,7 @@ export function SeedhaMark({ size = 'default', dimension, style, variant = 'blue
   );
 }
 
-export default function SeedhaLogo({ size = 'md', light = false, variant = 'blue' }: Props) {
+export default function SeedhaLogo({ size = 'md', light = false, variant = 'dark' }: Props) {
   const scales = { sm: 0.8, md: 1, lg: 1.2 };
   const scale = scales[size];
   const textColor = light ? '#FFFFFF' : '#000000';
@@ -82,12 +82,12 @@ const styles = StyleSheet.create({
   },
   brandTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '500',
     letterSpacing: -0.3,
   },
   brandSub: {
     fontSize: 9,
-    fontWeight: '600',
+    fontWeight: '500',
     marginTop: 2,
     letterSpacing: 0.8,
   },

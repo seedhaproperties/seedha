@@ -53,7 +53,7 @@ export const VerifyPublishModal: React.FC<VerifyPublishModalProps> = ({
               <Globe className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-800">Publish to Live Portal</h3>
+              <h3 className="text-base font-medium text-slate-800">Publish to Live Portal</h3>
               <p className="text-xs text-slate-500 truncate max-w-xs">{request.title}</p>
             </div>
           </div>
@@ -67,7 +67,7 @@ export const VerifyPublishModal: React.FC<VerifyPublishModalProps> = ({
 
         <div className="p-6 space-y-4">
           <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2">
-            <div className="flex items-center gap-2 text-emerald-800 font-semibold text-xs">
+            <div className="flex items-center gap-2 text-emerald-800 font-medium text-xs">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
               <span>Verified Seedha Guarantee Badge Applied</span>
             </div>
@@ -77,7 +77,7 @@ export const VerifyPublishModal: React.FC<VerifyPublishModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">
+            <label className="block text-xs font-medium text-slate-600 uppercase tracking-wider">
               Publication Remarks
             </label>
             <textarea
@@ -114,7 +114,7 @@ export const VerifyPublishModal: React.FC<VerifyPublishModalProps> = ({
             type="button"
             disabled={isSubmitting}
             onClick={handlePublish}
-            className="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-sm transition-all flex items-center gap-2"
+            className="px-5 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-sm transition-all flex items-center gap-2"
           >
             <Globe className="w-4 h-4" />
             <span>{isSubmitting ? 'Publishing...' : 'Publish Listing'}</span>

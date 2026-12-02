@@ -72,7 +72,7 @@ export const FieldVisitModal: React.FC<FieldVisitModalProps> = ({
               <CheckSquare className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-800">Field Visit Checklist</h3>
+              <h3 className="text-base font-medium text-slate-800">Field Visit Checklist</h3>
               <p className="text-xs text-slate-500 truncate max-w-xs">{request.title}</p>
             </div>
           </div>
@@ -90,13 +90,13 @@ export const FieldVisitModal: React.FC<FieldVisitModalProps> = ({
               <MapPin className="w-4 h-4 text-emerald-600" />
               <span>{request.locality}, {request.city}</span>
             </div>
-            <span className="text-xs font-semibold text-slate-700">
+            <span className="text-xs font-medium text-slate-700">
               Agent: {agentName}
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">
+            <label className="block text-xs font-medium text-slate-600 uppercase tracking-wider mb-2">
               Physical Inspection Requirements
             </label>
             <div className="space-y-2">
@@ -123,7 +123,7 @@ export const FieldVisitModal: React.FC<FieldVisitModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-medium text-slate-600 uppercase tracking-wider mb-1.5">
               Verification Notes & Observations
             </label>
             <textarea
@@ -147,7 +147,7 @@ export const FieldVisitModal: React.FC<FieldVisitModalProps> = ({
             type="button"
             disabled={!allChecked || isSubmitting}
             onClick={handleCompleteVerification}
-            className="px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-50 rounded-xl shadow-sm transition-all"
+            className="px-5 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-50 rounded-xl shadow-sm transition-all"
           >
             {isSubmitting ? 'Verifying...' : 'Mark as Verified'}
           </button>

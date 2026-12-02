@@ -65,7 +65,7 @@ export const QuickContactModal: React.FC<QuickContactModalProps> = ({
       <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-100">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
           <div>
-            <h3 className="text-base font-bold text-slate-800">Contact Owner / Applicant</h3>
+            <h3 className="text-base font-medium text-slate-800">Contact Owner / Applicant</h3>
             <p className="text-xs text-slate-500 truncate max-w-xs">{ownerName}</p>
           </div>
           <button
@@ -81,7 +81,7 @@ export const QuickContactModal: React.FC<QuickContactModalProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-slate-500 font-medium">Phone Number</p>
-                <p className="text-base font-bold text-slate-800">{ownerPhone}</p>
+                <p className="text-base font-medium text-slate-800">{ownerPhone}</p>
               </div>
               <button
                 onClick={handleCopyPhone}
@@ -94,7 +94,7 @@ export const QuickContactModal: React.FC<QuickContactModalProps> = ({
             {ownerEmail && (
               <div>
                 <p className="text-xs text-slate-500 font-medium">Email Address</p>
-                <p className="text-sm font-semibold text-slate-700">{ownerEmail}</p>
+                <p className="text-sm font-medium text-slate-700">{ownerEmail}</p>
               </div>
             )}
           </div>
@@ -103,7 +103,7 @@ export const QuickContactModal: React.FC<QuickContactModalProps> = ({
             <a
               href={`tel:${ownerPhone}`}
               onClick={() => handleLogContact('Direct Phone Call')}
-              className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-blue-200 bg-blue-50/60 hover:bg-blue-100/70 text-blue-700 font-semibold text-sm transition-all"
+              className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-blue-200 bg-blue-50/60 hover:bg-blue-100/70 text-blue-700 font-medium text-sm transition-all"
             >
               <Phone className="w-4 h-4" />
               <span>Call Direct</span>
@@ -113,7 +113,7 @@ export const QuickContactModal: React.FC<QuickContactModalProps> = ({
               target="_blank"
               rel="noreferrer"
               onClick={() => handleLogContact('WhatsApp')}
-              className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100/70 text-emerald-700 font-semibold text-sm transition-all"
+              className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100/70 text-emerald-700 font-medium text-sm transition-all"
             >
               <MessageSquare className="w-4 h-4" />
               <span>WhatsApp</span>
@@ -121,7 +121,7 @@ export const QuickContactModal: React.FC<QuickContactModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-medium text-slate-600 uppercase tracking-wider mb-1.5">
               Call / Contact Notes (Optional)
             </label>
             <textarea
@@ -146,7 +146,7 @@ export const QuickContactModal: React.FC<QuickContactModalProps> = ({
             type="button"
             disabled={isSubmitting}
             onClick={() => handleLogContact('Recorded Contact')}
-            className="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-sm transition-all"
+            className="px-5 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-xl shadow-sm transition-all"
           >
             {isSubmitting ? 'Saving...' : 'Mark as Contacted'}
           </button>
