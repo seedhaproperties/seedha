@@ -20,6 +20,9 @@ let OwnerBackgroundController = class OwnerBackgroundController {
     constructor(ownerBgService) {
         this.ownerBgService = ownerBgService;
     }
+    async checkAccess(req) {
+        return this.ownerBgService.hasPaidAccess(req.user?.sub);
+    }
     async createRequest(dto, req) {
         return this.ownerBgService.createRequest(dto, req.user?.sub);
     }
@@ -52,7 +55,19 @@ Verified by Seedha Properties Verification Cell
     }
 };
 __decorate([
+    Get('access'),
+    UseGuards(JwtAuthGuard),
+    ApiBearerAuth(),
+    ApiOperation({ summary: 'Check if user has paid for Verify Owner access' }),
+    __param(0, Request()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], OwnerBackgroundController.prototype, "checkAccess", null);
+__decorate([
     Post(),
+    UseGuards(JwtAuthGuard),
+    ApiBearerAuth(),
     ApiOperation({ summary: 'Initiate Owner Background Verification (Diagram 1 Flow B & Flow G)' }),
     ApiResponse({ status: 201, description: 'Request created, pending payment of ₹499' }),
     __param(0, Body()),

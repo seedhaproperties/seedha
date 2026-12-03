@@ -61,8 +61,8 @@ let Msg91Service = Msg91Service_1 = class Msg91Service {
             !tpl.includes('YOUR_MSG91_TEMPLATE_ID'));
     }
     get isProduction() {
-        const nodeEnv = (this.configService.get('NODE_ENV') ||
-            process.env.NODE_ENV ||
+        const nodeEnv = (process.env.NODE_ENV ||
+            this.configService.get('NODE_ENV') ||
             'development').trim().toLowerCase();
         return nodeEnv === 'production';
     }
@@ -73,8 +73,8 @@ let Msg91Service = Msg91Service_1 = class Msg91Service {
         if (this.isProduction) {
             return false;
         }
-        const mockEnv = (this.configService.get('MSG91_MOCK') ||
-            process.env.MSG91_MOCK ||
+        const mockEnv = (process.env.MSG91_MOCK ||
+            this.configService.get('MSG91_MOCK') ||
             '').trim().toLowerCase();
         if (mockEnv === 'false' || mockEnv === '0') {
             return false;

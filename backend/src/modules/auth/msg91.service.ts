@@ -85,8 +85,8 @@ export class Msg91Service {
 
   public get isProduction(): boolean {
     const nodeEnv = (
-      this.configService.get<string>('NODE_ENV') ||
       process.env.NODE_ENV ||
+      this.configService.get<string>('NODE_ENV') ||
       'development'
     ).trim().toLowerCase();
     return nodeEnv === 'production';
@@ -102,8 +102,8 @@ export class Msg91Service {
     }
 
     const mockEnv = (
-      this.configService.get<string>('MSG91_MOCK') ||
       process.env.MSG91_MOCK ||
+      this.configService.get<string>('MSG91_MOCK') ||
       ''
     ).trim().toLowerCase();
 

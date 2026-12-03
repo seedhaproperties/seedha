@@ -95,8 +95,138 @@ const savedRentalHomes = [
 ];
 
 export default function OwnerVerificationScreen() {
-  const { pop, push, currentScreen } = useApp();
+  const { pop, push, currentScreen, user } = useApp();
   const insets = useSafeAreaInsets();
+  const [checkingAccess, setCheckingAccess] = useState(true);
+  const [hasPaidAccess, setHasPaidAccess] = useState(false);
+  const [gateFee, setGateFee] = useState(499);
+  const [isPayingGate, setIsPayingGate] = useState(false);
+  const [gateError, setGateError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    api.ownerBackground.checkAccess()
+      .then((res) => {
+        if (!mounted) return;
+        setGateFee(res?.fee || 499);
+        setHasPaidAccess(Boolean(res?.paid));
+      })
+      .catch(() => {
+        if (mounted) setHasPaidAccess(false);
+      })
+      .finally(() => {
+        if (mounted) setCheckingAccess(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleGatePayNow = async () => {
+    if (isPayingGate) return;
+    setIsPayingGate(true);
+    setGateError(null);
+    let createdOrderId = '';
+    try {
+      const [config, orderRes] = await Promise.all([
+        api.payments.getConfig(),
+        api.payments.createOrder({
+          amount: gateFee,
+          purpose: 'verify_owner',
+          customerName: user?.name || 'Seedha User',
+          customerPhone: user?.phone || '',
+          customerEmail: user?.email || '',
+        }),
+      ]);
+      createdOrderId = orderRes?.orderId || orderRes?.id || '';
+      const keyId = config?.keyId || orderRes?.keyId || '';
+
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        const loadRazorpay = () =>
+          new Promise<boolean>((resolve) => {
+            if ((window as any).Razorpay) return resolve(true);
+            const script = document.createElement('script');
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.body.appendChild(script);
+          });
+
+        const loaded = await loadRazorpay();
+        if (!loaded || !(window as any).Razorpay) {
+          throw new Error('Unable to load Razorpay checkout. Please try again.');
+        }
+
+        await new Promise<void>((resolve, reject) => {
+          const rzp = new (window as any).Razorpay({
+            key: keyId,
+            amount: gateFee * 100,
+            currency: 'INR',
+            name: 'Seedha Properties',
+            description: 'Verify Owner Application Fee',
+            ...(createdOrderId && !createdOrderId.startsWith('order_mock') ? { order_id: createdOrderId } : {}),
+            prefill: {
+              name: user?.name || '',
+              email: user?.email || '',
+              contact: user?.phone || '',
+            },
+            theme: { color: '#000000' },
+            handler: async (response: any) => {
+              try {
+                await api.payments.verify({
+                  orderId: response.razorpay_order_id || createdOrderId,
+                  paymentTxnId: response.razorpay_payment_id,
+                  signature: response.razorpay_signature,
+                  gateway: 'RAZORPAY',
+                  amount: gateFee,
+                  purpose: 'verify_owner',
+                  customerName: user?.name || '',
+                  customerPhone: user?.phone || '',
+                  customerEmail: user?.email || '',
+                  status: 'SUCCESS',
+                });
+                setHasPaidAccess(true);
+                resolve();
+              } catch (err) {
+                reject(err);
+              }
+            },
+            modal: {
+              ondismiss: async () => {
+                await api.payments.cancel({
+                  orderId: createdOrderId,
+                  amount: gateFee,
+                  purpose: 'verify_owner',
+                  customerName: user?.name || '',
+                  customerPhone: user?.phone || '',
+                  failureReason: 'User cancelled Razorpay checkout',
+                }).catch(() => {});
+                reject(new Error('Payment was cancelled. Please complete payment to access Verify Owner.'));
+              },
+            },
+          });
+          rzp.on('payment.failed', async (resp: any) => {
+            await api.payments.cancel({
+              orderId: createdOrderId,
+              amount: gateFee,
+              purpose: 'verify_owner',
+              customerName: user?.name || '',
+              customerPhone: user?.phone || '',
+              failureReason: resp?.error?.description || 'Payment failed',
+            }).catch(() => {});
+            reject(new Error(resp?.error?.description || 'Payment failed. Please try again.'));
+          });
+          rzp.open();
+        });
+      } else {
+        throw new Error('Native Razorpay SDK is not installed. Please complete payment on Web or use the in-app checkout.');
+      }
+    } catch (err: any) {
+      setGateError(err?.message || 'Payment failed or cancelled. Verify Owner remains locked.');
+    } finally {
+      setIsPayingGate(false);
+    }
+  };
   const prepopulated = currentScreen?.params?.property as any;
   const fromBookVisit = Boolean(currentScreen?.params?.fromBookVisit);
   const isPgFlow =
@@ -293,6 +423,84 @@ export default function OwnerVerificationScreen() {
   // ─────────────────────────────────────────────────────────────
   // STEP 1: Select Home / Intro matching media_1794667987270_77a62438.jpg
   // ─────────────────────────────────────────────────────────────
+  if (checkingAccess) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color="#0F172A" />
+          <Text style={{ marginTop: 12, fontSize: 14, color: '#64748B' }}>
+            Checking Verify Owner access...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!hasPaidAccess) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={[styles.customHeader, { paddingTop: Math.max(insets.top, 12) }]}>
+          <TouchableOpacity
+            style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}
+            onPress={pop}
+            activeOpacity={0.75}
+          >
+            <ChevronLeft size={20} color="#0F172A" strokeWidth={2.2} />
+          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.customHeaderTitle}>Verify Owner Payment</Text>
+            <Text style={styles.customHeaderSubtitle}>One-time verification fee</Text>
+          </View>
+        </View>
+
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 18, borderWidth: 1, borderColor: '#E2E8F0' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <ShieldCheck size={22} color="#0F172A" />
+              <Text style={{ fontSize: 16, fontWeight: '500', color: '#0F172A' }}>
+                Verify Owner Application
+              </Text>
+            </View>
+            <Text style={{ fontSize: 13, color: '#64748B', lineHeight: 20, marginBottom: 14 }}>
+              Complete the one-time verification payment to unlock and submit your Verify Owner application. We verify ownership records, legal clearances, and property details.
+            </Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
+              <Text style={{ fontSize: 14, color: '#475569' }}>Applicable Fee (incl. GST)</Text>
+              <Text style={{ fontSize: 18, fontWeight: '500', color: '#0F172A' }}>₹{gateFee}</Text>
+            </View>
+          </View>
+
+          {gateError && (
+            <View style={{ backgroundColor: '#FEF2F2', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#FECACA' }}>
+              <Text style={{ fontSize: 13, color: '#DC2626' }}>{gateError}</Text>
+            </View>
+          )}
+
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#000000',
+              borderRadius: 14,
+              paddingVertical: 15,
+              alignItems: 'center',
+              opacity: isPayingGate ? 0.7 : 1,
+            }}
+            onPress={handleGatePayNow}
+            disabled={isPayingGate}
+            activeOpacity={0.85}
+          >
+            {isPayingGate ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '500' }}>
+                Pay Now ₹{gateFee}
+              </Text>
+            )}
+          </TouchableOpacity>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   if (step === 'selectHome') {
     return (
       <SafeAreaView style={styles.container}>

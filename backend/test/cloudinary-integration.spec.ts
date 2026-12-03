@@ -48,6 +48,20 @@ describe('Cloudinary Integration & Image Storage (E2E / Service)', () => {
     cloudinaryService = moduleRef.get<CloudinaryService>(CloudinaryService);
     propertiesService = moduleRef.get<PropertiesService>(PropertiesService);
     authService = moduleRef.get<AuthService>(AuthService);
+
+    // Mock Cloudinary SDK upload in automated tests unless RUN_LIVE_CLOUDINARY=true
+    if (process.env.RUN_LIVE_CLOUDINARY !== 'true') {
+      const origUpload = cloudinaryService.uploadImage.bind(cloudinaryService);
+      vi.spyOn(cloudinaryService, 'uploadImage').mockImplementation(async (input: string, folder = 'seedha-properties/properties') => {
+        if (input && input.startsWith('data:image/')) {
+          return {
+            url: `https://res.cloudinary.com/demo/image/upload/v1/${folder}/mock_${Date.now()}.png`,
+            publicId: `${folder}/mock_${Date.now()}`,
+          };
+        }
+        return origUpload(input, folder);
+      });
+    }
   });
 
   describe('1. Cloudinary Single & Multiple Image Uploads', () => {

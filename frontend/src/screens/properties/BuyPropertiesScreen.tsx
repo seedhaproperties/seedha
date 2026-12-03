@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Platform,
   Modal,
+  Animated,
 } from 'react-native';
 import {
   ChevronLeft,
@@ -325,6 +326,28 @@ export default function BuyPropertiesScreen() {
     push({ name: 'propertyDetail', params: { property, flow: 'buy' } });
   };
 
+  const headerAnim = useRef(new Animated.Value(1)).current;
+  const isHeaderCollapsedRef = useRef(false);
+
+  const handleScroll = useCallback((event: any) => {
+    const y = event.nativeEvent.contentOffset.y;
+    if (y > 40 && !isHeaderCollapsedRef.current) {
+      isHeaderCollapsedRef.current = true;
+      Animated.timing(headerAnim, {
+        toValue: 0,
+        duration: 220,
+        useNativeDriver: false,
+      }).start();
+    } else if (y <= 10 && isHeaderCollapsedRef.current) {
+      isHeaderCollapsedRef.current = false;
+      Animated.timing(headerAnim, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: false,
+      }).start();
+    }
+  }, [headerAnim]);
+
   // ── Handle Click on "Location" Button: In-page live device location detection ──
   const handleLocationClick = async () => {
     setLocationStatus('requesting');
@@ -371,6 +394,14 @@ export default function BuyPropertiesScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* ── Collapsible Search, Tabs, Location & Radius Filters ── */}
+      <Animated.View
+        style={{
+          maxHeight: headerAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 260] }),
+          opacity: headerAnim,
+          overflow: 'hidden',
+        }}
+      >
       {/* ── 2. Search Bar ── */}
       <View style={styles.searchContainer}>
         <View style={styles.searchBar}>
@@ -454,6 +485,7 @@ export default function BuyPropertiesScreen() {
         selectedRadius={selectedRadius}
         onSelectRadius={setSelectedRadius}
       />
+      </Animated.View>
 
       {/* Auto-expansion banner */}
       {autoExpandedNotice && (
@@ -468,6 +500,8 @@ export default function BuyPropertiesScreen() {
         style={styles.gridScroll}
         contentContainerStyle={styles.gridScrollContent}
         showsVerticalScrollIndicator={false}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
       >
         {filteredProperties.length === 0 ? (
           <View style={styles.emptyContainer}>

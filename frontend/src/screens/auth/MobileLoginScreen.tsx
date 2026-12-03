@@ -373,12 +373,6 @@ export default function MobileLoginScreen() {
     setGoogleLoading(true);
     setErrorMessage(null);
 
-    // On Web: bypass Google's origin_mismatch popup restriction on localhost
-    if ((Platform.OS as string) === 'web') {
-      await handleSocialBypassLogin();
-      return;
-    }
-
     try {
       const result = await startGoogleSignIn();
 

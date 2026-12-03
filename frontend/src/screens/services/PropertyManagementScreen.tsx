@@ -768,28 +768,6 @@ export default function PropertyManagementScreen() {
             Agreement updates will be sent to this phone number and email.
           </Text>
         </View>
-
-        {/* 4. Full permanent address */}
-        <Text style={[styles.fieldSectionLabel, { marginTop: 4 }]}>Full permanent address</Text>
-        <TextInput
-          style={styles.whiteInputBox}
-          placeholder="House no., street, area, city"
-          placeholderTextColor="#9CA3AF"
-          value={permanentAddress}
-          onChangeText={setPermanentAddress}
-        />
-
-        {/* 5. PIN code */}
-        <Text style={styles.fieldSectionLabel}>PIN code</Text>
-        <TextInput
-          style={styles.whiteInputBox}
-          placeholder="6 digits"
-          placeholderTextColor="#9CA3AF"
-          keyboardType="numeric"
-          maxLength={6}
-          value={ownerPincode}
-          onChangeText={setOwnerPincode}
-        />
       </ScrollView>
 
       {/* Sticky Bottom Bar */}

@@ -23,7 +23,8 @@
         "backgroundColor": "#0A0A14"
       },
       "package": "com.muralikrishnasaripilli.seedhaproperties",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "edgeToEdgeEnabled": true
     },
     "androidNavigationBar": {
       "visible": "always",

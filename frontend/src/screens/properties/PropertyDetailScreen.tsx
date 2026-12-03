@@ -2535,15 +2535,15 @@ const styles = StyleSheet.create({
   flatmateViewBtn: {
     paddingVertical: 2,
     paddingHorizontal: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#000000',
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#000000',
   },
   flatmateViewBtnText: {
     fontFamily: 'PlusJakartaSans-Medium',
     fontSize: 11,
-    color: '#334155',
+    color: '#FFFFFF',
   },
   flatmateOccupation: {
     fontFamily: 'PlusJakartaSans-Regular',

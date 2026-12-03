@@ -41,11 +41,74 @@ export const getApiBaseUrl = () => {
 };
 
 let currentAuthToken: string | null = null;
+let currentRefreshToken: string | null = null;
+let refreshPromise: Promise<string | null> | null = null;
+let onAuthFailureCallback: (() => void) | null = null;
 
 if (typeof window !== 'undefined' && window.localStorage) {
   try {
     currentAuthToken = window.localStorage.getItem('seedha_auth_token');
+    currentRefreshToken = window.localStorage.getItem('seedha_refresh_token');
   } catch { }
+}
+
+export function setOnAuthFailure(cb: (() => void) | null) {
+  onAuthFailureCallback = cb;
+}
+
+export function setRefreshToken(token: string | null) {
+  currentRefreshToken = token;
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      if (token) {
+        window.localStorage.setItem('seedha_refresh_token', token);
+      } else {
+        window.localStorage.removeItem('seedha_refresh_token');
+      }
+    } catch { }
+  }
+}
+
+export function getRefreshToken(): string | null {
+  return currentRefreshToken;
+}
+
+async function refreshAccessToken(): Promise<string | null> {
+  if (!currentRefreshToken) return null;
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    try {
+      const baseUrl = getApiBaseUrl();
+      const res = await fetch(`${baseUrl}/auth/refresh`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'bypass-tunnel-reminder': 'true',
+          'ngrok-skip-browser-warning': 'true',
+        },
+        body: JSON.stringify({ refreshToken: currentRefreshToken }),
+      });
+      if (!res.ok) {
+        return null;
+      }
+      const data = await res.json();
+      if (data?.accessToken) {
+        setAuthToken(data.accessToken);
+        if (data?.refreshToken) {
+          setRefreshToken(data.refreshToken);
+        }
+        return data.accessToken as string;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
 }
 
 export function setAuthToken(token: string | null) {
@@ -162,6 +225,17 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
         }
       }
       if (!res.ok) {
+        const isAuthEndpoint =
+          path === '/auth/refresh' || path === '/auth/login' || path === '/auth/register';
+        if (res.status === 401 && !(options as any)._isRetry && !isAuthEndpoint && currentRefreshToken) {
+          const newToken = await refreshAccessToken();
+          if (newToken) {
+            return request<T>(path, { ...options, _isRetry: true } as any);
+          }
+          setAuthToken(null);
+          setRefreshToken(null);
+          onAuthFailureCallback?.();
+        }
         throw new Error(data.message || `Request failed with status ${res.status}`);
       }
 
@@ -205,6 +279,9 @@ export const api = {
       if (data?.accessToken) {
         setAuthToken(data.accessToken);
       }
+      if (data?.refreshToken) {
+        setRefreshToken(data.refreshToken);
+      }
       return data;
     },
     register: async (payload: any) => {
@@ -214,6 +291,9 @@ export const api = {
       });
       if (data?.accessToken) {
         setAuthToken(data.accessToken);
+      }
+      if (data?.refreshToken) {
+        setRefreshToken(data.refreshToken);
       }
       return data;
     },
@@ -332,6 +412,7 @@ export const api = {
       }),
     logout: () => {
       setAuthToken(null);
+      setRefreshToken(null);
     },
     setToken: setAuthToken,
     getToken: getAuthToken,
@@ -670,6 +751,8 @@ export const api = {
 
   // ── Owner Background Verification (Flow G & Flow B) ──
   ownerBackground: {
+    checkAccess: () =>
+      request<{ paid: boolean; fee: number; transaction: any }>('/owner-background/access'),
     create: (payload: { flatNumber: string; buildingName: string; propertyAddress: string; city: string; ownerName: string; ownerPhone: string }) =>
       request<any>('/owner-background', {
         method: 'POST',

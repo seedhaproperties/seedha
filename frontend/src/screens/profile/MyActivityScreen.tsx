@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -31,8 +31,18 @@ import { useApp } from '../../context/AppContext';
 export default function MyActivityScreen() {
   const { pop, push, setTab } = useApp();
 
-  // Top segment: 'visits' | 'enquiries'
-  const [mainTab, setMainTab] = useState<'visits' | 'enquiries'>('visits');
+  // Top segment: 'visits' | 'enquiries' | 'drafts'
+  const [mainTab, setMainTab] = useState<'visits' | 'enquiries' | 'drafts'>('visits');
+  const [savedDrafts, setSavedDrafts] = useState<any[]>([]);
+
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem('seedha_property_drafts');
+        if (raw) setSavedDrafts(JSON.parse(raw));
+      }
+    } catch {}
+  }, []);
 
   // Sub segment for visits: 'visiting' (I am visiting) | 'my_property' (Visiting my property)
   const [visitsSubTab, setVisitsSubTab] = useState<'visiting' | 'my_property'>('visiting');
@@ -50,7 +60,7 @@ export default function MyActivityScreen() {
   // Mutual exclusion cooldown between rows to prevent any simultaneous trigger
   const lastPressRef = useRef<number>(0);
 
-  const handleMainTabChange = (tab: 'visits' | 'enquiries') => {
+  const handleMainTabChange = (tab: 'visits' | 'enquiries' | 'drafts') => {
     const now = Date.now();
     if (now - lastPressRef.current < 350) return;
     lastPressRef.current = now;
@@ -141,9 +151,29 @@ export default function MyActivityScreen() {
               </Text>
             </View>
           </TouchableOpacity>
+
+          <TouchableOpacity
+            key="main-tab-drafts"
+            style={[
+              styles.mainSegmentBtn,
+              mainTab === 'drafts' && styles.mainSegmentBtnActive,
+            ]}
+            onPress={() => handleMainTabChange('drafts')}
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.mainSegmentText, mainTab === 'drafts' && styles.mainSegmentTextActive]}>
+              Drafts
+            </Text>
+            <View style={[styles.mainBadge, mainTab === 'drafts' && styles.mainBadgeActive]}>
+              <Text style={[styles.mainBadgeText, mainTab === 'drafts' && styles.mainBadgeTextActive]}>
+                {savedDrafts.length}
+              </Text>
+            </View>
+          </TouchableOpacity>
         </View>
 
         {/* Level 2 Sub-Segment Switcher */}
+        {mainTab !== 'drafts' && (
         <View style={styles.subSegmentContainer}>
           {mainTab === 'visits' ? (
             <>
@@ -227,6 +257,7 @@ export default function MyActivityScreen() {
             </>
           )}
         </View>
+        )}
 
         {/* Level 3 Filter Pills (Only for 'I am visiting') */}
         {mainTab === 'visits' && visitsSubTab === 'visiting' && (
@@ -263,6 +294,65 @@ export default function MyActivityScreen() {
         {/* ========================================================= */}
         {/* VIEW 1: Visits -> I am visiting (Screenshot 2)           */}
         {/* ========================================================= */}
+        {mainTab === 'drafts' && (
+          <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 32, gap: 12 }}>
+            {savedDrafts.length === 0 ? (
+              <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 24, alignItems: 'center' }}>
+                <Text style={{ fontSize: 15, fontWeight: '500', color: '#0F172A', marginBottom: 4 }}>
+                  No saved drafts yet
+                </Text>
+                <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center' }}>
+                  When you click Save draft while posting a property, it will appear here.
+                </Text>
+              </View>
+            ) : (
+              savedDrafts.map((draft) => (
+                <View
+                  key={draft.id}
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: 16,
+                    padding: 16,
+                    borderWidth: 1,
+                    borderColor: '#E2E8F0',
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                    <Text style={{ fontSize: 15, fontWeight: '500', color: '#0F172A', flex: 1 }} numberOfLines={1}>
+                      {draft.title || 'Untitled Property Draft'}
+                    </Text>
+                    <View style={{ backgroundColor: '#F1F5F9', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 }}>
+                      <Text style={{ fontSize: 11, fontWeight: '500', color: '#475569' }}>Draft</Text>
+                    </View>
+                  </View>
+                  <Text style={{ fontSize: 13, color: '#64748B', marginBottom: 10 }}>
+                    {draft.propertyType} • {draft.locality}
+                  </Text>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Text style={{ fontSize: 12, color: '#94A3B8' }}>
+                      Saved {draft.savedAt ? new Date(draft.savedAt).toLocaleDateString() : 'recently'}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => {
+                        const updated = savedDrafts.filter((d) => d.id !== draft.id);
+                        setSavedDrafts(updated);
+                        try {
+                          if (typeof window !== 'undefined' && window.localStorage) {
+                            window.localStorage.setItem('seedha_property_drafts', JSON.stringify(updated));
+                          }
+                        } catch {}
+                      }}
+                      style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: '#FEE2E2' }}
+                    >
+                      <Text style={{ fontSize: 12, fontWeight: '500', color: '#DC2626' }}>Delete</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))
+            )}
+          </View>
+        )}
+
         {mainTab === 'visits' && visitsSubTab === 'visiting' && (
           <>
             {/* Card 1: 3 BHK Apartment - Upcoming */}

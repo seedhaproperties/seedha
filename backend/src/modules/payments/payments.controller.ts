@@ -1,18 +1,19 @@
-import { Controller, Post, Get, Body, Request, Query, Headers, Param, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Body, Request, Query, Headers, Param, UseGuards, SetMetadata } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { PaymentsService } from './payments.service.js';
 import { CreatePaymentOrderDto, VerifyPaymentDto } from './payments.dto.js';
 import { JwtAuthGuard, Public } from '../../common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { RateLimitGuard, RateLimit } from '../redis/rate-limit.guard.js';
 
 @ApiTags('Payments & Transactions')
 @ApiBearerAuth()
-@Public()
 @UseGuards(JwtAuthGuard)
 @Controller(['api/v1/payments', 'api/payments'])
 export class PaymentsController {
   constructor(private readonly paymentsService: PaymentsService) {}
 
+  @Public()
   @Get('config')
   @ApiOperation({ summary: 'Get public Razorpay checkout configuration (keyId & mode)' })
   getPublicConfig() {
@@ -41,6 +42,7 @@ export class PaymentsController {
     return this.paymentsService.cancelPayment(dto, req.user?.sub);
   }
 
+  @Public()
   @Post('webhook')
   @ApiOperation({ summary: 'Razorpay Webhook receiver for live/test payment events' })
   handleWebhook(
@@ -52,6 +54,8 @@ export class PaymentsController {
     return this.paymentsService.handleWebhook(payload, signature, rawBody);
   }
 
+  @UseGuards(RolesGuard)
+  @SetMetadata('roles', ['ADMIN'])
   @Post(':id/refund')
   @ApiOperation({ summary: 'Process refund for a payment transaction' })
   processRefund(@Param('id') id: string, @Body('reason') reason?: string) {
@@ -64,6 +68,8 @@ export class PaymentsController {
     return this.paymentsService.getMyTransactions(req?.user?.sub, phone);
   }
 
+  @UseGuards(RolesGuard)
+  @SetMetadata('roles', ['ADMIN'])
   @Get('all')
   @ApiOperation({ summary: 'Get all platform transactions (Admin / Management View)' })
   getAllTransactions() {

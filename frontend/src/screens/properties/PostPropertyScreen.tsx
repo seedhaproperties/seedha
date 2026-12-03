@@ -3743,6 +3743,26 @@ export default function PostPropertyScreen() {
               style={styles.draftButton}
               activeOpacity={0.8}
               onPress={() => {
+                try {
+                  if (typeof window !== 'undefined' && window.localStorage) {
+                    const existingRaw = window.localStorage.getItem('seedha_property_drafts');
+                    const existing = existingRaw ? JSON.parse(existingRaw) : [];
+                    const draft = {
+                      id: `draft_${Date.now()}`,
+                      title: form.title?.trim() || form.propertyType || 'Untitled Property Draft',
+                      propertyType: form.propertyType || 'Property',
+                      listingType: (form as any).listingType || 'sell',
+                      locality: form.locality || form.city || 'Hyderabad',
+                      price: form.price || (form as any).rent || '',
+                      savedAt: new Date().toISOString(),
+                      form,
+                    };
+                    window.localStorage.setItem(
+                      'seedha_property_drafts',
+                      JSON.stringify([draft, ...existing])
+                    );
+                  }
+                } catch {}
                 pop();
               }}
             >

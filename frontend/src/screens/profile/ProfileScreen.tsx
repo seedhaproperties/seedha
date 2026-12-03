@@ -420,22 +420,6 @@ export default function ProfileScreen() {
             </View>
             <ChevronRight size={16} color="#CBD5E1" strokeWidth={2} />
           </TouchableOpacity>
-
-          {/* Admin Operations Portal (Accessible for staff/admin) */}
-          <TouchableOpacity
-            style={styles.menuCard}
-            onPress={() => push({ name: 'adminPortal' })}
-            activeOpacity={0.75}
-          >
-            <View style={[styles.iconWrapper, { backgroundColor: '#FEF3C7' }]}>
-              <ShieldCheck size={21} color="#B45309" strokeWidth={2.2} />
-            </View>
-            <View style={styles.menuTextContainer}>
-              <Text style={[styles.menuItemTitle, { color: '#92400E' }]}>Admin Operations Portal</Text>
-              <Text style={styles.menuItemSub}>Review queues & verification desk</Text>
-            </View>
-            <ChevronRight size={16} color="#CBD5E1" strokeWidth={2} />
-          </TouchableOpacity>
         </View>
 
         {/* Logout / Switch Role Option */}

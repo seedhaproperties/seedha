@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, Compass, Plus, CreditCard, User } from 'lucide-react-native';
+import { Home, Compass, Plus, Activity, User } from 'lucide-react-native';
 import { useApp } from '../context/AppContext';
 
 export default function BottomNav() {
@@ -12,7 +12,7 @@ export default function BottomNav() {
     { key: 'home', label: 'Home', Icon: Home },
     { key: 'explore', label: 'Explore', Icon: Compass },
     { key: 'post', label: 'Post', Icon: Plus, isSpecial: true },
-    { key: 'payments', label: 'Payments', Icon: CreditCard },
+    { key: 'myActivity', label: 'My Activity', Icon: Activity },
     { key: 'profile', label: 'Profile', Icon: User },
   ];
 
@@ -50,7 +50,11 @@ export default function BottomNav() {
           return (
             <TouchableOpacity
               key={item.key}
-              onPress={() => setTab(item.key)}
+              onPress={() =>
+                item.key === 'myActivity'
+                  ? requireAuth(undefined, { name: 'myActivity' }, 'My Activity')
+                  : setTab(item.key)
+              }
               style={styles.tabButton}
               activeOpacity={0.7}
             >

@@ -10,9 +10,11 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-import { Controller, Get, Post, Put, Patch, Delete, Body, Param, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { Controller, Get, Post, Put, Patch, Delete, Body, Param, Query, UseGuards, SetMetadata } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AdminService } from './admin.service.js';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { AssignFieldWorkDto, RejectItemDto, LocationCheckDecisionDto, ContactOwnerDto, PrepareAgreementDto, CollectAndSendDigitalDto, } from './admin.dto.js';
 let AdminController = class AdminController {
     adminService;
@@ -395,6 +397,9 @@ __decorate([
 ], AdminController.prototype, "getNotifications", null);
 AdminController = __decorate([
     ApiTags('Admin Operations & Queues (Section 2)'),
+    ApiBearerAuth(),
+    UseGuards(JwtAuthGuard, RolesGuard),
+    SetMetadata('roles', ['ADMIN']),
     Controller(['api/v1/admin', 'admin']),
     __metadata("design:paramtypes", [AdminService])
 ], AdminController);

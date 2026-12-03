@@ -75,9 +75,7 @@
       "phone": "+919876543210",
       "passwordHash": "hash",
       "role": "USER",
-      "updatedAt": "2026-12-01T03:18:03.301Z",
-      "avatarUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-      "avatarPublicId": "seedha-properties/avatars/img_1796095083301_1wlfrr"
+      "updatedAt": "2026-12-03T07:12:18.658Z"
     },
     {
       "id": "usr_1795407989051",
@@ -110,6 +108,61 @@
       "passwordHash": "hash",
       "role": "USER",
       "createdAt": "2026-12-01T03:18:03.301Z"
+    },
+    {
+      "id": "usr_1796268012088",
+      "name": "Updated Test User",
+      "email": "testuser_1796268009104@example.com",
+      "phone": "9868009104",
+      "passwordHash": "$2b$10$6tdB6glGaOdn0g7HyFOxkerR4jWvhfa/g20KpGt2IOIosUu4J1pJS",
+      "role": "USER",
+      "createdAt": "2026-12-03T03:20:12.088Z",
+      "updatedAt": "2026-12-03T03:20:25.608Z"
+    },
+    {
+      "id": "usr_cloudinary_test",
+      "name": "Cloudinary User",
+      "email": "cloudinary@seedhaproperties.com",
+      "phone": "+919876543210",
+      "passwordHash": "hash",
+      "role": "USER",
+      "createdAt": "2026-12-03T06:58:38.100Z"
+    },
+    {
+      "id": "usr_cloudinary_test",
+      "name": "Cloudinary User",
+      "email": "cloudinary@seedhaproperties.com",
+      "phone": "+919876543210",
+      "passwordHash": "hash",
+      "role": "USER",
+      "createdAt": "2026-12-03T07:05:46.738Z"
+    },
+    {
+      "id": "usr_cloudinary_test",
+      "name": "Cloudinary User",
+      "email": "cloudinary@seedhaproperties.com",
+      "phone": "+919876543210",
+      "passwordHash": "hash",
+      "role": "USER",
+      "createdAt": "2026-12-03T07:11:01.500Z"
+    },
+    {
+      "id": "usr_cloudinary_test",
+      "name": "Cloudinary User",
+      "email": "cloudinary@seedhaproperties.com",
+      "phone": "+919876543210",
+      "passwordHash": "hash",
+      "role": "USER",
+      "createdAt": "2026-12-03T07:11:44.878Z"
+    },
+    {
+      "id": "usr_cloudinary_test",
+      "name": "Cloudinary User",
+      "email": "cloudinary@seedhaproperties.com",
+      "phone": "+919876543210",
+      "passwordHash": "hash",
+      "role": "USER",
+      "createdAt": "2026-12-03T07:12:18.629Z"
     }
   ],
   "properties": [
@@ -434,9 +487,9 @@
         "roomType": "Shared room"
       },
       "createdAt": "2026-11-23T11:42:19.138Z",
-      "updatedAt": "2026-11-23T11:43:43.328Z",
-      "verifiedAt": "2026-11-23T11:43:43.328Z",
-      "publishedAt": "2026-11-23T11:43:43.328Z"
+      "updatedAt": "2026-12-03T07:17:03.857Z",
+      "verifiedAt": "2026-12-03T07:17:03.857Z",
+      "publishedAt": "2026-12-03T07:17:03.857Z"
     },
     {
       "id": "prop-1795430553779",
@@ -1474,9 +1527,9 @@
       "leads": 0,
       "details": {},
       "createdAt": "2026-11-22T01:17:45.767Z",
-      "updatedAt": "2026-11-22T01:17:45.774Z",
-      "verifiedAt": "2026-11-22T01:17:45.772Z",
-      "publishedAt": "2026-11-22T01:17:45.772Z",
+      "updatedAt": "2026-12-03T07:18:01.547Z",
+      "verifiedAt": "2026-12-03T07:18:01.526Z",
+      "publishedAt": "2026-12-03T07:18:01.526Z",
       "rejectionReason": "RERA documentation could not be verified with registry"
     },
     {
@@ -1960,10 +2013,10 @@
       "furnishing": "unfurnished",
       "parking": false,
       "images": [
-        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        "https://res.cloudinary.com/demo/image/upload/v1/seedha-properties/properties/mock_1796281938580.png"
       ],
       "imagePublicIds": [
-        "seedha-properties/properties/img_1796095083282_4tv6zd"
+        "seedha-properties/properties/mock_1796281938580"
       ],
       "amenities": [
         "Power Backup",
@@ -1981,7 +2034,7 @@
         "photos": []
       },
       "createdAt": "2026-11-21T15:11:55.730Z",
-      "updatedAt": "2026-12-01T03:18:03.283Z"
+      "updatedAt": "2026-12-03T07:12:18.580Z"
     },
     {
       "id": "prop-1795273862250",
@@ -2710,11 +2763,33 @@
       "completedThisWeek": 0,
       "avgTurnaroundHrs": 3.5,
       "initials": "SK"
+    },
+    {
+      "id": "tm-mx781ia1",
+      "name": "Sneha Kulkarni",
+      "role": "Verification Exec",
+      "phone": "+91 98490 54095",
+      "zone": "Madhapur & Kondapur",
+      "activeTasks": 0,
+      "completedThisWeek": 0,
+      "avgTurnaroundHrs": 3.5,
+      "initials": "SK"
+    },
+    {
+      "id": "tm-mx7822gm",
+      "name": "Sneha Kulkarni",
+      "role": "Verification Exec",
+      "phone": "+91 98490 75173",
+      "zone": "Madhapur & Kondapur",
+      "activeTasks": 0,
+      "completedThisWeek": 0,
+      "avgTurnaroundHrs": 3.5,
+      "initials": "SK"
     }
   ],
   "chatConversations": [
     {
-      "id": "conv_1796117389092_nekns",
+      "id": "conv_1796282272775_ucdf5",
       "propertyId": "fm-2",
       "userId": "user_list_1",
       "ownerName": "Property Owner",
@@ -2723,8 +2798,8 @@
       "isUnlocked": false,
       "messages": [
         {
-          "id": "msg_1796117389092_gn03",
-          "conversationId": "conv_1796117389092_nekns",
+          "id": "msg_1796282272775_z009",
+          "conversationId": "conv_1796282272775_ucdf5",
           "senderId": "user_list_1",
           "senderName": "Customer",
           "senderType": "USER",
@@ -2734,23 +2809,23 @@
           "paymentAmount": null,
           "paymentStatus": null,
           "paymentTxnId": null,
-          "createdAt": "2026-12-01T09:29:49.092Z"
+          "createdAt": "2026-12-03T07:17:52.775Z"
         },
         {
-          "id": "msg_1796117389094_sfpq",
-          "conversationId": "conv_1796117389092_nekns",
-          "senderId": "owner_conv_1796117389092_nekns",
+          "id": "msg_1796282272776_s831",
+          "conversationId": "conv_1796282272775_ucdf5",
+          "senderId": "owner_conv_1796282272775_ucdf5",
           "senderName": "Property Owner",
           "senderType": "OWNER",
           "text": "Yes, the room is still available! You are welcome to come by and check the space.",
           "isPaymentPrompt": false,
           "paymentAmount": null,
           "paymentStatus": null,
-          "createdAt": "2026-12-01T09:29:49.293Z"
+          "createdAt": "2026-12-03T07:17:52.975Z"
         }
       ],
-      "createdAt": "2026-12-01T09:29:49.092Z",
-      "updatedAt": "2026-12-01T09:29:49.093Z"
+      "createdAt": "2026-12-03T07:17:52.775Z",
+      "updatedAt": "2026-12-03T07:17:52.775Z"
     }
   ],
   "chatUnlocks": [],
