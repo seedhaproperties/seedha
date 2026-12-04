@@ -1486,21 +1486,22 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontFamily: 'Plus Jakarta Sans',
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
     color: '#1A1C1A',
     letterSpacing: -0.2,
   },
   sectionSubtitle: {
     fontFamily: 'Plus Jakarta Sans',
     fontSize: 12,
+    fontWeight: '400',
     color: '#434844',
     marginTop: 2,
   },
   viewAllText: {
     fontFamily: 'Plus Jakarta Sans',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#1A1C1A',
   },
   locationsScroll: {
@@ -1560,8 +1561,8 @@ const styles = StyleSheet.create({
   },
   sectionSubtitleMuted: {
     fontFamily: 'Plus Jakarta Sans',
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 12,
+    fontWeight: '400',
     color: '#737373',
     marginTop: 2,
   },

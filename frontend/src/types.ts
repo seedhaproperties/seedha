@@ -94,18 +94,12 @@ export type ScreenName =
   | 'helpSupport'
   | 'accountSettings'
   | 'privacySecurity'
-<<<<<<< HEAD
   | 'buyProperties'
-=======
->>>>>>> origin/feature/murali
   | 'rentHomes'
   | 'commercialSpaces'
   | 'pgHostels'
   | 'flatmates'
-<<<<<<< HEAD
   | 'ownerVerification'
-=======
->>>>>>> origin/feature/murali
   | 'adminPortal'
   | 'visitRating';
 

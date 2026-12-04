@@ -490,7 +490,7 @@ export default function BuyPropertiesScreen() {
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.radiusPillsRow}>
           {[
-            { id: 9999, label: 'All City' },
+            { id: 9999, label: 'All Cities' },
             { id: 30, label: '30 km (Nearby)' },
             { id: 60, label: '60 km' },
             { id: 100, label: '100 km' },
@@ -994,7 +994,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   relevanceBtn: {
     flexDirection: 'row',
@@ -1057,6 +1057,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   radiusPillsRow: {
+    alignItems: 'center',
     gap: 8,
   },
   radiusPill: {
@@ -1116,7 +1117,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   gridScrollContent: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingBottom: 30,
   },
   gridContainer: {
@@ -1225,6 +1226,7 @@ const styles = StyleSheet.create({
   },
   cardLocation: {
     fontSize: 11,
+    fontWeight: '400',
     color: '#94A3B8',
     flex: 1,
   },

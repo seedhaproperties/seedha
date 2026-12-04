@@ -109,7 +109,6 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | null>(null);
 
-<<<<<<< HEAD
 // Temporary dev toggle: hold auth screens & behave as a logged-in user so all screens can be inspected directly.
 // Flip to `false` when ready to re-enable the login/OTP auth flow.
 export const BYPASS_AUTH_FOR_DEV = true;
@@ -125,8 +124,6 @@ const DEV_MOCK_USER: UserProfile = {
   role: 'USER',
 };
 
-=======
->>>>>>> origin/feature/murali
 function isJwtExpired(token: string | null | undefined): boolean {
   if (!token || typeof token !== 'string') return true;
   try {
@@ -150,38 +147,7 @@ function isJwtExpired(token: string | null | undefined): boolean {
     return true;
   }
 }
-<<<<<<< HEAD
-=======
 
-// Development toggle: set to false to enforce real database & OTP authentication for all action flows
-export const BYPASS_AUTH_FOR_DEV = false;
-
-const HELD_AUTH_SCREENS = new Set(['mobileLogin', 'login', 'signup', 'otp', 'onboarding']);
-
-const DEV_MOCK_USER: UserProfile = {
-  id: 'usr_1794812268930',
-  name: 'Rahul Google User',
-  phone: '+91 98490 63269',
-  email: 'rahul.google.test@gmail.com',
-  city: 'Hyderabad',
-  role: 'USER',
-  avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=faces&auto=format',
-  dob: '1990-05-15',
-  gender: 'Male',
-  userRole: 'Owner',
-  streetAddress: 'Plot 42, Road No. 36, Jubilee Hills',
-  state: 'Telangana',
-  pincode: '500033',
-  alternatePhone: null,
-  alternateEmail: null,
-  summary: {
-    savedCount: 3,
-    activityCount: 14,
-    propertiesCount: 5,
-    servicesCount: 4,
-  },
-};
->>>>>>> origin/feature/murali
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(BYPASS_AUTH_FOR_DEV);
@@ -319,7 +285,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (Array.isArray(savedList) && savedList.length > 0) {
         setSavedIds(new Set(savedList.map((p: any) => p.id)));
       }
-    }).catch(() => {});
+    }).catch(() => { });
 
     return () => {
       isMounted = false;
@@ -471,7 +437,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (typeof window !== 'undefined' && window.localStorage) {
             try {
               window.localStorage.setItem('seedha_user', JSON.stringify(updated));
-            } catch {}
+            } catch { }
           }
           return updated;
         });
@@ -519,8 +485,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signOut = useCallback(() => {
-    fcmService.unregisterDeviceToken().catch(() => {});
-    signOutGoogle().catch(() => {});
+    fcmService.unregisterDeviceToken().catch(() => { });
+    signOutGoogle().catch(() => { });
     setUser(null);
     setTokenState(null);
     setIsAuthenticated(false);
@@ -599,10 +565,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             r.status === 'published' || r.status === 'sent_to_user' || r.status === 'sent_digitally'
               ? 3
               : r.status === 'verified'
-              ? 2
-              : r.status === 'field_visit' || r.status === 'in_review'
-              ? 1
-              : 0,
+                ? 2
+                : r.status === 'field_visit' || r.status === 'in_review'
+                  ? 1
+                  : 0,
           notes: r.fieldVisit?.notes || '',
           details: {
             price: r.priceDisplay,

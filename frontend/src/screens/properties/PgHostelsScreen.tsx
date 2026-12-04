@@ -275,7 +275,7 @@ export default function PgHostelsScreen() {
             longitude: pos.coords.longitude,
           });
         },
-        () => {},
+        () => { },
         { enableHighAccuracy: true, timeout: 5000 }
       );
     }

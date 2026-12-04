@@ -137,7 +137,7 @@ export default function FlatmatesScreen() {
             longitude: pos.coords.longitude,
           });
         },
-        () => {},
+        () => { },
         { enableHighAccuracy: true, timeout: 5000 }
       );
     }
@@ -346,7 +346,7 @@ export default function FlatmatesScreen() {
 
           // Open Google Maps centered at current coordinates
           const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-          Linking.openURL(mapsUrl).catch(() => {});
+          Linking.openURL(mapsUrl).catch(() => { });
         },
         (error) => {
           if (error.code === error.PERMISSION_DENIED) {
@@ -381,7 +381,7 @@ export default function FlatmatesScreen() {
 
   const handleOpenGoogleMapsUrl = (lat: number, lng: number) => {
     const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-    Linking.openURL(mapsUrl).catch(() => {});
+    Linking.openURL(mapsUrl).catch(() => { });
   };
 
   return (

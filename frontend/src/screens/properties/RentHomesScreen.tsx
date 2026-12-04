@@ -406,12 +406,12 @@ export default function RentHomesScreen() {
         </View>
       </View>
 
-      {/* ── Radius Filter Row (30km, 60km, 100km, All City) ── */}
+      {/* ── Radius Filter Row (All Cities, 30km, 60km, 100km) ── */}
       <View style={styles.radiusContainer}>
         <View style={styles.radiusHeaderRow}>
           <View style={styles.radiusTitleBox}>
             <Navigation size={12} color="#0F172A" />
-            <Text style={styles.radiusTitleText}>Rental Radius:</Text>
+            <Text style={styles.radiusTitleText}>Near you / Radius:</Text>
           </View>
           <Text style={styles.radiusGpsHint}>
             📍 {currentCoords.latitude.toFixed(2)}, {currentCoords.longitude.toFixed(2)}
@@ -419,10 +419,10 @@ export default function RentHomesScreen() {
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.radiusPillsRow}>
           {[
+            { id: 9999, label: 'All Cities' },
             { id: 30, label: '30 km (Nearby)' },
             { id: 60, label: '60 km' },
             { id: 100, label: '100 km' },
-            { id: 9999, label: 'All City' },
           ].map((r) => {
             const isRadActive = selectedRadius === r.id;
             return (
@@ -689,8 +689,8 @@ const styles = StyleSheet.create({
     marginLeft: 14,
   },
   headerTitle: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 17,
+    fontWeight: '700',
     color: '#0F172A',
     letterSpacing: -0.2,
   },
@@ -785,7 +785,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   relevanceBtn: {
     flexDirection: 'row',
@@ -854,11 +854,12 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   radiusGpsHint: {
-    fontSize: 10.5,
+    fontSize: 11,
     color: '#64748B',
-    fontWeight: '400',
+    fontWeight: '500',
   },
   radiusPillsRow: {
+    alignItems: 'center',
     gap: 8,
   },
   radiusPill: {
@@ -918,7 +919,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   gridScrollContent: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingBottom: 30,
   },
   gridContainer: {
@@ -1027,6 +1028,7 @@ const styles = StyleSheet.create({
   },
   cardLocation: {
     fontSize: 11,
+    fontWeight: '400',
     color: '#64748B',
     flex: 1,
   },

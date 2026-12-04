@@ -312,7 +312,7 @@ export default function CommercialSpacesScreen() {
       {/* ── 2. Search Bar ── */}
       <View style={styles.searchContainer}>
         <View style={styles.searchBar}>
-          <Search size={17} color="#94A3B8" strokeWidth={2} />
+          <Search size={18} color="#94A3B8" strokeWidth={2} style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search spaces..."
@@ -372,12 +372,12 @@ export default function CommercialSpacesScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* ── Radius Filter Row (30km, 60km, 100km, All City) ── */}
+      {/* ── Radius Filter Row (All Cities, 30km, 60km, 100km) ── */}
       <View style={styles.radiusContainer}>
         <View style={styles.radiusHeaderRow}>
           <View style={styles.radiusTitleBox}>
             <Navigation size={12} color="#0F172A" />
-            <Text style={styles.radiusTitleText}>Commercial Radius:</Text>
+            <Text style={styles.radiusTitleText}>Near you / Radius:</Text>
           </View>
           <Text style={styles.radiusGpsHint}>
             📍 {currentCoords.latitude.toFixed(2)}, {currentCoords.longitude.toFixed(2)}
@@ -385,10 +385,10 @@ export default function CommercialSpacesScreen() {
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.radiusPillsRow}>
           {[
+            { id: 9999, label: 'All Cities' },
             { id: 30, label: '30 km (Nearby)' },
             { id: 60, label: '60 km' },
             { id: 100, label: '100 km' },
-            { id: 9999, label: 'All City' },
           ].map((r) => {
             const isRadActive = selectedRadius === r.id;
             return (
@@ -477,7 +477,7 @@ export default function CommercialSpacesScreen() {
                       activeOpacity={0.8}
                     >
                       <Heart
-                        size={14}
+                        size={15}
                         color={isFav ? '#EF4444' : '#334155'}
                         fill={isFav ? '#EF4444' : 'transparent'}
                         strokeWidth={2.2}
@@ -487,7 +487,7 @@ export default function CommercialSpacesScreen() {
                     {/* Bottom-Right: Verified Pill */}
                     {item.verified && (
                       <View style={styles.verifiedPill}>
-                        <ShieldCheck size={11} color="#059669" strokeWidth={2.5} />
+                        <ShieldCheck size={11} color="#059669" strokeWidth={2.4} />
                         <Text style={styles.verifiedText}>Verified</Text>
                       </View>
                     )}
@@ -692,6 +692,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#64748B',
     marginTop: 1,
+    fontWeight: '400',
   },
   filterCircleBtn: {
     width: 42,
@@ -723,20 +724,25 @@ const styles = StyleSheet.create({
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
-    shadowRadius: 4,
+    shadowRadius: 3,
     elevation: 1,
+  },
+  searchIcon: {
+    marginRight: 8,
   },
   searchInput: {
     flex: 1,
-    marginLeft: 10,
     fontSize: 14,
     color: '#0F172A',
     paddingVertical: 0,
+    ...Platform.select({
+      web: { outlineWidth: 0 } as any,
+    }),
   },
 
   /* ── Category Tabs ── */
   tabsWrapper: {
-    marginBottom: 12,
+    marginBottom: 14,
   },
   tabsScrollContent: {
     paddingHorizontal: 16,
@@ -744,9 +750,11 @@ const styles = StyleSheet.create({
   },
   tabPill: {
     paddingHorizontal: 16,
-    paddingVertical: 9,
+    paddingVertical: 8,
     borderRadius: 20,
     backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
@@ -772,16 +780,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   sortPillBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
@@ -794,8 +802,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
+    paddingHorizontal: 4,
+    paddingVertical: 4,
   },
   locationTriggerText: {
     fontSize: 13,
@@ -832,6 +840,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   radiusPillsRow: {
+    alignItems: 'center',
     gap: 8,
   },
   radiusPill: {
@@ -892,13 +901,13 @@ const styles = StyleSheet.create({
   },
   gridScrollContent: {
     paddingHorizontal: 16,
-    paddingBottom: 32,
+    paddingBottom: 30,
   },
   gridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    rowGap: 14,
+    gap: 12,
   },
   card: {
     width: '48.2%',
@@ -937,29 +946,30 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 9.5,
     fontWeight: '600',
+    letterSpacing: 0.2,
   },
   heartCircle: {
     position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    top: 8,
+    right: 8,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: 'rgba(255, 255, 255, 0.94)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   verifiedPill: {
     position: 'absolute',
-    bottom: 8,
+    bottom: 6,
     right: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 3,
     backgroundColor: 'rgba(255, 255, 255, 0.96)',
-    paddingHorizontal: 8,
-    paddingVertical: 3.5,
-    borderRadius: 10,
+    paddingHorizontal: 6,
+    paddingVertical: 2.5,
+    borderRadius: 6,
   },
   verifiedText: {
     fontSize: 9.5,
@@ -967,7 +977,9 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   cardContent: {
-    padding: 12,
+    paddingHorizontal: 10,
+    paddingTop: 10,
+    paddingBottom: 12,
   },
   cardTitle: {
     fontSize: 12.5,
@@ -978,12 +990,13 @@ const styles = StyleSheet.create({
   locationRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginBottom: 8,
+    gap: 3,
+    marginBottom: 6,
   },
   cardLocation: {
     flex: 1,
-    fontSize: 11.5,
+    fontSize: 11,
+    fontWeight: '400',
     color: '#64748B',
   },
   cardPrice: {
@@ -997,7 +1010,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 60,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
   },
   emptyTitle: {
     fontSize: 16,
@@ -1009,13 +1022,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#64748B',
     textAlign: 'center',
+    lineHeight: 18,
     marginBottom: 16,
   },
   clearBtn: {
     backgroundColor: '#0F172A',
     paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 12,
+    paddingVertical: 9,
+    borderRadius: 10,
   },
   clearBtnText: {
     color: '#FFFFFF',
