@@ -520,7 +520,7 @@ export default function BookVisitScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#ECEEF5',
   },
 
   /* ── Header ── */
@@ -530,18 +530,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 12,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#ECEEF5',
   },
   backCircleBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
   },
@@ -550,14 +552,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 18,
+    fontWeight: '500',
+    color: '#111827',
     letterSpacing: -0.2,
   },
   headerSubtitle: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 12,
+    color: '#6B7280',
     marginTop: 1,
   },
 
@@ -568,7 +570,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 20,
     paddingVertical: 14,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#ECEEF5',
   },
   stepItem: {
     flexDirection: 'row',
@@ -597,7 +599,7 @@ const styles = StyleSheet.create({
   },
   stepBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   stepBadgeTextActive: {
     color: '#FFFFFF',
@@ -607,7 +609,7 @@ const styles = StyleSheet.create({
   },
   stepLabel: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   stepLabelActive: {
     color: '#0F172A',
@@ -636,7 +638,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 14,
     letterSpacing: -0.2,
@@ -678,7 +680,7 @@ const styles = StyleSheet.create({
   },
   dateNumber: {
     fontSize: 19,
-    fontWeight: '800',
+    fontWeight: '500',
     marginBottom: 2,
   },
   monthText: {
@@ -732,7 +734,7 @@ const styles = StyleSheet.create({
   },
   timeSlotText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   timeTextSelected: {
     color: '#FFFFFF',
@@ -763,7 +765,7 @@ const styles = StyleSheet.create({
   },
   confirmTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 4,
   },
@@ -811,7 +813,7 @@ const styles = StyleSheet.create({
   },
   confirmChipValue: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   yellowNoticeCard: {
@@ -834,23 +836,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: Platform.OS === 'ios' ? 34 : 16,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#ECEEF5',
+    borderTopWidth: 1,
+    borderTopColor: '#E2E5EE',
   },
   continueBtn: {
-    height: 48,
-    borderRadius: 14,
+    height: 52,
+    borderRadius: 16,
     backgroundColor: '#000000',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
   },
   continueBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 
@@ -872,7 +876,7 @@ const styles = StyleSheet.create({
   },
   successTitle: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 8,
     textAlign: 'center',
@@ -914,7 +918,7 @@ const styles = StyleSheet.create({
   },
   confirmedPropertyTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 3,
   },
@@ -964,7 +968,7 @@ const styles = StyleSheet.create({
   addToCalendarBtnText: {
     color: '#000000',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   getDirectionsBtn: {
     flex: 1,
@@ -979,7 +983,7 @@ const styles = StyleSheet.create({
   getDirectionsBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   backPropertyTextBtn: {
     paddingVertical: 10,

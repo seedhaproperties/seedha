@@ -12,7 +12,6 @@ import {
   Easing,
 } from 'react-native';
 import {
-  Menu,
   Bell,
   Search,
   SlidersHorizontal,
@@ -21,7 +20,6 @@ import {
   BedDouble,
   Bath,
   Square,
-  House,
   KeyRound,
   Building,
   Building2,
@@ -36,8 +34,10 @@ import {
   Users,
 } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
+import { SeedhaMark } from '../../components/SeedhaLogo';
 import { properties } from '../../data/properties';
 import { api } from '../../services/api';
+import { userSocket } from '../../services/socket';
 import type { Property } from '../../types';
 
 const FALLBACK_IMAGE_DATA_URI =
@@ -56,6 +56,7 @@ function SafeImage({ source, style, ...rest }: any) {
       {...rest}
       source={{ uri: imgUri }}
       style={style}
+      {...(Platform.OS === 'web' ? { loading: 'lazy', decoding: 'async' } : {})}
       onError={() => {
         setImgUri(FALLBACK_IMAGE_DATA_URI);
       }}
@@ -95,20 +96,27 @@ export default function HomeScreen() {
   const { push, savedIds, toggleSaved, notifications, setTab, isAuthenticated, requireAuth, user } = useApp();
   const [activeCategory, setActiveCategory] = useState('buy');
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
-  const [liveProperties, setLiveProperties] = useState<Property[]>(properties);
+  const [liveProperties, setLiveProperties] = useState<Property[]>(() => {
+    const cached = api.properties.getCachedList();
+    if (cached && Array.isArray(cached) && cached.length > 0) {
+      return cached;
+    }
+    return [];
+  });
+  const [isLoadingLive, setIsLoadingLive] = useState(false);
 
-  useEffect(() => {
-    let isMounted = true;
-    api.properties.list()
+  const fetchLiveProperties = () => {
+    setIsLoadingLive(true);
+    return api.properties.list()
       .then((res: any) => {
         const rawList = res?.properties || res?.data || (Array.isArray(res) ? res : []);
-        if (isMounted && rawList.length > 0) {
+        if (Array.isArray(rawList)) {
           const mappedApiProps: Property[] = rawList.map((p: any) => {
             const priceNum = Number(p.price) || 0;
             const areaNum = Number(p.area ?? p.sqft ?? 1200);
             const bedroomsNum = Number(p.bedrooms ?? p.bhk ?? 2);
             const bathroomsNum = Number(p.bathrooms ?? p.baths ?? 2);
-            const defaultImg = properties[0]?.image || 'https://images.unsplash.com/photo-1613977257592-4871e5fcd7c4?w=800';
+            const defaultImg = 'https://images.unsplash.com/photo-1613977257592-4871e5fcd7c4?w=800';
             const imgList = Array.isArray(p.images) && p.images.length > 0 ? p.images : (p.image ? [p.image] : [defaultImg]);
 
             return {
@@ -123,7 +131,6 @@ export default function HomeScreen() {
               bedrooms: bedroomsNum,
               bathrooms: bathroomsNum,
               area: areaNum,
-              // Legacy aliases for backward compatibility
               bhk: bedroomsNum,
               baths: bathroomsNum,
               sqft: areaNum,
@@ -141,17 +148,31 @@ export default function HomeScreen() {
               ownerName: p.ownerName || 'Property Owner',
               ownerAvatar: p.ownerAvatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80',
               ownerType: (p.ownerType as any) || 'owner',
+              createdAt: p.publishedAt || p.verifiedAt || p.updatedAt || p.createdAt,
             };
           });
-          // Real database content only
+          mappedApiProps.sort((a: any, b: any) => {
+            const tA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+            const tB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+            return tB - tA;
+          });
+          api.properties.setCachedList(mappedApiProps);
           setLiveProperties(mappedApiProps);
         }
       })
-      .catch(() => {
-        // Fallback to local properties if backend is offline
+      .catch(() => { })
+      .finally(() => {
+        setIsLoadingLive(false);
       });
+  };
+
+  useEffect(() => {
+    fetchLiveProperties();
+    const unsubStatus = userSocket.onStatusUpdated(() => {
+      fetchLiveProperties();
+    });
     return () => {
-      isMounted = false;
+      unsubStatus();
     };
   }, []);
 
@@ -211,9 +232,7 @@ export default function HomeScreen() {
     .filter((p) => p.id === 'feat-1' || p.id === 'feat-2' || p.featured)
     .slice(0, 4);
 
-  const recommendedProperties = liveProperties
-    .filter((p) => p.id === 'rec-1' || p.id === 'rec-2' || (!p.featured && p.id !== 'spotlight-1'))
-    .slice(0, 4);
+  const recommendedProperties = liveProperties.slice(0, 4);
 
   const handleCategoryPress = (key: string) => {
     setActiveCategory(key);
@@ -232,10 +251,6 @@ export default function HomeScreen() {
       case 'commercial':
         target = { name: 'commercialSpaces', params: { type: 'commercial', title: 'Commercial Spaces' } };
         title = 'Commercial Spaces';
-        break;
-      case 'pgHostels':
-        target = { name: 'pgHostels', params: { title: 'PG & Hostels' } };
-        title = 'PG & Hostels';
         break;
       case 'manage':
         target = { name: 'propertyManagement' };
@@ -278,24 +293,14 @@ export default function HomeScreen() {
     >
       {/* ── 1. Header Bar ── */}
       <View style={styles.header}>
-        {/* Left: Menu & Seedha Properties Brand */}
+        {/* Left: Seedha Properties Brand */}
         <View style={styles.headerLeft}>
-          <TouchableOpacity
-            style={styles.menuButton}
-            onPress={() => push({ name: 'landing' })}
-            activeOpacity={0.7}
-          >
-            <Menu size={20} color="#000000" strokeWidth={2.2} />
-          </TouchableOpacity>
-
           <TouchableOpacity
             style={styles.brandContainer}
             onPress={() => setTab('home')}
             activeOpacity={0.8}
           >
-            <View style={styles.logoBadge}>
-              <House size={13} color="#FFFFFF" strokeWidth={2.4} />
-            </View>
+            <SeedhaMark dimension={26} variant="blue" />
             <View style={styles.brandTextStack}>
               <Text style={styles.brandTitle}>Seedha</Text>
               <Text style={styles.brandSubtitle}>PROPERTIES</Text>
@@ -452,34 +457,34 @@ export default function HomeScreen() {
             );
           })()}
 
-          {/* 3B. PG/Hostels */}
+          {/* 4. Share Flat */}
           {(() => {
-            const isHovered = hoveredCategory === 'pgHostels';
+            const isHovered = hoveredCategory === 'flatmates';
             return (
               <TouchableOpacity
                 style={[
                   styles.categoryCard,
-                  { minWidth: 84 },
+                  { minWidth: 80 },
                   isHovered && styles.categoryCardHovered,
                 ]}
-                onPress={() => handleCategoryPress('pgHostels')}
+                onPress={() => handleCategoryPress('flatmates')}
                 activeOpacity={0.8}
                 {...({
-                  onMouseEnter: () => setHoveredCategory('pgHostels'),
+                  onMouseEnter: () => setHoveredCategory('flatmates'),
                   onMouseLeave: () => setHoveredCategory(null),
                 } as any)}
               >
                 <View style={[styles.categoryIconBox, isHovered && styles.categoryIconBoxHovered]}>
-                  <BedDouble size={20} color="#1E201E" strokeWidth={2} />
+                  <Users size={20} color="#1E201E" strokeWidth={2} />
                 </View>
                 <Text style={[styles.categoryText, isHovered && styles.categoryTextHovered]}>
-                  PG/Hostels
+                  Share Flat
                 </Text>
               </TouchableOpacity>
             );
           })()}
 
-          {/* 4. Manage (Property Management) */}
+          {/* 5. Manage (Property Management) */}
           {(() => {
             const isHovered = hoveredCategory === 'manage';
             return (
@@ -583,32 +588,6 @@ export default function HomeScreen() {
             );
           })()}
 
-          {/* 8. Flatmates */}
-          {(() => {
-            const isHovered = hoveredCategory === 'flatmates';
-            return (
-              <TouchableOpacity
-                style={[
-                  styles.categoryCard,
-                  { minWidth: 80 },
-                  isHovered && styles.categoryCardHovered,
-                ]}
-                onPress={() => handleCategoryPress('flatmates')}
-                activeOpacity={0.8}
-                {...({
-                  onMouseEnter: () => setHoveredCategory('flatmates'),
-                  onMouseLeave: () => setHoveredCategory(null),
-                } as any)}
-              >
-                <View style={[styles.categoryIconBox, isHovered && styles.categoryIconBoxHovered]}>
-                  <Users size={20} color="#1E201E" strokeWidth={2} />
-                </View>
-                <Text style={[styles.categoryText, isHovered && styles.categoryTextHovered]}>
-                  Flatmates
-                </Text>
-              </TouchableOpacity>
-            );
-          })()}
         </ScrollView>
       </View>
 
@@ -756,21 +735,21 @@ export default function HomeScreen() {
             {/* Frosted Glass Specs Pill Tray */}
             <View style={styles.specsPillTray}>
               <View style={styles.specItem}>
-                <BedDouble size={14} color="#FFDBCC" strokeWidth={2.2} />
+                <BedDouble size={14} color="#FFFFFF" strokeWidth={2.2} />
                 <Text style={styles.specText}>
                   {currentSpotlightProperty?.bedrooms ?? (currentSpotlightProperty as any)?.bhk ?? 4} Beds
                 </Text>
               </View>
               <View style={styles.specDot} />
               <View style={styles.specItem}>
-                <Bath size={14} color="#FFDBCC" strokeWidth={2.2} />
+                <Bath size={14} color="#FFFFFF" strokeWidth={2.2} />
                 <Text style={styles.specText}>
                   {currentSpotlightProperty?.bathrooms ?? (currentSpotlightProperty as any)?.baths ?? 5} Baths
                 </Text>
               </View>
               <View style={styles.specDot} />
               <View style={styles.specItem}>
-                <Square size={13} color="#FFDBCC" strokeWidth={2.2} />
+                <Square size={13} color="#FFFFFF" strokeWidth={2.2} />
                 <Text style={styles.specText}>
                   {Number(
                     currentSpotlightProperty?.area ?? (currentSpotlightProperty as any)?.sqft ?? 6500
@@ -787,8 +766,8 @@ export default function HomeScreen() {
       <View style={styles.locationsSection}>
         <View style={styles.sectionHeaderRow}>
           <View>
-            <Text style={styles.sectionTitle}>Popular Locations</Text>
-            <Text style={styles.sectionSubtitle}>
+            <Text style={styles.sectionTitleBlack}>Popular Locations</Text>
+            <Text style={styles.sectionSubtitleMuted}>
               Top curated Hyderabad localities
             </Text>
           </View>
@@ -1052,14 +1031,6 @@ const styles = StyleSheet.create({
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-  },
-  menuButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 9999,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   brandContainer: {
     flexDirection: 'row',
@@ -1082,14 +1053,14 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   brandTitle: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#000000',
     letterSpacing: -0.4,
   },
   brandSubtitle: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 9,
     fontWeight: '500',
     color: '#737373',
@@ -1098,12 +1069,12 @@ const styles = StyleSheet.create({
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
   notifButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 9999,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#F4F3F0',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1111,20 +1082,20 @@ const styles = StyleSheet.create({
   },
   notifDot: {
     position: 'absolute',
-    top: 11,
-    right: 11,
+    top: 7,
+    right: 7,
     width: 8,
     height: 8,
-    borderRadius: 9999,
+    borderRadius: 4,
     backgroundColor: '#863838',
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: '#FAF9F6',
   },
   profileAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 9999,
-    backgroundColor: '#09130E',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#0F172A',
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1138,8 +1109,8 @@ const styles = StyleSheet.create({
   },
   avatarInitialsText: {
     color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '500',
   },
   guestAvatarBox: {
     width: '100%',
@@ -1182,7 +1153,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   searchPlaceholder: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 13.5,
     color: '#747874',
     flex: 1,
@@ -1258,9 +1229,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#E7EAE7',
   },
   categoryText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E201E',
     textAlign: 'center',
     letterSpacing: -0.1,
@@ -1316,9 +1287,9 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   verifyOwnerText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E201E',
     textAlign: 'center',
     letterSpacing: -0.1,
@@ -1374,7 +1345,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFDBCC',
   },
   featuredPillText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 11,
     fontWeight: '500',
     color: '#FFFFFF',
@@ -1419,9 +1390,9 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   spotlightTitle: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 19,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: -0.3,
     lineHeight: 25,
@@ -1433,14 +1404,14 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   spotlightLocationText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 12,
     color: 'rgba(255, 255, 255, 0.85)',
   },
   spotlightPrice: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: -0.4,
   },
@@ -1460,7 +1431,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   specText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 11,
     fontWeight: '500',
     color: 'rgba(255, 255, 255, 0.9)',
@@ -1484,24 +1455,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     marginBottom: 12,
   },
-  sectionTitle: {
-    fontFamily: 'Plus Jakarta Sans',
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1A1C1A',
-    letterSpacing: -0.2,
-  },
-  sectionSubtitle: {
-    fontFamily: 'Plus Jakarta Sans',
-    fontSize: 12,
-    fontWeight: '400',
-    color: '#434844',
-    marginTop: 2,
-  },
   viewAllText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1A1C1A',
   },
   locationsScroll: {
@@ -1531,14 +1488,14 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   locationName: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: -0.2,
   },
   locationCity: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 11,
     color: 'rgba(255, 255, 255, 0.7)',
     marginTop: 1,
@@ -1553,16 +1510,16 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitleBlack: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#000000',
     letterSpacing: -0.4,
   },
   sectionSubtitleMuted: {
-    fontFamily: 'Plus Jakarta Sans',
-    fontSize: 12,
-    fontWeight: '400',
+    fontFamily: 'Poppins',
+    fontSize: 11,
+    fontWeight: '500',
     color: '#737373',
     marginTop: 2,
   },
@@ -1598,9 +1555,9 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   listingTypeText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 9,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: 0.4,
   },
@@ -1631,7 +1588,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   chipDarkText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 10,
     fontWeight: '500',
     color: '#FFFFFF',
@@ -1645,9 +1602,9 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   chipBorderedText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 9,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#E5E5E5',
   },
   featuredCardBody: {
@@ -1659,9 +1616,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   featuredTitle: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#000000',
     flex: 1,
     marginRight: 6,
@@ -1673,7 +1630,7 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   cardLocationText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 11,
     color: '#737373',
   },
@@ -1688,15 +1645,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cardPriceText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#000000',
   },
   cardExploreText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#000000',
   },
 
@@ -1723,22 +1680,22 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   promoEyebrow: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     letterSpacing: 1,
     color: '#A3A3A3',
     textTransform: 'uppercase',
   },
   promoHeading: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     marginTop: 4,
   },
   promoDesc: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 10,
     color: '#A3A3A3',
     lineHeight: 14,
@@ -1782,17 +1739,17 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   recommendedTitle: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
     flex: 1,
     marginRight: 6,
   },
   recPriceText: {
-    fontFamily: 'Plus Jakarta Sans',
+    fontFamily: 'Poppins',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
 });

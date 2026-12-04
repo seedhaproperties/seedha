@@ -150,14 +150,14 @@ const styles = StyleSheet.create({
   },
   stepTag: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.secondary,
     letterSpacing: 0.5,
     marginBottom: 4,
   },
   mainTitle: {
     fontSize: 26,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
   },
   subTitle: {
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
     marginBottom: 6,
     marginTop: 10,
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   },
   continueButtonText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textWhite,
   },
   skipButton: {
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   },
   skipText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   modalOverlay: {
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 12,
   },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   selectedCityName: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
 });

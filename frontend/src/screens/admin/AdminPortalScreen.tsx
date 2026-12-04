@@ -668,7 +668,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
   },
   headerSubtitle: {
@@ -700,7 +700,7 @@ const styles = StyleSheet.create({
   },
   tabChipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textPrimary,
     marginLeft: 6,
   },
@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
   },
   queueTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   queueFlowDesc: {
@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
     flex: 1,
     marginRight: 8,
@@ -769,7 +769,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   cardSubtitle: {
     fontSize: 12,
@@ -777,7 +777,7 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   bold: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   actionsRow: {
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
   },
   actionBtnOutlineText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.primary,
     marginLeft: 4,
   },
@@ -814,7 +814,7 @@ const styles = StyleSheet.create({
   },
   actionBtnPrimaryText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textWhite,
     marginLeft: 4,
   },
@@ -837,7 +837,7 @@ const styles = StyleSheet.create({
   },
   authNoticeTitle: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#92400E',
   },
   authNoticeSub: {
@@ -853,7 +853,7 @@ const styles = StyleSheet.create({
   },
   adminQuickLoginText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   adminActiveBanner: {
@@ -868,7 +868,7 @@ const styles = StyleSheet.create({
   },
   adminActiveText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#15803D',
   },
 });

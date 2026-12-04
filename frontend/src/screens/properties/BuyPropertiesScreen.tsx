@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,8 +9,7 @@ import {
   StyleSheet,
   Platform,
   Modal,
-  Linking,
-  ActivityIndicator,
+  Animated,
 } from 'react-native';
 import {
   ChevronLeft,
@@ -23,15 +22,19 @@ import {
   ShieldCheck,
   Compass,
   AlertCircle,
-  ExternalLink,
-  X,
-  Navigation,
 } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
+import { detectLiveLocation } from '../../services/locationService';
+import {
+  LiveLocationButton,
+  LiveLocationStatusBanner,
+  RadiusFilterBar,
+} from '../../components/LiveLocationControl';
 import { userSocket } from '../../services/socket';
 import { properties } from '../../data/properties';
 import type { Property } from '../../types';
+import { dsShadows } from '../../theme/designSystem';
 
 type SortOption = 'relevance' | 'price_asc' | 'price_desc' | 'newest' | 'distance';
 
@@ -85,18 +88,17 @@ export default function BuyPropertiesScreen() {
   const [selectedRadius, setSelectedRadius] = useState<number>(9999); // Default: All City (shows all verified properties, sorted nearest first)
   const [autoExpandedNotice, setAutoExpandedNotice] = useState<string | null>(null);
   const [showSortModal, setShowSortModal] = useState(false);
-  const [showLocationModal, setShowLocationModal] = useState(false);
 
-  // GPS / Google Maps Location modal & feedback states
+  // Device GPS Location detection & feedback states
   const [locationStatus, setLocationStatus] = useState<
     'idle' | 'requesting' | 'success' | 'denied' | 'error'
   >('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [detectedLocation, setDetectedLocation] = useState<string | null>(null);
   const [currentCoords, setCurrentCoords] = useState<{ latitude: number; longitude: number }>({
     latitude: 17.4401,
     longitude: 78.3489,
   });
-  const [showGpsModal, setShowGpsModal] = useState(false);
   const [liveProperties, setLiveProperties] = useState<Property[]>([]);
 
   const [isFetchingLive, setIsFetchingLive] = useState(false);
@@ -324,61 +326,44 @@ export default function BuyPropertiesScreen() {
     push({ name: 'propertyDetail', params: { property, flow: 'buy' } });
   };
 
-  // ── Handle Click on "Location" Button: Browser Geolocation & Google Maps ──
-  const handleLocationClick = () => {
+  const headerAnim = useRef(new Animated.Value(1)).current;
+  const isHeaderCollapsedRef = useRef(false);
+
+  const handleScroll = useCallback((event: any) => {
+    const y = event.nativeEvent.contentOffset.y;
+    if (y > 40 && !isHeaderCollapsedRef.current) {
+      isHeaderCollapsedRef.current = true;
+      Animated.timing(headerAnim, {
+        toValue: 0,
+        duration: 220,
+        useNativeDriver: false,
+      }).start();
+    } else if (y <= 10 && isHeaderCollapsedRef.current) {
+      isHeaderCollapsedRef.current = false;
+      Animated.timing(headerAnim, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: false,
+      }).start();
+    }
+  }, [headerAnim]);
+
+  // ── Handle Click on "Location" Button: In-page live device location detection ──
+  const handleLocationClick = async () => {
     setLocationStatus('requesting');
     setErrorMessage('');
-    setShowGpsModal(true);
 
-    if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-          setCurrentCoords({ latitude: lat, longitude: lng });
-          setLocationStatus('success');
-
-          // Open Google Maps centered at current GPS coordinates with pin marker
-          const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-          Linking.openURL(mapsUrl).catch(() => { });
-        },
-        (error) => {
-          if (error.code === error.PERMISSION_DENIED) {
-            setLocationStatus('denied');
-            setErrorMessage(
-              'Location permission was denied. Please allow location access in your browser or device settings to view properties near your current position.'
-            );
-          } else if (error.code === error.POSITION_UNAVAILABLE) {
-            setLocationStatus('error');
-            setErrorMessage(
-              'GPS location information is currently unavailable from your device. Please ensure location services are enabled.'
-            );
-          } else if (error.code === error.TIMEOUT) {
-            setLocationStatus('error');
-            setErrorMessage(
-              'The request to access your current location timed out. Please try again.'
-            );
-          } else {
-            setLocationStatus('error');
-            setErrorMessage(
-              error.message || 'Unable to retrieve your current location. Please try again.'
-            );
-          }
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
-      );
+    const result = await detectLiveLocation();
+    if (result.status === 'success') {
+      setCurrentCoords(result.coords);
+      setDetectedLocation(result.label);
+      setSelectedLocation('All');
+      setSelectedSort('distance');
+      setLocationStatus('success');
     } else {
-      // Fallback if Geolocation API is not supported in the current environment
-      setLocationStatus('error');
-      setErrorMessage(
-        'Geolocation is not supported by your browser or device environment.'
-      );
+      setLocationStatus(result.status);
+      setErrorMessage(result.errorMessage);
     }
-  };
-
-  const handleOpenGoogleMapsUrl = (lat: number, lng: number) => {
-    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-    Linking.openURL(mapsUrl).catch(() => { });
   };
 
   return (
@@ -409,107 +394,98 @@ export default function BuyPropertiesScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* ── 2. Search Bar ── */}
-      <View style={styles.searchContainer}>
-        <View style={styles.searchBar}>
-          <Search size={18} color="#94A3B8" strokeWidth={2} style={styles.searchIcon} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search properties..."
-            placeholderTextColor="#94A3B8"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            returnKeyType="search"
-            clearButtonMode="while-editing"
-          />
-        </View>
-      </View>
-
-      {/* ── 3. Category Tabs ── */}
-      <View style={styles.tabsRow}>
-        {TABS.map((tab) => {
-          const isActive = selectedTab === tab;
-          return (
-            <TouchableOpacity
-              key={tab}
-              onPress={() => setSelectedTab(tab)}
-              style={[
-                styles.tabPill,
-                isActive ? styles.tabPillActive : styles.tabPillInactive,
-              ]}
-              activeOpacity={0.8}
-            >
-              <Text
-                style={[
-                  styles.tabText,
-                  isActive ? styles.tabTextActive : styles.tabTextInactive,
-                ]}
-              >
-                {tab}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-
-      {/* ── 4. Relevance Sorting & Location Button Row ── */}
-      <View style={styles.controlsRow}>
-        {/* Left: Relevance Button */}
-        <TouchableOpacity
-          style={styles.relevanceBtn}
-          onPress={() => setShowSortModal(true)}
-          activeOpacity={0.8}
-        >
-          <ArrowUpDown size={13} color="#64748B" strokeWidth={2.2} />
-          <Text style={styles.relevanceText}>
-            {SORT_OPTIONS.find((s) => s.value === selectedSort)?.label || 'Relevance'}
-          </Text>
-        </TouchableOpacity>
-
-        {/* Right: Location Option (Requests GPS & opens Google Maps) */}
-        <TouchableOpacity
-          style={styles.locationBtn}
-          onPress={handleLocationClick}
-          activeOpacity={0.75}
-        >
-          <Compass size={16} color="#1E293B" strokeWidth={2.2} />
-          <Text style={styles.locationText}>location</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* ── Radius Filter Row (30km, 60km, 100km, All City) ── */}
-      <View style={styles.radiusContainer}>
-        <View style={styles.radiusHeaderRow}>
-          <View style={styles.radiusTitleBox}>
-            <Navigation size={12} color="#0F172A" />
-            <Text style={styles.radiusTitleText}>Near you / Radius:</Text>
+      {/* ── Collapsible Search, Tabs, Location & Radius Filters ── */}
+      <Animated.View
+        style={{
+          maxHeight: headerAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 260] }),
+          opacity: headerAnim,
+          overflow: 'hidden',
+        }}
+      >
+        {/* ── 2. Search Bar ── */}
+        <View style={styles.searchContainer}>
+          <View style={styles.searchBar}>
+            <Search size={18} color="#94A3B8" strokeWidth={2} style={styles.searchIcon} />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search properties..."
+              placeholderTextColor="#94A3B8"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              returnKeyType="search"
+              clearButtonMode="while-editing"
+            />
           </View>
-          <Text style={styles.radiusGpsHint}>
-            📍 {currentCoords.latitude.toFixed(2)}, {currentCoords.longitude.toFixed(2)}
-          </Text>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.radiusPillsRow}>
-          {[
-            { id: 9999, label: 'All Cities' },
-            { id: 30, label: '30 km (Nearby)' },
-            { id: 60, label: '60 km' },
-            { id: 100, label: '100 km' },
-          ].map((r) => {
-            const isRadActive = selectedRadius === r.id;
+
+        {/* ── 3. Category Tabs ── */}
+        <View style={styles.tabsRow}>
+          {TABS.map((tab) => {
+            const isActive = selectedTab === tab;
             return (
               <TouchableOpacity
-                key={r.id}
-                onPress={() => setSelectedRadius(r.id)}
-                style={[styles.radiusPill, isRadActive && styles.radiusPillActive]}
+                key={tab}
+                onPress={() => setSelectedTab(tab)}
+                style={[
+                  styles.tabPill,
+                  isActive ? styles.tabPillActive : styles.tabPillInactive,
+                ]}
+                activeOpacity={0.8}
               >
-                <Text style={[styles.radiusPillText, isRadActive && styles.radiusPillTextActive]}>
-                  {r.label}
+                <Text
+                  style={[
+                    styles.tabText,
+                    isActive ? styles.tabTextActive : styles.tabTextInactive,
+                  ]}
+                >
+                  {tab}
                 </Text>
               </TouchableOpacity>
             );
           })}
-        </ScrollView>
-      </View>
+        </View>
+
+        {/* ── 4. Relevance Sorting & Location Button Row ── */}
+        <View style={styles.controlsRow}>
+          {/* Left: Relevance Button */}
+          <TouchableOpacity
+            style={styles.relevanceBtn}
+            onPress={() => setShowSortModal(true)}
+            activeOpacity={0.8}
+          >
+            <ArrowUpDown size={13} color="#64748B" strokeWidth={2.2} />
+            <Text style={styles.relevanceText} numberOfLines={1}>
+              {SORT_OPTIONS.find((s) => s.value === selectedSort)?.label || 'Relevance'}
+            </Text>
+          </TouchableOpacity>
+
+          {/* Right: Location Option (Detects device GPS location within the same page) */}
+          <LiveLocationButton
+            status={locationStatus}
+            detectedLabel={detectedLocation}
+            onPress={handleLocationClick}
+          />
+        </View>
+
+        <LiveLocationStatusBanner
+          status={locationStatus}
+          detectedLabel={detectedLocation}
+          errorMessage={errorMessage}
+          onRetry={handleLocationClick}
+          onClearError={() => setErrorMessage('')}
+          onClearLocation={() => {
+            setDetectedLocation(null);
+            setSelectedLocation('All');
+            setLocationStatus('idle');
+          }}
+        />
+
+        {/* ── Radius Filter Row ── */}
+        <RadiusFilterBar
+          selectedRadius={selectedRadius}
+          onSelectRadius={setSelectedRadius}
+        />
+      </Animated.View>
 
       {/* Auto-expansion banner */}
       {autoExpandedNotice && (
@@ -524,6 +500,8 @@ export default function BuyPropertiesScreen() {
         style={styles.gridScroll}
         contentContainerStyle={styles.gridScrollContent}
         showsVerticalScrollIndicator={false}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
       >
         {filteredProperties.length === 0 ? (
           <View style={styles.emptyContainer}>
@@ -675,192 +653,6 @@ export default function BuyPropertiesScreen() {
           </View>
         </TouchableOpacity>
       </Modal>
-
-      {/* ── Location Modal Interface ── */}
-      <Modal
-        visible={showLocationModal}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setShowLocationModal(false)}
-      >
-        <TouchableOpacity
-          style={styles.modalBackdrop}
-          activeOpacity={1}
-          onPress={() => setShowLocationModal(false)}
-        >
-          <View style={styles.bottomSheetContent} onStartShouldSetResponder={() => true}>
-            <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>Filter by Location</Text>
-            <Text style={styles.sheetSubtitle}>Select a city or area to explore properties</Text>
-            <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false}>
-              {locations.map((loc) => {
-                const isSelected = selectedLocation === loc;
-                return (
-                  <TouchableOpacity
-                    key={loc}
-                    style={styles.optionRowBorder}
-                    activeOpacity={0.7}
-                    onPress={() => {
-                      setSelectedLocation(loc);
-                      setShowLocationModal(false);
-                    }}
-                  >
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                      <MapPin size={15} color={isSelected ? '#0F172A' : '#94A3B8'} />
-                      <Text
-                        style={[
-                          styles.optionText,
-                          isSelected ? styles.optionTextActive : styles.optionTextInactive,
-                        ]}
-                      >
-                        {loc === 'All' ? 'All Locations' : loc}
-                      </Text>
-                    </View>
-                    {isSelected && (
-                      <View style={styles.checkCircle}>
-                        <Check size={12} color="#FFFFFF" strokeWidth={3} />
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
-        </TouchableOpacity>
-      </Modal>
-
-      {/* ── GPS / Current Location Modal (Location Permission & Google Maps) ── */}
-      <Modal
-        visible={showGpsModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowGpsModal(false)}
-      >
-        <TouchableOpacity
-          style={styles.gpsBackdrop}
-          activeOpacity={1}
-          onPress={() => setShowGpsModal(false)}
-        >
-          <View style={styles.gpsModalCard} onStartShouldSetResponder={() => true}>
-            {/* Close Button */}
-            <TouchableOpacity
-              style={styles.gpsCloseBtn}
-              onPress={() => setShowGpsModal(false)}
-              activeOpacity={0.7}
-            >
-              <X size={18} color="#64748B" />
-            </TouchableOpacity>
-
-            {/* Requesting / Fetching State */}
-            {locationStatus === 'requesting' && (
-              <View style={styles.gpsContentBlock}>
-                <View style={styles.gpsIconCircle}>
-                  <ActivityIndicator size="large" color="#0F172A" />
-                </View>
-                <Text style={styles.gpsTitle}>Detecting Your Location</Text>
-                <Text style={styles.gpsDesc}>
-                  Please allow location access in your browser or device prompt to view nearby properties on Google Maps.
-                </Text>
-              </View>
-            )}
-
-            {/* Success State */}
-            {locationStatus === 'success' && currentCoords && (
-              <View style={styles.gpsContentBlock}>
-                <View style={[styles.gpsIconCircle, { backgroundColor: '#DCFCE7' }]}>
-                  <MapPin size={32} color="#16A34A" />
-                </View>
-                <Text style={styles.gpsTitle}>Location Found!</Text>
-                <Text style={styles.gpsDesc}>
-                  Opening your current location on Google Maps:
-                </Text>
-                <Text style={styles.gpsCoordsText}>
-                  {currentCoords.latitude.toFixed(5)}° N, {currentCoords.longitude.toFixed(5)}° E
-                </Text>
-
-                <TouchableOpacity
-                  style={styles.gpsPrimaryBtn}
-                  onPress={() =>
-                    handleOpenGoogleMapsUrl(currentCoords.latitude, currentCoords.longitude)
-                  }
-                  activeOpacity={0.85}
-                >
-                  <ExternalLink size={16} color="#FFFFFF" />
-                  <Text style={styles.gpsPrimaryBtnText}>Open in Google Maps</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.gpsSecondaryBtn}
-                  onPress={() => setShowGpsModal(false)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.gpsSecondaryBtnText}>Back to Properties</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Denied State */}
-            {locationStatus === 'denied' && (
-              <View style={styles.gpsContentBlock}>
-                <View style={[styles.gpsIconCircle, { backgroundColor: '#FEE2E2' }]}>
-                  <AlertCircle size={32} color="#DC2626" />
-                </View>
-                <Text style={styles.gpsTitle}>Location Permission Denied</Text>
-                <Text style={styles.gpsDesc}>
-                  {errorMessage ||
-                    'Location access was blocked. To see properties near you, please grant location permission in your browser or device settings.'}
-                </Text>
-
-                <TouchableOpacity
-                  style={styles.gpsPrimaryBtn}
-                  onPress={handleLocationClick}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.gpsPrimaryBtnText}>Try Again</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.gpsSecondaryBtn}
-                  onPress={() => setShowGpsModal(false)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.gpsSecondaryBtnText}>Close</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Error State */}
-            {locationStatus === 'error' && (
-              <View style={styles.gpsContentBlock}>
-                <View style={[styles.gpsIconCircle, { backgroundColor: '#FEF3C7' }]}>
-                  <AlertCircle size={32} color="#D97706" />
-                </View>
-                <Text style={styles.gpsTitle}>Unable to Retrieve Location</Text>
-                <Text style={styles.gpsDesc}>
-                  {errorMessage ||
-                    'Could not determine your GPS location. Please check your internet connection or location services.'}
-                </Text>
-
-                <TouchableOpacity
-                  style={styles.gpsPrimaryBtn}
-                  onPress={handleLocationClick}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.gpsPrimaryBtnText}>Retry</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.gpsSecondaryBtn}
-                  onPress={() => setShowGpsModal(false)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.gpsSecondaryBtnText}>Close</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
-        </TouchableOpacity>
-      </Modal>
     </View>
   );
 }
@@ -868,7 +660,7 @@ export default function BuyPropertiesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#ECEEF5',
   },
 
   /* ── Header ── */
@@ -878,18 +670,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 10,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#ECEEF5',
   },
   backCircleBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
   },
@@ -898,27 +692,29 @@ const styles = StyleSheet.create({
     marginLeft: 14,
   },
   headerTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 18,
+    fontWeight: '500',
+    color: '#111827',
     letterSpacing: -0.2,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#6B7280',
     marginTop: 1,
     fontWeight: '400',
   },
   filterCircleBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
   },
@@ -934,7 +730,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
-    height: 44,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    height: 48,
     paddingHorizontal: 14,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -948,7 +746,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: '#1E293B',
+    color: '#111827',
     paddingVertical: 0,
     ...Platform.select({
       web: { outlineWidth: 0 } as any,
@@ -966,15 +764,19 @@ const styles = StyleSheet.create({
   tabPill: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     justifyContent: 'center',
     alignItems: 'center',
   },
   tabPillActive: {
-    backgroundColor: '#0F172A',
+    backgroundColor: '#000000',
+    borderColor: '#000000',
   },
   tabPillInactive: {
     backgroundColor: '#FFFFFF',
+    borderColor: '#E5E7EB',
   },
   tabText: {
     fontSize: 13,
@@ -982,10 +784,10 @@ const styles = StyleSheet.create({
   },
   tabTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   tabTextInactive: {
-    color: '#64748B',
+    color: '#6B7280',
   },
 
   /* ── Relevance & Location Controls Row ── */
@@ -994,7 +796,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    marginBottom: 12,
+    marginBottom: 10,
+    gap: 10,
   },
   relevanceBtn: {
     flexDirection: 'row',
@@ -1002,8 +805,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     gap: 6,
+    flexShrink: 1,
+    minWidth: 0,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
@@ -1012,74 +819,11 @@ const styles = StyleSheet.create({
   },
   relevanceText: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#6B7280',
     fontWeight: '500',
-  },
-  locationBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingVertical: 4,
-    paddingHorizontal: 4,
-  },
-  locationText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#1E293B',
+    flexShrink: 1,
   },
 
-  /* ── Radius Filter Bar ── */
-  radiusContainer: {
-    paddingHorizontal: 16,
-    marginBottom: 12,
-  },
-  radiusHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  radiusTitleBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  radiusTitleText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#475569',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  radiusGpsHint: {
-    fontSize: 11,
-    color: '#64748B',
-    fontWeight: '500',
-  },
-  radiusPillsRow: {
-    alignItems: 'center',
-    gap: 8,
-  },
-  radiusPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  radiusPillActive: {
-    backgroundColor: '#0F172A',
-    borderColor: '#0F172A',
-  },
-  radiusPillText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#475569',
-  },
-  radiusPillTextActive: {
-    color: '#FFFFFF',
-  },
   autoExpandBanner: {
     marginHorizontal: 16,
     marginBottom: 12,
@@ -1091,7 +835,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5E7EB',
   },
   autoExpandText: {
     flex: 1,
@@ -1109,7 +853,7 @@ const styles = StyleSheet.create({
   cardDistanceText: {
     fontSize: 10.5,
     fontWeight: '500',
-    color: '#64748B',
+    color: '#6B7280',
   },
 
   /* ── Grid Scroll & List ── */
@@ -1131,11 +875,11 @@ const styles = StyleSheet.create({
   card: {
     width: '48.2%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#0F172A',
+    borderColor: '#E5E7EB',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -1164,7 +908,7 @@ const styles = StyleSheet.create({
   forSaleText: {
     color: '#FFFFFF',
     fontSize: 9.5,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.2,
   },
   heartCircle: {
@@ -1202,8 +946,8 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontSize: 9.5,
-    fontWeight: '600',
-    color: '#0F172A',
+    fontWeight: '500',
+    color: '#111827',
   },
 
   /* Card Content */
@@ -1213,9 +957,9 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   cardTitle: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: '#0F172A',
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#111827',
     marginBottom: 4,
   },
   locationRow: {
@@ -1226,14 +970,13 @@ const styles = StyleSheet.create({
   },
   cardLocation: {
     fontSize: 11,
-    fontWeight: '400',
-    color: '#94A3B8',
+    color: '#6B7280',
     flex: 1,
   },
   cardPrice: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#0F172A',
+    fontWeight: '500',
+    color: '#111827',
   },
 
   /* Empty State */
@@ -1245,7 +988,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 6,
   },
@@ -1265,14 +1008,14 @@ const styles = StyleSheet.create({
   clearBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   /* ── Modal Bottom Sheet ── */
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.40)',
     justifyContent: 'flex-end',
+    ...dsShadows.modalBackdrop,
   },
   bottomSheetContent: {
     backgroundColor: '#FFFFFF',
@@ -1281,11 +1024,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: Platform.OS === 'ios' ? 44 : 28,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 10,
+    ...dsShadows.bottomSheet,
   },
   sheetHandle: {
     width: 44,
@@ -1297,7 +1036,7 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 4,
     letterSpacing: -0.2,
@@ -1329,7 +1068,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
   },
   optionTextActive: {
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   optionTextInactive: {
@@ -1393,7 +1132,7 @@ const styles = StyleSheet.create({
   },
   gpsTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 8,
     textAlign: 'center',
@@ -1408,7 +1147,7 @@ const styles = StyleSheet.create({
   },
   gpsCoordsText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
     backgroundColor: '#F8FAFC',
     paddingHorizontal: 12,
@@ -1431,7 +1170,7 @@ const styles = StyleSheet.create({
   gpsPrimaryBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   gpsSecondaryBtn: {
     width: '100%',

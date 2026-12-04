@@ -545,7 +545,7 @@
 //   },
 //   headerTitle: {
 //     fontSize: 16,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.primary,
 //   },
 //   headerSub: {
@@ -580,12 +580,12 @@
 //   },
 //   badgeText: {
 //     fontSize: 11,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.primary,
 //   },
 //   heroTitle: {
 //     fontSize: 18,
-//     fontWeight: '800',
+//     fontWeight: '500',
 //     color: colors.primary,
 //     marginBottom: 6,
 //   },
@@ -617,7 +617,7 @@
 //   },
 //   loanTypeTitle: {
 //     fontSize: 14,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.primary,
 //     flex: 1,
 //   },
@@ -629,7 +629,7 @@
 //   },
 //   rateBadgeText: {
 //     fontSize: 11,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.secondary,
 //   },
 //   loanTypeSub: {
@@ -646,7 +646,7 @@
 //   },
 //   stepBadgeText: {
 //     fontSize: 12,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.secondary,
 //   },
 //   emiHighlightCard: {
@@ -659,11 +659,11 @@
 //   emiHighlightLabel: {
 //     fontSize: 12,
 //     color: 'rgba(255,255,255,0.7)',
-//     fontWeight: '600',
+//     fontWeight: '500',
 //   },
 //   emiHighlightValue: {
 //     fontSize: 28,
-//     fontWeight: '800',
+//     fontWeight: '500',
 //     color: colors.textWhite,
 //     marginVertical: 4,
 //   },
@@ -685,7 +685,7 @@
 //   },
 //   emiMetaVal: {
 //     fontSize: 13,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.textWhite,
 //     marginTop: 2,
 //   },
@@ -697,7 +697,7 @@
 //   },
 //   inputLabel: {
 //     fontSize: 13,
-//     fontWeight: '600',
+//     fontWeight: '500',
 //     color: colors.primary,
 //     marginBottom: 6,
 //   },
@@ -709,7 +709,7 @@
 //     paddingHorizontal: 14,
 //     paddingVertical: 12,
 //     fontSize: 15,
-//     fontWeight: '600',
+//     fontWeight: '500',
 //     color: colors.primary,
 //   },
 //   quickChipRow: {
@@ -732,12 +732,12 @@
 //   },
 //   quickChipText: {
 //     fontSize: 11,
-//     fontWeight: '600',
+//     fontWeight: '500',
 //     color: colors.textSecondary,
 //   },
 //   quickChipTextActive: {
 //     color: colors.primary,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //   },
 //   chipRow: {
 //     flexDirection: 'row',
@@ -758,12 +758,12 @@
 //   },
 //   tenureChipText: {
 //     fontSize: 12,
-//     fontWeight: '600',
+//     fontWeight: '500',
 //     color: colors.textSecondary,
 //   },
 //   tenureChipTextActive: {
 //     color: colors.textWhite,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //   },
 //   eligibilityResultCard: {
 //     backgroundColor: colors.surface,
@@ -776,7 +776,7 @@
 //   },
 //   eligibilityCongrats: {
 //     fontSize: 16,
-//     fontWeight: '800',
+//     fontWeight: '500',
 //     color: colors.primary,
 //     marginTop: 8,
 //   },
@@ -787,7 +787,7 @@
 //   },
 //   eligibilityAmount: {
 //     fontSize: 26,
-//     fontWeight: '800',
+//     fontWeight: '500',
 //     color: colors.secondary,
 //     marginTop: 6,
 //   },
@@ -810,16 +810,16 @@
 //   },
 //   toggleText: {
 //     fontSize: 12,
-//     fontWeight: '600',
+//     fontWeight: '500',
 //     color: colors.textSecondary,
 //   },
 //   toggleTextActive: {
 //     color: colors.primary,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //   },
 //   sectionHeading: {
 //     fontSize: 15,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.primary,
 //     marginBottom: 12,
 //   },
@@ -846,7 +846,7 @@
 //   },
 //   bankName: {
 //     fontSize: 15,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.primary,
 //   },
 //   bankTag: {
@@ -859,7 +859,7 @@
 //   },
 //   bankTagText: {
 //     fontSize: 10,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.secondary,
 //   },
 //   bankRateCol: {
@@ -867,7 +867,7 @@
 //   },
 //   bankRateText: {
 //     fontSize: 18,
-//     fontWeight: '800',
+//     fontWeight: '500',
 //     color: colors.primary,
 //   },
 //   bankRateSub: {
@@ -890,7 +890,7 @@
 //   },
 //   bankDetailVal: {
 //     fontSize: 12,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.primary,
 //     marginTop: 2,
 //   },
@@ -904,7 +904,7 @@
 //   },
 //   docChecklistTitle: {
 //     fontSize: 15,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.primary,
 //   },
 //   docChecklistSub: {
@@ -918,7 +918,7 @@
 //   },
 //   docCategoryTitle: {
 //     fontSize: 13,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.primary,
 //     marginBottom: 6,
 //   },
@@ -945,7 +945,7 @@
 //   },
 //   successTitle: {
 //     fontSize: 22,
-//     fontWeight: '800',
+//     fontWeight: '500',
 //     color: colors.primary,
 //     textAlign: 'center',
 //   },
@@ -980,7 +980,7 @@
 //   advisorAvatarText: {
 //     color: colors.textWhite,
 //     fontSize: 16,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //   },
 //   advisorInfo: {
 //     marginLeft: 12,
@@ -988,13 +988,13 @@
 //   },
 //   advisorName: {
 //     fontSize: 15,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //     color: colors.primary,
 //   },
 //   advisorTitle: {
 //     fontSize: 12,
 //     color: colors.secondary,
-//     fontWeight: '600',
+//     fontWeight: '500',
 //   },
 //   advisorExperience: {
 //     fontSize: 11,
@@ -1035,7 +1035,7 @@
 //   },
 //   callAdvisorBtnText: {
 //     fontSize: 13,
-//     fontWeight: '600',
+//     fontWeight: '500',
 //     color: colors.primary,
 //   },
 //   whatsappAdvisorBtn: {
@@ -1050,7 +1050,7 @@
 //   },
 //   whatsappAdvisorBtnText: {
 //     fontSize: 13,
-//     fontWeight: '600',
+//     fontWeight: '500',
 //     color: colors.textWhite,
 //   },
 //   primaryButton: {
@@ -1066,7 +1066,7 @@
 //   primaryButtonText: {
 //     color: colors.textWhite,
 //     fontSize: 15,
-//     fontWeight: '700',
+//     fontWeight: '500',
 //   },
 // });
 import React, { useState, useRef, useCallback, useEffect } from 'react';
@@ -1327,7 +1327,7 @@ const sliderStyles = StyleSheet.create({
   valueText: {
     fontSize: 13,
     color: '#0F172A',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   webSliderWrapper: {
     height: 24,
@@ -1873,14 +1873,14 @@ export default function HomeLoanScreen() {
               <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
                 {comparisonHighlights.lowestInterestRate && (
                   <View style={{ backgroundColor: '#F0FDF4', borderColor: '#BBF7D0', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 }}>
-                    <Text style={{ fontSize: 11, color: '#15803D', fontWeight: '600' }}>
+                    <Text style={{ fontSize: 11, color: '#15803D', fontWeight: '500' }}>
                       Lowest Rate: {typeof comparisonHighlights.lowestInterestRate === 'string' ? comparisonHighlights.lowestInterestRate : comparisonHighlights.lowestInterestRate.formattedRate}
                     </Text>
                   </View>
                 )}
                 {comparisonHighlights.lowestMonthlyEmi && (
                   <View style={{ backgroundColor: '#EFF6FF', borderColor: '#BFDBFE', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 }}>
-                    <Text style={{ fontSize: 11, color: '#1D4ED8', fontWeight: '600' }}>
+                    <Text style={{ fontSize: 11, color: '#1D4ED8', fontWeight: '500' }}>
                       Lowest EMI: {typeof comparisonHighlights.lowestMonthlyEmi === 'string' ? comparisonHighlights.lowestMonthlyEmi : comparisonHighlights.lowestMonthlyEmi.formattedEmi}
                     </Text>
                   </View>
@@ -1976,7 +1976,7 @@ export default function HomeLoanScreen() {
             {/* Non-guaranteed approval disclaimer */}
             <View style={{ marginTop: 18, padding: 12, backgroundColor: '#F8FAFC', borderRadius: 8, borderWidth: 1, borderColor: '#E2E8F0' }}>
               <Text style={{ fontSize: 11, color: '#64748B', lineHeight: 16 }}>
-                ⚠️ <Text style={{ fontWeight: '600' }}>Disclaimer:</Text> Calculations are indicative based on reducing balance method. Interest rates and loan terms are subject to borrower eligibility and respective bank/NBFC guidelines. Loan approval and sanction are not guaranteed.
+                ⚠️ <Text style={{ fontWeight: '500' }}>Disclaimer:</Text> Calculations are indicative based on reducing balance method. Interest rates and loan terms are subject to borrower eligibility and respective bank/NBFC guidelines. Loan approval and sanction are not guaranteed.
               </Text>
             </View>
           </View>
@@ -2129,42 +2129,44 @@ export default function HomeLoanScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F4F6', // Soft light gray matching the reference canvas
+    backgroundColor: '#ECEEF5',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 16,
-    backgroundColor: 'transparent',
+    backgroundColor: '#ECEEF5',
   },
   backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
     elevation: 2,
   },
   headerTitleContainer: {
-    marginLeft: 16,
+    marginLeft: 14,
     justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: '#0F172A',
+    fontSize: 18,
+    fontWeight: '500',
+    color: '#111827',
     letterSpacing: -0.2,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: '#6B7280',
     marginTop: 1,
     fontWeight: '400',
   },
@@ -2217,7 +2219,7 @@ const styles = StyleSheet.create({
   heroTitle: {
     color: '#FFFFFF',
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     letterSpacing: -0.2,
     lineHeight: 25,
   },
@@ -2233,6 +2235,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     paddingHorizontal: 16,
     paddingVertical: 14,
     shadowColor: '#000',
@@ -2263,7 +2267,7 @@ const styles = StyleSheet.create({
   },
   actionTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   actionSubtitle: {
@@ -2276,6 +2280,8 @@ const styles = StyleSheet.create({
   calculatorCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 22,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     padding: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -2285,7 +2291,7 @@ const styles = StyleSheet.create({
   },
   calculatorTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 18,
   },
@@ -2306,7 +2312,7 @@ const styles = StyleSheet.create({
   },
   emiResultValue: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   // Sticky Bottom Bar
@@ -2314,11 +2320,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: Platform.OS === 'ios' ? 24 : 18,
-    backgroundColor: 'transparent',
+    backgroundColor: '#ECEEF5',
   },
   primaryActionButton: {
     backgroundColor: '#000000',
-    borderRadius: 26,
+    borderRadius: 16,
     height: 52,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2331,7 +2337,7 @@ const styles = StyleSheet.create({
   primaryActionButtonText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: -0.1,
   },
 
@@ -2342,7 +2348,7 @@ const styles = StyleSheet.create({
   },
   formSectionHeader: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 20,
     letterSpacing: -0.2,
@@ -2397,7 +2403,7 @@ const styles = StyleSheet.create({
   },
   chipButtonTextSelected: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   // Results Details Styling (Figma Design)
@@ -2426,7 +2432,7 @@ const styles = StyleSheet.create({
   },
   resultsPrimaryValue: {
     fontSize: 32,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#0F172A',
     letterSpacing: -0.5,
   },
@@ -2453,7 +2459,7 @@ const styles = StyleSheet.create({
   },
   resultsColValue: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   compareLendersButton: {
@@ -2468,7 +2474,7 @@ const styles = StyleSheet.create({
   },
   compareLendersButtonText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
 
@@ -2509,7 +2515,7 @@ const styles = StyleSheet.create({
   },
   lenderBrandName: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   lenderBadge: {
@@ -2522,7 +2528,7 @@ const styles = StyleSheet.create({
   },
   lenderBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   lenderRateCol: {
@@ -2530,7 +2536,7 @@ const styles = StyleSheet.create({
   },
   lenderRateText: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#0F172A',
   },
   lenderPerAnnumText: {
@@ -2560,7 +2566,7 @@ const styles = StyleSheet.create({
   },
   lenderStatValue: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   lenderApplyButton: {
@@ -2573,7 +2579,7 @@ const styles = StyleSheet.create({
   },
   lenderApplyText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 
@@ -2622,7 +2628,7 @@ const styles = StyleSheet.create({
   },
   successMainTitle: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     textAlign: 'center',
     marginBottom: 10,
@@ -2662,7 +2668,7 @@ const styles = StyleSheet.create({
   successDetailValue: {
     fontSize: 14,
     color: '#0F172A',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   backHomeButtonFigma: {
     width: '100%',
@@ -2680,6 +2686,6 @@ const styles = StyleSheet.create({
   backHomeButtonText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

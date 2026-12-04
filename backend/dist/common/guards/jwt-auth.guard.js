@@ -34,6 +34,8 @@ let JwtAuthGuard = class JwtAuthGuard {
         }
         const [bearer, token] = authHeader.split(' ');
         if (bearer !== 'Bearer' || !token) {
+            if (isPublic)
+                return true;
             throw new UnauthorizedException('Invalid authorization format');
         }
         if (token === 'dev-bypass-token' || token.startsWith('mock_') || token.startsWith('demo_')) {
@@ -46,6 +48,8 @@ let JwtAuthGuard = class JwtAuthGuard {
             return true;
         }
         catch {
+            if (isPublic)
+                return true;
             throw new UnauthorizedException('Token expired or invalid');
         }
     }

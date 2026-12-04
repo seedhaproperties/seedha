@@ -4,6 +4,30 @@ import { RequestOwnerBackgroundDto, PayOwnerBackgroundDto } from './owner-backgr
 export declare class OwnerBackgroundController {
     private readonly ownerBgService;
     constructor(ownerBgService: OwnerBackgroundService);
+    checkAccess(req: any): Promise<{
+        paid: boolean;
+        fee: number;
+        transaction: null;
+    } | {
+        paid: boolean;
+        fee: number;
+        transaction: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            userId: string | null;
+            propertyId: string | null;
+            amount: number;
+            purpose: string;
+            gateway: string;
+            gatewayTxnId: string;
+            paymentStatus: string;
+            customerName: string;
+            customerPhone: string;
+            customerEmail: string | null;
+            metadata: string | null;
+        };
+    }>;
     createRequest(dto: RequestOwnerBackgroundDto, req: any): Promise<{
         message: string;
         request: import("../../common/mock-db.js").OwnerBackgroundRecord;
@@ -44,8 +68,8 @@ export declare class OwnerBackgroundController {
         ownerName: string;
         status: string;
         propertyAddress: string;
-        paymentTxnId: string | null;
         paymentAmount: number;
+        paymentTxnId: string | null;
         flatNumber: string;
         buildingName: string;
         ownershipVerified: boolean;

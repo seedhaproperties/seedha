@@ -1,11 +1,20 @@
 
-import { Injectable, Logger, OnModuleInit, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleInit,
+  NotFoundException,
+  BadRequestException,
+  Optional,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { initializeApp, cert, applicationDefault, getApps, getApp, App } from 'firebase-admin/app';
 import { getMessaging, MulticastMessage, Message, BatchResponse, SendResponse } from 'firebase-admin/messaging';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PrismaService } from '../../database/prisma.service.js';
+import { EventsGateway } from '../events/events.gateway.js';
+import { NotificationQueueService } from '../jobs/notification-queue.service.js';
 import { mockDb, PropertyRecord } from '../../common/mock-db.js';
 
 export interface SendPushNotificationResult {
@@ -22,18 +31,28 @@ export class FirebaseNotificationService implements OnModuleInit {
   private readonly logger = new Logger(FirebaseNotificationService.name);
   private firebaseApp: App | null = null;
   private isConfigured = false;
-  private notificationHistory: Array<{
-    id: string;
-    userId?: string;
-    type: 'message' | 'visit' | 'property' | 'loan' | 'verified';
-    title: string;
-    body: string;
-    time: string;
-    unread: boolean;
-    screen?: string;
-    params?: any;
-    createdAt: Date;
-  }> = [];
+  private formatRelativeTime(dateInput: Date | string | undefined): string {
+    if (!dateInput) return 'Just now';
+    const ts = new Date(dateInput).getTime();
+    if (!Number.isFinite(ts)) return 'Just now';
+    const diffMs = Math.max(0, Date.now() - ts);
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    if (days === 1) return 'Yesterday';
+    if (days < 7) return `${days} days ago`;
+    return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  }
+
+  private isTestArtifact(title?: string, location?: string): boolean {
+    const combined = `${title || ''} ${location || ''}`;
+    return /socket\s*e2e|e2e\s*test|e2e\s*villa|dummy|sample\s*test|krishan|jhon\s*pent\s*house|mdr072/i.test(
+      combined,
+    );
+  }
 
   recordNotification(item: {
     userId?: string;
@@ -44,6 +63,7 @@ export class FirebaseNotificationService implements OnModuleInit {
     params?: any;
     unread?: boolean;
   }) {
+    const now = new Date();
     const entry = {
       id: `notif_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       userId: item.userId,
@@ -54,72 +74,259 @@ export class FirebaseNotificationService implements OnModuleInit {
       unread: item.unread !== undefined ? item.unread : true,
       screen: item.screen,
       params: item.params,
-      createdAt: new Date(),
+      createdAt: now.toISOString(),
     };
-    this.notificationHistory.unshift(entry);
-    if (this.notificationHistory.length > 50) {
-      this.notificationHistory.pop();
+
+    mockDb.notifications.unshift(entry);
+    if (mockDb.notifications.length > 100) {
+      mockDb.notifications.pop();
     }
+    mockDb.saveToDisk();
+
+    this.eventsGateway?.emitNotification(entry);
     return entry;
+  }
+
+  markNotificationRead(userId: string, notificationId: string) {
+    const key = userId || 'guest';
+    const existing = new Set(mockDb.readNotificationIds[key] || []);
+    existing.add(notificationId);
+    mockDb.readNotificationIds[key] = Array.from(existing);
+
+    const stored = mockDb.notifications.find((n) => n.id === notificationId);
+    if (stored) stored.unread = false;
+
+    mockDb.saveToDisk();
+    return { success: true, notificationId };
+  }
+
+  markAllNotificationsRead(userId: string, notificationIds?: string[]) {
+    const key = userId || 'guest';
+    const existing = new Set(mockDb.readNotificationIds[key] || []);
+    if (Array.isArray(notificationIds)) {
+      notificationIds.forEach((id) => existing.add(id));
+    }
+    for (const n of mockDb.notifications) {
+      if (!userId || !n.userId || n.userId === userId) {
+        existing.add(n.id);
+        n.unread = false;
+      }
+    }
+    mockDb.readNotificationIds[key] = Array.from(existing);
+    mockDb.saveToDisk();
+    return { success: true };
   }
 
   async getUserNotificationFeed(userId?: string) {
     const feed: any[] = [];
+    const seenIds = new Set<string>();
+    const readKey = userId || 'guest';
+    const readSet = new Set(mockDb.readNotificationIds[readKey] || []);
 
-    // 1. Add any dynamically dispatched notifications from memory history
-    for (const item of this.notificationHistory) {
-      if (!userId || !item.userId || item.userId === userId) {
-        feed.push({ ...item });
+    const pushItem = (raw: any) => {
+      if (!raw || !raw.id || seenIds.has(raw.id)) return;
+      seenIds.add(raw.id);
+      const createdAt = raw.createdAt ? new Date(raw.createdAt) : new Date();
+      feed.push({
+        id: raw.id,
+        type: raw.type || 'property',
+        title: raw.title,
+        body: raw.body,
+        time: this.formatRelativeTime(createdAt),
+        unread: readSet.has(raw.id) ? false : Boolean(raw.unread),
+        screen: raw.screen,
+        params: raw.params,
+        createdAt,
+      });
+    };
+
+    // 1. Persisted real-time notifications generated by backend workflows
+    for (const item of mockDb.notifications) {
+      if ((!userId || !item.userId || item.userId === userId) && !this.isTestArtifact(item.title, item.body)) {
+        pushItem(item);
       }
     }
 
-    // 2. Query real site visits from mockDb
-    if (mockDb && mockDb.siteVisits) {
-      for (const v of mockDb.siteVisits.slice(0, 5)) {
-        if (!userId || !v.userId || v.userId === userId) {
-          const prop = mockDb.properties.find((p: PropertyRecord) => p.id === v.propertyId);
-          feed.push({
-            id: `visit-${v.id}`,
-            type: 'visit' as const,
-            title: `Visit ${v.status === 'CONFIRMED' ? 'Confirmed! 🏡' : 'Scheduled'}`,
-            body: `Visit to ${prop ? prop.title : 'property'} scheduled for ${v.date} (${v.timeSlot}).`,
-            time: v.createdAt ? 'Recent' : '1 hr ago',
+    // 2. Real PostgreSQL database activity when connected
+    if (this.prisma.isConnected && userId) {
+      try {
+        const [visits, payments, userProps, chatMsgs, loanReqs, agreements] = await Promise.all([
+          this.prisma.siteVisit.findMany({
+            where: { userId },
+            include: { property: { select: { id: true, title: true } } },
+            orderBy: { updatedAt: 'desc' },
+            take: 10,
+          }),
+          this.prisma.paymentTransaction.findMany({
+            where: { userId, paymentStatus: 'SUCCESS' },
+            orderBy: { createdAt: 'desc' },
+            take: 8,
+          }),
+          this.prisma.property.findMany({
+            where: { ownerId: userId },
+            orderBy: { updatedAt: 'desc' },
+            take: 8,
+          }),
+          this.prisma.chatConversation.findMany({
+            where: { userId },
+            include: {
+              messages: {
+                where: { senderType: 'OWNER' },
+                orderBy: { createdAt: 'desc' },
+                take: 1,
+              },
+              property: { select: { id: true, title: true, location: true, priceLabel: true, ownerName: true, ownerPhone: true, images: true } },
+            },
+            orderBy: { updatedAt: 'desc' },
+            take: 8,
+          }),
+          this.prisma.homeLoanRequest.findMany({
+            where: { userId },
+            orderBy: { updatedAt: 'desc' },
+            take: 5,
+          }),
+          this.prisma.rentalAgreementOrder.findMany({
+            where: { userId },
+            orderBy: { updatedAt: 'desc' },
+            take: 5,
+          }),
+        ]);
+
+        for (const v of visits) {
+          pushItem({
+            id: `db-visit-${v.id}`,
+            type: 'visit',
+            title: v.status === 'CONFIRMED' ? 'Site Visit Confirmed' : v.status === 'CANCELLED' ? 'Site Visit Cancelled' : 'Site Visit Requested',
+            body: `Visit for "${v.property?.title || 'Property'}" scheduled on ${v.date} (${v.timeSlot}).`,
             unread: v.status !== 'CANCELLED',
             screen: 'bookVisit',
             params: { propertyId: v.propertyId, visitId: v.id },
-            createdAt: v.createdAt ? new Date(v.createdAt) : new Date(),
+            createdAt: v.updatedAt || v.createdAt,
           });
         }
+
+        for (const p of payments) {
+          pushItem({
+            id: `db-pay-${p.id}`,
+            type: 'loan',
+            title: 'Payment Verified',
+            body: `₹${Number(p.amount).toLocaleString('en-IN')} confirmed for ${p.purpose}.`,
+            unread: false,
+            screen: 'payments',
+            params: { txnId: p.gatewayTxnId },
+            createdAt: p.createdAt,
+          });
+        }
+
+        for (const prop of userProps) {
+          if (this.isTestArtifact(prop.title, prop.location)) continue;
+          pushItem({
+            id: `db-prop-${prop.id}-${prop.status}`,
+            type: prop.verified || prop.status === 'PUBLISHED' ? 'verified' : 'property',
+            title: prop.status === 'PUBLISHED' ? 'Listing Published & Verified' : `Property Status: ${prop.status}`,
+            body: `"${prop.title}" in ${prop.location} (${prop.priceLabel}).`,
+            unread: prop.status === 'PUBLISHED',
+            screen: 'propertyDetail',
+            params: { property: prop, id: prop.id },
+            createdAt: prop.updatedAt || prop.createdAt,
+          });
+        }
+
+        for (const conv of chatMsgs) {
+          const latestReply = conv.messages?.[0];
+          if (!latestReply) continue;
+          pushItem({
+            id: `db-chat-${latestReply.id}`,
+            type: 'message',
+            title: `Reply from ${conv.ownerName || 'Owner'}`,
+            body: latestReply.text.replace(/\[\[PHOTO:.*?\]\]/g, '📷 Shared a photo').slice(0, 90),
+            unread: true,
+            screen: 'chat',
+            params: { property: conv.property || { id: conv.propertyId, ownerName: conv.ownerName, ownerPhone: conv.ownerPhone } },
+            createdAt: latestReply.createdAt,
+          });
+        }
+
+        for (const loan of loanReqs) {
+          pushItem({
+            id: `db-loan-${loan.id}-${loan.status}`,
+            type: 'loan',
+            title: `Home Loan Update (${loan.selectedBank || 'Seedha Finance'})`,
+            body: `Your ₹${Number(loan.loanAmount).toLocaleString('en-IN')} loan request status is ${loan.status.replace(/_/g, ' ')}.`,
+            unread: true,
+            screen: 'homeLoan',
+            createdAt: loan.updatedAt || loan.createdAt,
+          });
+        }
+
+        for (const ag of agreements) {
+          pushItem({
+            id: `db-agreement-${ag.id}-${ag.status}`,
+            type: 'verified',
+            title: 'Rental Agreement Update',
+            body: `Agreement #${ag.id.slice(0, 8)} status: ${ag.status.replace(/_/g, ' ')}.`,
+            unread: true,
+            screen: 'rentalAgreement',
+            createdAt: ag.updatedAt || ag.createdAt,
+          });
+        }
+      } catch (err: any) {
+        this.logger.warn(`PostgreSQL notification feed notice: ${err?.message}`);
       }
     }
 
-    // 3. Query real property status from mockDb
-    if (mockDb && mockDb.properties) {
-      for (const p of (mockDb.properties.slice(0, 3) as PropertyRecord[])) {
-        feed.push({
-          id: `prop-${p.id}`,
-          type: (p.verified ? 'verified' : 'property') as any,
-          title: p.verified ? 'Property Verified ✅' : `New Property in ${p.location}`,
-          body: `${p.title} (${p.priceLabel}) is available in ${p.city}.`,
-          time: 'Today',
-          unread: p.verified,
-          screen: 'propertyDetail',
-          params: { property: p, id: p.id },
-          createdAt: new Date(),
+    // 3. In-memory / disk store user activities (site visits, owner replies, loans, agreements)
+    for (const v of mockDb.siteVisits) {
+      if (!userId || !v.userId || v.userId === userId) {
+        const prop = mockDb.properties.find((p: PropertyRecord) => p.id === v.propertyId);
+        pushItem({
+          id: `visit-${v.id}`,
+          type: 'visit',
+          title: `Visit ${v.status === 'CONFIRMED' ? 'Confirmed' : 'Scheduled'}`,
+          body: `Visit to ${prop ? prop.title : 'property'} scheduled for ${v.date} (${v.timeSlot}).`,
+          unread: v.status !== 'CANCELLED',
+          screen: 'bookVisit',
+          params: { propertyId: v.propertyId, visitId: v.id },
+          createdAt: v.updatedAt || v.createdAt,
         });
       }
     }
 
-    // 4. Fallback default rich items if list is empty
-    if (feed.length === 0) {
-      feed.push({
-        id: 'welcome-1',
-        type: 'property' as const,
-        title: 'Welcome to Seedha Properties! 🌟',
-        body: 'Discover direct zero-brokerage verified properties in Hyderabad and beyond.',
-        time: 'Just now',
-        unread: true,
-        screen: 'home',
+    for (const conv of mockDb.chatConversations) {
+      if (userId && conv.userId !== userId) continue;
+      const ownerMessages = conv.messages.filter((m) => m.senderType === 'OWNER');
+      const latest = ownerMessages[ownerMessages.length - 1];
+      if (latest) {
+        pushItem({
+          id: `chat-${latest.id}`,
+          type: 'message',
+          title: `Reply from ${conv.ownerName}`,
+          body: (latest.text || '📷 Shared a photo').slice(0, 90),
+          unread: true,
+          screen: 'chat',
+          params: {
+            property: {
+              id: conv.propertyId,
+              title: conv.propertyTitle || 'Property Listing',
+              ownerName: conv.ownerName,
+              ownerPhone: conv.ownerPhone,
+            },
+          },
+          createdAt: latest.createdAt,
+        });
+      }
+    }
+
+    for (const unlock of mockDb.chatUnlocks) {
+      if (userId && unlock.userId !== userId) continue;
+      pushItem({
+        id: `unlock-${unlock.id}`,
+        type: 'loan',
+        title: 'Direct Owner Chat Unlocked',
+        body: `₹${unlock.amount} verified (${unlock.gatewayTxnId}). Real-time chat is active.`,
+        unread: false,
+        screen: 'payments',
+        createdAt: unlock.createdAt,
       });
     }
 
@@ -136,10 +343,17 @@ export class FirebaseNotificationService implements OnModuleInit {
   constructor(
     private readonly configService: ConfigService,
     private readonly prisma: PrismaService,
-  ) { }
+    @Optional() private readonly eventsGateway?: EventsGateway,
+    @Optional() private readonly notificationQueue?: NotificationQueueService,
+  ) {}
 
   async onModuleInit() {
     this.initFirebaseAdmin();
+    this.notificationQueue?.registerHandler('push-send-to-user', async (data: any) => {
+      if (data?.userId && data?.payload) {
+        await this.sendToUser(data.userId, data.payload);
+      }
+    });
   }
 
   /**
@@ -785,7 +999,7 @@ export class FirebaseNotificationService implements OnModuleInit {
       params: { propertyId },
     });
 
-    return this.sendToUser(ownerId, {
+    const pushPayload = {
       title,
       body,
       data: {
@@ -794,7 +1008,25 @@ export class FirebaseNotificationService implements OnModuleInit {
         status,
         type: isApproved ? 'PROPERTY_APPROVED' : 'PROPERTY_REJECTED',
       },
-    }).catch((err) => {
+    };
+
+    if (this.notificationQueue) {
+      await this.notificationQueue.enqueue(
+        'push-send-to-user',
+        { userId: ownerId, payload: pushPayload },
+        () => this.sendToUser(ownerId, pushPayload),
+      );
+      return {
+        success: true,
+        totalDevices: 0,
+        sentCount: 0,
+        failureCount: 0,
+        cleanedTokens: 0,
+        message: 'Notification queued for background delivery',
+      };
+    }
+
+    return this.sendToUser(ownerId, pushPayload).catch((err) => {
       this.logger.warn(`Property status push notification notice: ${err.message}`);
       return {
         success: false,

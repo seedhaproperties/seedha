@@ -6,6 +6,7 @@ import { PropertiesService } from '../src/modules/properties/properties.service.
 import { AdminService } from '../src/modules/admin/admin.service.js';
 import { PrismaService } from '../src/database/prisma.service.js';
 import { EventsGateway } from '../src/modules/events/events.gateway.js';
+import { FirebaseNotificationService } from '../src/modules/firebase-notification/firebase-notification.service.js';
 import { mockDb } from '../src/common/mock-db.js';
 import { ListingTypeEnum, PropertyStatusEnum } from '../src/common/constants.js';
 
@@ -28,6 +29,14 @@ describe('Admin Dashboard Data-Fetching & Real Database Synchronization Audit', 
           useValue: {
             emitPropertyCreated: () => {},
             emitPropertyStatusUpdated: () => {},
+          },
+        },
+        {
+          provide: FirebaseNotificationService,
+          useValue: {
+            sendNotificationToUser: async () => ({ sentCount: 0 }),
+            notifyAdmins: async () => ({ sentCount: 0 }),
+            sendPropertyStatusNotification: async () => ({ sentCount: 0 }),
           },
         },
       ],

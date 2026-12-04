@@ -7,7 +7,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { IsString, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
+import { IsString, IsNotEmpty, IsNumber, IsOptional, IsIn } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export class CreatePaymentOrderDto {
     amount;
@@ -25,7 +25,10 @@ __decorate([
     __metadata("design:type", Number)
 ], CreatePaymentOrderDto.prototype, "amount", void 0);
 __decorate([
-    ApiProperty({ example: 'OWNER_VERIFICATION', description: 'OWNER_VERIFICATION | RENTAL_AGREEMENT | PROPERTY_VISIT | BOOKING_TOKEN' }),
+    ApiProperty({
+        example: 'OWNER_VERIFICATION',
+        description: 'OWNER_VERIFICATION | RENTAL_AGREEMENT | PROPERTY_VISIT | BOOKING_TOKEN',
+    }),
     IsString(),
     IsNotEmpty(),
     __metadata("design:type", String)
@@ -71,17 +74,19 @@ export class VerifyPaymentDto {
     customerPhone;
     customerEmail;
     gatewayMethod;
+    status;
+    failureReason;
 }
 __decorate([
-    ApiProperty({ example: 'ORDER_12345' }),
+    ApiProperty({ example: 'order_sp_12345' }),
     IsString(),
     IsNotEmpty(),
     __metadata("design:type", String)
 ], VerifyPaymentDto.prototype, "orderId", void 0);
 __decorate([
-    ApiProperty({ example: 'TXN_SEEDHA_12345' }),
+    ApiPropertyOptional({ example: 'pay_seedha_12345' }),
+    IsOptional(),
     IsString(),
-    IsNotEmpty(),
     __metadata("design:type", String)
 ], VerifyPaymentDto.prototype, "paymentTxnId", void 0);
 __decorate([
@@ -128,4 +133,16 @@ __decorate([
     IsString(),
     __metadata("design:type", String)
 ], VerifyPaymentDto.prototype, "gatewayMethod", void 0);
+__decorate([
+    ApiPropertyOptional({ enum: ['SUCCESS', 'FAILED', 'CANCELLED'], default: 'SUCCESS' }),
+    IsOptional(),
+    IsIn(['SUCCESS', 'FAILED', 'CANCELLED']),
+    __metadata("design:type", String)
+], VerifyPaymentDto.prototype, "status", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'User cancelled Razorpay checkout modal' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], VerifyPaymentDto.prototype, "failureReason", void 0);
 //# sourceMappingURL=payments.dto.js.map

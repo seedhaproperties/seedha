@@ -5,6 +5,7 @@ import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { RateLimitGuard, RateLimit } from '../redis/rate-limit.guard.js';
 
 class SendOtpDto {
   @ApiProperty({ example: '+919876543210', description: 'Email address or 10-digit mobile number', required: false })
@@ -292,6 +293,8 @@ export class AuthController {
   }
 
   @Post('send-otp')
+  @UseGuards(RateLimitGuard)
+  @RateLimit(10, 60)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Send 6-digit OTP via MSG91',
@@ -305,6 +308,8 @@ export class AuthController {
   }
 
   @Post('resend-otp')
+  @UseGuards(RateLimitGuard)
+  @RateLimit(10, 60)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Resend OTP via MSG91',
@@ -318,6 +323,8 @@ export class AuthController {
   }
 
   @Post('verify-otp')
+  @UseGuards(RateLimitGuard)
+  @RateLimit(15, 60)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Verify OTP and generate JWT authentication tokens',

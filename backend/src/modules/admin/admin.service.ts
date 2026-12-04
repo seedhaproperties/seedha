@@ -1,10 +1,11 @@
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger, Optional } from '@nestjs/common';
 import { mockDb, PropertyRecord } from '../../common/mock-db.js';
 import { ListingTypeEnum, PropertyStatusEnum, SERVICEABLE_LOCALITIES } from '../../common/constants.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { EventsGateway } from '../events/events.gateway.js';
 import { FirebaseNotificationService } from '../firebase-notification/firebase-notification.service.js';
+import { RedisService } from '../redis/redis.service.js';
 import {
   AssignFieldWorkDto,
   RejectItemDto,
@@ -23,6 +24,7 @@ export class AdminService {
     private readonly cloudinaryService: CloudinaryService,
     private readonly eventsGateway?: EventsGateway,
     private readonly notificationService?: FirebaseNotificationService,
+    @Optional() private readonly redisService?: RedisService,
   ) { }
 
   async getOverview() {
@@ -411,6 +413,8 @@ export class AdminService {
         .catch((e: any) => this.logger.warn(`Push notification notice: ${e?.message}`));
     }
 
+    await this.redisService?.delByPrefix('props:');
+
     return {
       message: `Property verified and successfully published to live listings!`,
       property: prop,
@@ -604,6 +608,8 @@ export class AdminService {
         )
         .catch((e: any) => this.logger.warn(`Push notification notice: ${e?.message}`));
     }
+
+    await this.redisService?.delByPrefix('props:');
 
     return {
       message: `Property listing rejected with notification sent to owner.`,
@@ -1484,6 +1490,7 @@ export class AdminService {
     }
 
     mockDb.saveToDisk();
+    await this.redisService?.delByPrefix('props:');
     return {
       message: `Property "${removed.title}" successfully deleted from database and Cloudinary.`,
       id: removed.id,

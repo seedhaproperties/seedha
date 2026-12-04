@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { Platform } from 'react-native';
 import type { ScreenState, AdminItem, AdminCategory, AuthUser, UserRole } from '../types';
-import { api, setAuthToken, getAuthToken } from '../services/api';
+import { api, setAuthToken, getAuthToken, isDummyNotification } from '../services/api';
+import { userSocket } from '../services/socket';
 import { fcmService } from '../services/fcmService';
 import { signOutGoogle } from '../services/googleAuth';
 import { authenticateCredentials, authorizeAdmin } from '../services/authService';
@@ -74,6 +76,7 @@ interface AppContextType {
   activeTab: string;
   savedIds: Set<string>;
   notifications: number;
+  setNotificationsCount: React.Dispatch<React.SetStateAction<number>>;
   isAuthenticated: boolean;
   isGuest: boolean;
   authLoading: boolean;
@@ -150,18 +153,60 @@ function isJwtExpired(token: string | null | undefined): boolean {
 
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(BYPASS_AUTH_FOR_DEV);
-  const [user, setUser] = useState<UserProfile | null>(BYPASS_AUTH_FOR_DEV ? DEV_MOCK_USER : null);
+  // ⚡ Instant synchronous hydration from localStorage: zero-delay initial load
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    if (BYPASS_AUTH_FOR_DEV) return true;
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const storedToken = window.localStorage.getItem('seedha_auth_token');
+        const storedUser = window.localStorage.getItem('seedha_user');
+        return Boolean(storedToken && !isJwtExpired(storedToken) && storedUser);
+      } catch {}
+    }
+    return false;
+  });
+
+  const [user, setUser] = useState<UserProfile | null>(() => {
+    if (BYPASS_AUTH_FOR_DEV) return DEV_MOCK_USER;
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const storedToken = window.localStorage.getItem('seedha_auth_token');
+        const storedUser = window.localStorage.getItem('seedha_user');
+        if (storedToken && !isJwtExpired(storedToken) && storedUser) {
+          return JSON.parse(storedUser);
+        }
+      } catch {}
+    }
+    return null;
+  });
+
   const [token, setTokenState] = useState<string | null>(
     getAuthToken() || (BYPASS_AUTH_FOR_DEV ? 'dev-bypass-token' : null)
   );
-  // Launch flow: go directly to Home when auth is on hold, otherwise start with Splash -> Landing
+
+  // Launch flow: start on 'splash' with the animated splash screen
   const [stack, setStack] = useState<ScreenState[]>([
-    { name: BYPASS_AUTH_FOR_DEV ? 'home' : 'splash' },
+    { name: 'splash' },
   ]);
-  const [activeTab, setActiveTab] = useState(BYPASS_AUTH_FOR_DEV ? 'home' : 'landing');
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set(['1', '3']));
+  const [activeTab, setActiveTab] = useState('home');
+
+  const [savedIds, setSavedIds] = useState<Set<string>>(() => {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const cached = window.localStorage.getItem('seedha_cache_saved_ids');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return new Set(parsed);
+          }
+        }
+      } catch {}
+    }
+    return new Set(['1', '3']);
+  });
+
   const [adminRequests, setAdminRequests] = useState<AdminItem[]>(defaultAdminRequests);
+  const [notificationsCount, setNotificationsCount] = useState<number>(0);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [activeFilters, setActiveFilters] = useState<FilterOptions>({
@@ -184,6 +229,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const effectiveUser = BYPASS_AUTH_FOR_DEV ? (user || DEV_MOCK_USER) : user;
   const effectiveIsAuthenticated = BYPASS_AUTH_FOR_DEV ? true : isAuthenticated;
   const isGuest = !effectiveIsAuthenticated || !effectiveUser;
+
+  // Sync unread notification count from real backend feed & live Socket.IO notifications
+  useEffect(() => {
+    let isMounted = true;
+
+    api.notifications
+      .getUserNotifications(effectiveUser?.id)
+      .then((res: any) => {
+        const list = Array.isArray(res) ? res : res?.data || [];
+        if (!isMounted || !Array.isArray(list)) return;
+        const realUnread = list.filter((n: any) => !isDummyNotification(n) && n?.unread).length;
+        setNotificationsCount(realUnread);
+      })
+      .catch(() => {});
+
+    userSocket.connect(effectiveUser?.id, token || undefined);
+    const unsubNotif = userSocket.onNotification((evt) => {
+      if (!isMounted || isDummyNotification(evt)) return;
+      if (evt.unread !== false) {
+        setNotificationsCount((c) => c + 1);
+      }
+    });
+    const unsubStatus = userSocket.onStatusUpdated(() => {
+      if (isMounted) {
+        setNotificationsCount((c) => c + 1);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      unsubNotif();
+      unsubStatus();
+    };
+  }, [effectiveUser?.id, token]);
 
   // Enforce logged-in state & strip any held auth screens immediately (even across Fast Refresh)
   useEffect(() => {
@@ -256,34 +335,43 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                   setIsAuthenticated(true);
                   return;
                 }
-              } catch (authErr) {
-                // Token invalidated or revoked in database
+              } catch (authErr: any) {
+                const msg = String(authErr?.message || '');
+                // Only clear session if token is explicitly rejected as unauthorized/forbidden (401/403)
+                if (msg.includes('401') || msg.includes('403') || msg.includes('Unauthorized') || msg.includes('invalid')) {
+                  if (isMounted) {
+                    setUser(null);
+                    setTokenState(null);
+                    setAuthToken(null);
+                    setIsAuthenticated(false);
+                    try {
+                      window.localStorage.removeItem('seedha_user');
+                      window.localStorage.removeItem('seedha_auth_token');
+                    } catch { }
+                  }
+                }
+                return;
               }
             }
           }
         } catch (e) {
           console.warn('[AppContext] Failed restoring session:', e);
         }
-
-        // Stored session is missing or invalid in database -> remain clean guest
-        if (isMounted) {
-          setUser(null);
-          setTokenState(null);
-          setAuthToken(null);
-          setIsAuthenticated(false);
-          try {
-            window.localStorage.removeItem('seedha_user');
-            window.localStorage.removeItem('seedha_auth_token');
-          } catch { }
-        }
       }
     };
 
     verifyStoredSession();
-    // Load persisted saved properties from Supabase
+
+    // Load persisted saved properties from backend in background without blocking UI
     api.properties.getMySaved().then((savedList) => {
-      if (Array.isArray(savedList) && savedList.length > 0) {
-        setSavedIds(new Set(savedList.map((p: any) => p.id)));
+      if (Array.isArray(savedList) && savedList.length > 0 && isMounted) {
+        const ids = savedList.map((p: any) => p.id);
+        setSavedIds(new Set(ids));
+        if (typeof window !== 'undefined' && window.localStorage) {
+          try {
+            window.localStorage.setItem('seedha_cache_saved_ids', JSON.stringify(ids));
+          } catch {}
+        }
       }
     }).catch(() => { });
 
@@ -649,7 +737,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AppContext.Provider value={{
-      stack, activeTab, savedIds, notifications: 3,
+      stack, activeTab, savedIds, notifications: notificationsCount, setNotificationsCount,
       isAuthenticated: effectiveIsAuthenticated, isGuest, authLoading, user: effectiveUser, token, authToken: token, isAdmin,
       pendingAction, requireAuth, completeAuth, cancelAuth,
       push, pop, setTab, toggleSaved, currentScreen,

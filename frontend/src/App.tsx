@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, StyleSheet, Platform, Animated, Easing } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp, BYPASS_AUTH_FOR_DEV } from './context/AppContext';
@@ -17,7 +17,6 @@ import {
 } from './screens/auth';
 import {
   HomeScreen,
-  ExploreScreen,
   SearchScreen,
   FiltersScreen,
 } from './screens/home';
@@ -25,7 +24,6 @@ import {
   BuyPropertiesScreen,
   RentHomesScreen,
   CommercialSpacesScreen,
-  PgHostelsScreen,
   FlatmatesScreen,
   PropertyListingScreen,
   PropertyDetailScreen,
@@ -62,7 +60,7 @@ import {
 
 import colors from './theme/colors';
 
-const TAB_SCREENS = new Set(['home', 'explore', 'payments', 'profile']);
+const TAB_SCREENS = new Set(['home', 'explore', 'payments', 'profile', 'landing']);
 const AUTH_SCREENS = new Set([
   'splash', 'onboarding', 'login', 'signup', 'otp',
   'profileSetup', 'propertyIntent', 'locationPermission', 'authSuccess',
@@ -70,24 +68,50 @@ const AUTH_SCREENS = new Set([
 
 function ScreenRouter() {
   const { currentScreen } = useApp();
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+  const slideAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (currentScreen.name === 'splash') {
+      fadeAnim.setValue(1);
+      slideAnim.setValue(0);
+      return;
+    }
+    fadeAnim.setValue(0.88);
+    slideAnim.setValue(6);
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 180,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 180,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+    ]).start();
+  }, [currentScreen.name]);
 
   const renderScreen = () => {
     switch (currentScreen.name) {
-      case 'splash': return BYPASS_AUTH_FOR_DEV ? <HomeScreen /> : <SplashScreen />;
+      case 'splash': return <SplashScreen />;
       // Auth flow (held when BYPASS_AUTH_FOR_DEV is enabled)
-      case 'onboarding': return BYPASS_AUTH_FOR_DEV ? <HomeScreen /> : <OnboardingScreen />;
-      case 'login': return BYPASS_AUTH_FOR_DEV ? <HomeScreen /> : <MobileLoginScreen />;
-      case 'mobileLogin': return BYPASS_AUTH_FOR_DEV ? <HomeScreen /> : <MobileLoginScreen />;
-      case 'signup': return BYPASS_AUTH_FOR_DEV ? <HomeScreen /> : <MobileLoginScreen />;
-      case 'otp': return BYPASS_AUTH_FOR_DEV ? <HomeScreen /> : <OTPScreen />;
+      case 'onboarding': return BYPASS_AUTH_FOR_DEV ? <LandingScreen /> : <OnboardingScreen />;
+      case 'login': return BYPASS_AUTH_FOR_DEV ? <LandingScreen /> : <MobileLoginScreen />;
+      case 'mobileLogin': return BYPASS_AUTH_FOR_DEV ? <LandingScreen /> : <MobileLoginScreen />;
+      case 'signup': return BYPASS_AUTH_FOR_DEV ? <LandingScreen /> : <MobileLoginScreen />;
+      case 'otp': return BYPASS_AUTH_FOR_DEV ? <LandingScreen /> : <OTPScreen />;
       case 'profileSetup': return <ProfileSetupScreen />;
       case 'propertyIntent': return <PropertyIntentScreen />;
       case 'locationPermission': return <LocationPermissionScreen />;
       case 'authSuccess': return <AuthSuccessScreen />;
-      // Main app
+      // Main app: Home displays LandingScreen, Explore displays HomeScreen (Buy, Rent, Featured Properties)
       case 'landing': return <LandingScreen />;
-      case 'home': return <HomeScreen />;
-      case 'explore': return <ExploreScreen />;
+      case 'home': return <LandingScreen />;
+      case 'explore': return <HomeScreen />;
       case 'myProperty':
       case 'myProperties': return <MyPropertiesScreen />;
       case 'payments': return <PaymentsScreen />;
@@ -116,7 +140,7 @@ function ScreenRouter() {
       case 'buyProperties': return <BuyPropertiesScreen />;
       case 'rentHomes': return <RentHomesScreen />;
       case 'commercialSpaces': return <CommercialSpacesScreen />;
-      case 'pgHostels': return <PgHostelsScreen />;
+      case 'pgHostels': return <RentHomesScreen />;
       case 'flatmates': return <FlatmatesScreen />;
       // Admin Operations Flow
       case 'adminLogin': return <AdminLoginScreen />;
@@ -130,15 +154,83 @@ function ScreenRouter() {
 
   return (
     <View style={styles.routerContainer}>
-      <View style={styles.screenContainer}>
+      <Animated.View
+        style={[
+          styles.screenContainer,
+          { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
+        ]}
+      >
         {renderScreen()}
-      </View>
+      </Animated.View>
       {showBottomNav && <BottomNav />}
     </View>
   );
 }
 
 function MainAppShell() {
+  const { currentScreen, push, user } = useApp();
+  const isDarkScreen =
+    currentScreen.name === 'splash' ||
+    currentScreen.name === 'onboarding' ||
+    currentScreen.name === 'chat';
+
+  // Ensure crisp input styling on web without default browser focus rings inside custom containers
+  React.useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const styleId = 'seedha-web-input-reset';
+    if (!document.getElementById('seedha-poppins-font')) {
+      const link = document.createElement('link');
+      link.id = 'seedha-poppins-font';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500';
+      document.head.appendChild(link);
+    }
+    if (document.getElementById(styleId)) return;
+    const style = document.createElement('style');
+    style.id = styleId;
+    style.textContent = `
+      body, html, #root, input, textarea, select, button, div, span {
+        font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      }
+      input, textarea, select {
+        outline: none !important;
+        box-shadow: none !important;
+        -webkit-appearance: none;
+      }
+      input:focus, textarea:focus, select:focus,
+      input:focus-visible, textarea:focus-visible, select:focus-visible {
+        outline: none !important;
+        box-shadow: none !important;
+      }
+      input:-webkit-autofill,
+      input:-webkit-autofill:hover,
+      input:-webkit-autofill:focus,
+      input:-webkit-autofill:active {
+        -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+        box-shadow: 0 0 0 1000px #ffffff inset !important;
+        -webkit-text-fill-color: #111827 !important;
+        transition: background-color 5000s ease-in-out 0s;
+      }
+    `;
+    document.head.appendChild(style);
+  }, []);
+
+  // Initialize Firebase Cloud Messaging listeners & register device push token
+  React.useEffect(() => {
+    // Register FCM device token with backend
+    fcmService.registerDeviceToken(user?.id);
+
+    // Setup foreground, background-tap and cold-start push notification listeners
+    const unsubscribe = fcmService.setupNotificationListeners((screenName, data) => {
+      if (screenName) {
+        push({ name: screenName as any, params: data });
+      }
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [user?.id]);
   const { currentScreen } = useApp();
   const isDarkScreen = currentScreen.name === 'splash' || currentScreen.name === 'onboarding';
 
@@ -146,7 +238,7 @@ function MainAppShell() {
     <SafeAreaView
       style={[
         styles.safeArea,
-        isDarkScreen && { backgroundColor: colors.primary },
+        isDarkScreen && { backgroundColor: '#0A0A14' },
       ]}
       edges={['top', 'left', 'right']}
     >
@@ -170,11 +262,14 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,
+    ...(Platform.OS === 'web' ? { minHeight: '100vh' as any, width: '100%' } : {}),
   },
   routerContainer: {
     flex: 1,
+    ...(Platform.OS === 'web' ? { minHeight: '100vh' as any, width: '100%' } : {}),
   },
   screenContainer: {
     flex: 1,
+    ...(Platform.OS === 'web' ? { minHeight: '100vh' as any, width: '100%' } : {}),
   },
 });

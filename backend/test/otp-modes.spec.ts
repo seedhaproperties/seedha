@@ -7,10 +7,12 @@ import { Msg91Service } from '../src/modules/auth/msg91.service.js';
 describe('OTP Modes - Development vs Production Specification Tests', () => {
   let app: INestApplication;
   let msg91Service: Msg91Service;
+  const prevMock = process.env.MSG91_MOCK;
 
   beforeAll(async () => {
-    // Force development environment
+    // Force development environment with isolated mock OTP
     process.env.NODE_ENV = 'development';
+    process.env.MSG91_MOCK = 'true';
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
@@ -29,6 +31,11 @@ describe('OTP Modes - Development vs Production Specification Tests', () => {
   });
 
   afterAll(async () => {
+    if (prevMock === undefined) {
+      delete process.env.MSG91_MOCK;
+    } else {
+      process.env.MSG91_MOCK = prevMock;
+    }
     await app.close();
   });
 

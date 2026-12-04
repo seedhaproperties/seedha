@@ -8,7 +8,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 var OwnerBackgroundService_1;
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
 import { mockDb } from '../../common/mock-db.js';
 import { PrismaService } from '../../database/prisma.service.js';
 let OwnerBackgroundService = OwnerBackgroundService_1 = class OwnerBackgroundService {
@@ -17,7 +17,31 @@ let OwnerBackgroundService = OwnerBackgroundService_1 = class OwnerBackgroundSer
     constructor(prisma) {
         this.prisma = prisma;
     }
+    async hasPaidAccess(userId) {
+        const fee = 499;
+        if (!userId) {
+            return { paid: false, fee, transaction: null };
+        }
+        if (this.prisma?.isConnected) {
+            const tx = await this.prisma.paymentTransaction.findFirst({
+                where: {
+                    userId,
+                    purpose: { in: ['verify_owner', 'owner_verification', 'OWNER_VERIFICATION'] },
+                    status: 'SUCCESS',
+                },
+                orderBy: { createdAt: 'desc' },
+            });
+            if (tx) {
+                return { paid: true, fee, transaction: tx };
+            }
+        }
+        return { paid: false, fee, transaction: null };
+    }
     async createRequest(dto, userId) {
+        const access = await this.hasPaidAccess(userId);
+        if (!access.paid) {
+            throw new ForbiddenException('Payment of ₹499 is required before submitting Owner Verification.');
+        }
         const generatedId = `bg-${Date.now()}`;
         const newRecord = {
             id: generatedId,

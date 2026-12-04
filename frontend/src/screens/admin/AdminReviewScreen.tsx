@@ -394,7 +394,7 @@ export default function AdminReviewScreen() {
                   </View>
                   <View style={{ flex: 1, marginLeft: 10 }}>
                     <Text style={styles.stepTitle}>Admin Checks Location</Text>
-                    <Text style={styles.stepSub}>Property Location: <Text style={{ fontWeight: '700' }}>{item.location}</Text></Text>
+                    <Text style={styles.stepSub}>Property Location: <Text style={{ fontWeight: '500' }}>{item.location}</Text></Text>
                   </View>
                 </View>
 
@@ -754,7 +754,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
   },
   headerSub: {
@@ -790,7 +790,7 @@ const styles = StyleSheet.create({
   },
   categoryBadgeText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
   },
   dateText: {
@@ -799,7 +799,7 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     fontSize: 17,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 3,
   },
@@ -825,7 +825,7 @@ const styles = StyleSheet.create({
   },
   metaVal: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   detailsGrid: {
@@ -845,11 +845,11 @@ const styles = StyleSheet.create({
   detailGridKey: {
     fontSize: 9,
     color: colors.textMuted,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   detailGridVal: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginTop: 2,
   },
@@ -870,7 +870,7 @@ const styles = StyleSheet.create({
   },
   contactBtnOutlineText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   contactBtnSolid: {
@@ -885,7 +885,7 @@ const styles = StyleSheet.create({
   },
   contactBtnSolidText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textWhite,
   },
   actionSuccessNotice: {
@@ -901,7 +901,7 @@ const styles = StyleSheet.create({
   },
   actionSuccessNoticeText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.secondary,
     flex: 1,
   },
@@ -910,7 +910,7 @@ const styles = StyleSheet.create({
   },
   workflowHeading: {
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 12,
   },
@@ -943,12 +943,12 @@ const styles = StyleSheet.create({
   },
   stepNumText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.textWhite,
   },
   stepTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   stepSub: {
@@ -970,7 +970,7 @@ const styles = StyleSheet.create({
   actionBtnText: {
     color: colors.textWhite,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   doneBanner: {
     flexDirection: 'row',
@@ -983,7 +983,7 @@ const styles = StyleSheet.create({
   },
   doneBannerText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.secondary,
   },
   decisionWrap: {
@@ -992,7 +992,7 @@ const styles = StyleSheet.create({
   },
   decisionPrompt: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 2,
   },
@@ -1007,7 +1007,7 @@ const styles = StyleSheet.create({
   },
   decisionMatchBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textWhite,
   },
   decisionRejectBtn: {
@@ -1023,7 +1023,7 @@ const styles = StyleSheet.create({
   },
   decisionRejectBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.danger,
   },
   rejectedBanner: {
@@ -1037,7 +1037,7 @@ const styles = StyleSheet.create({
   },
   rejectedBannerText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.danger,
     flex: 1,
   },
@@ -1051,7 +1051,7 @@ const styles = StyleSheet.create({
   },
   notesTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 8,
   },
@@ -1077,7 +1077,7 @@ const styles = StyleSheet.create({
   },
   backToDashboardText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
 });

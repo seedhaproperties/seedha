@@ -9,8 +9,6 @@ import {
   StyleSheet,
   Platform,
   Modal,
-  Linking,
-  ActivityIndicator,
 } from 'react-native';
 import {
   ChevronLeft,
@@ -21,16 +19,19 @@ import {
   Heart,
   MapPin,
   ShieldCheck,
-  Compass,
-  AlertCircle,
-  ExternalLink,
-  X,
   MessageSquare,
 } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
 import { properties } from '../../data/properties';
 import type { Property } from '../../types';
+import { dsShadows } from '../../theme/designSystem';
 import { api } from '../../services/api';
+import { detectLiveLocation } from '../../services/locationService';
+import {
+  LiveLocationButton,
+  LiveLocationStatusBanner,
+  RadiusFilterBar,
+} from '../../components/LiveLocationControl';
 import { userSocket } from '../../services/socket';
 
 type SortOption = 'relevance' | 'price_asc' | 'price_desc' | 'newest';
@@ -110,22 +111,21 @@ export default function FlatmatesScreen() {
   const [selectedSort, setSelectedSort] = useState<SortOption>('relevance');
   const [selectedLocation, setSelectedLocation] = useState<string>('All');
   const [showSortModal, setShowSortModal] = useState(false);
-  const [showLocationModal, setShowLocationModal] = useState(false);
 
   // Live Backend State
   const [liveListings, setLiveListings] = useState<FlatmateProperty[]>([]);
   const [isFetchingLive, setIsFetchingLive] = useState(false);
   const [selectedRadius, setSelectedRadius] = useState<number>(9999);
 
-  // GPS / Google Maps Location modal & feedback states
+  // Device GPS Location detection states
   const [locationStatus, setLocationStatus] = useState<
     'idle' | 'requesting' | 'success' | 'denied' | 'error'
   >('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [detectedLocation, setDetectedLocation] = useState<string | null>(null);
   const [currentCoords, setCurrentCoords] = useState<{ latitude: number; longitude: number } | null>(
     null
   );
-  const [showGpsModal, setShowGpsModal] = useState(false);
 
   // Auto-detect geolocation
   useEffect(() => {
@@ -330,58 +330,21 @@ export default function FlatmatesScreen() {
     push({ name: 'propertyDetail', params: { property: detailProp, flow: 'flatmates' } });
   };
 
-  // ── Handle Click on "Location" Option: Browser Geolocation & Google Maps ──
-  const handleLocationClick = () => {
+  // ── Handle Click on "Location" Option: In-page live device location detection ──
+  const handleLocationClick = async () => {
     setLocationStatus('requesting');
     setErrorMessage('');
-    setShowGpsModal(true);
 
-    if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-          setCurrentCoords({ latitude: lat, longitude: lng });
-          setLocationStatus('success');
-
-          // Open Google Maps centered at current coordinates
-          const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-          Linking.openURL(mapsUrl).catch(() => { });
-        },
-        (error) => {
-          if (error.code === error.PERMISSION_DENIED) {
-            setLocationStatus('denied');
-            setErrorMessage(
-              'Location permission was denied. Please allow location access in your browser or device settings to view flatmates near your current position.'
-            );
-          } else if (error.code === error.POSITION_UNAVAILABLE) {
-            setLocationStatus('error');
-            setErrorMessage(
-              'GPS location information is currently unavailable from your device. Please ensure location services are enabled.'
-            );
-          } else if (error.code === error.TIMEOUT) {
-            setLocationStatus('error');
-            setErrorMessage(
-              'The request to access your current location timed out. Please try again.'
-            );
-          } else {
-            setLocationStatus('error');
-            setErrorMessage(
-              error.message || 'Unable to retrieve your current location. Please try again.'
-            );
-          }
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
-      );
+    const result = await detectLiveLocation();
+    if (result.status === 'success') {
+      setCurrentCoords(result.coords);
+      setDetectedLocation(result.label);
+      setSelectedLocation('All');
+      setLocationStatus('success');
     } else {
-      setLocationStatus('error');
-      setErrorMessage('Geolocation is not supported by your browser or device environment.');
+      setLocationStatus(result.status);
+      setErrorMessage(result.errorMessage);
     }
-  };
-
-  const handleOpenGoogleMapsUrl = (lat: number, lng: number) => {
-    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-    Linking.openURL(mapsUrl).catch(() => { });
   };
 
   return (
@@ -460,43 +423,38 @@ export default function FlatmatesScreen() {
           activeOpacity={0.8}
         >
           <ArrowUpDown size={13} color="#64748B" strokeWidth={2.2} />
-          <Text style={styles.relevanceText}>
+          <Text style={styles.relevanceText} numberOfLines={1}>
             {SORT_OPTIONS.find((s) => s.value === selectedSort)?.label || 'Relevance'}
           </Text>
         </TouchableOpacity>
 
-        {/* Right: Location Option (Requests GPS & opens Google Maps) */}
-        <TouchableOpacity
-          style={styles.locationBtn}
+        {/* Right: Location Option (Detects device GPS location within the same page) */}
+        <LiveLocationButton
+          status={locationStatus}
+          detectedLabel={detectedLocation}
           onPress={handleLocationClick}
-          activeOpacity={0.75}
-        >
-          <Compass size={16} color="#1E293B" strokeWidth={2.2} />
-          <Text style={styles.locationText}>location</Text>
-        </TouchableOpacity>
+        />
       </View>
 
+      <LiveLocationStatusBanner
+        status={locationStatus}
+        detectedLabel={detectedLocation}
+        errorMessage={errorMessage}
+        onRetry={handleLocationClick}
+        onClearError={() => setErrorMessage('')}
+        onClearLocation={() => {
+          setDetectedLocation(null);
+          setSelectedLocation('All');
+          setLocationStatus('idle');
+        }}
+      />
+
       {/* ── Radius Selection Bar ── */}
-      <View style={styles.radiusRow}>
-        <Compass size={14} color="#64748B" strokeWidth={2} />
-        <Text style={styles.radiusLabel}>Radius:</Text>
-        {[30, 60, 100].map((r) => {
-          const isSelected = selectedRadius === r;
-          return (
-            <TouchableOpacity
-              key={r}
-              onPress={() => setSelectedRadius(r)}
-              style={[styles.radiusPill, isSelected && styles.radiusPillActive]}
-              activeOpacity={0.8}
-            >
-              <Text style={[styles.radiusPillText, isSelected && styles.radiusPillTextActive]}>
-                {r} km
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-        {isFetchingLive && <ActivityIndicator size="small" color="#0F172A" style={{ marginLeft: 6 }} />}
-      </View>
+      <RadiusFilterBar
+        selectedRadius={selectedRadius}
+        onSelectRadius={setSelectedRadius}
+        isLoading={isFetchingLive}
+      />
 
       {/* ── 5. Flatmate Property Cards Grid ── */}
       <ScrollView
@@ -526,100 +484,114 @@ export default function FlatmatesScreen() {
             {filteredListings.map((item) => {
               const isFav = savedIds.has(item.id);
               return (
-                <TouchableOpacity
-                  key={item.id}
-                  style={styles.card}
-                  onPress={() => handleCardPress(item)}
-                  activeOpacity={0.92}
-                >
-                  {/* Card Image Container */}
-                  <View style={styles.cardImageContainer}>
-                    <Image
-                      source={{ uri: item.image }}
-                      style={styles.cardImage}
-                      resizeMode="cover"
-                    />
-
-                    {/* Top-Left: Pink Room Type Badge */}
-                    <View style={styles.roomTypeBadge}>
-                      <Text style={styles.roomTypeText}>{item.roomType}</Text>
-                    </View>
-
-                    {/* Top-Right: Circular Favourite Heart Button */}
-                    <TouchableOpacity
-                      style={styles.heartCircle}
-                      onPress={(e) => {
-                        e.stopPropagation?.();
-                        toggleSaved(item.id);
-                      }}
-                      activeOpacity={0.8}
-                    >
-                      <Heart
-                        size={15}
-                        color={isFav ? '#EF4444' : '#64748B'}
-                        fill={isFav ? '#EF4444' : 'transparent'}
-                        strokeWidth={2.2}
+                <View key={item.id} style={styles.card}>
+                  <TouchableOpacity
+                    onPress={() => handleCardPress(item)}
+                    activeOpacity={0.92}
+                    style={{ flex: 1 }}
+                  >
+                    {/* Card Image Container */}
+                    <View style={styles.cardImageContainer}>
+                      <Image
+                        source={{ uri: item.image }}
+                        style={styles.cardImage}
+                        resizeMode="cover"
                       />
-                    </TouchableOpacity>
 
-                    {/* Bottom-Right: Verified Badge (if verified) */}
-                    {item.verified && (
-                      <View style={styles.verifiedBadge}>
-                        <ShieldCheck size={11} color="#059669" strokeWidth={2.4} />
-                        <Text style={styles.verifiedText}>Verified</Text>
+                      {/* Top-Left: Pink Room Type Badge */}
+                      <View style={styles.roomTypeBadge}>
+                        <Text style={styles.roomTypeText}>{item.roomType}</Text>
                       </View>
-                    )}
-                  </View>
 
-                  {/* Card Content */}
-                  <View style={styles.cardContent}>
-                    <Text style={styles.cardTitle} numberOfLines={1}>
-                      {item.title}
-                    </Text>
-
-                    <View style={styles.locationRow}>
-                      <MapPin size={11} color="#94A3B8" strokeWidth={2} />
-                      <Text style={styles.cardLocation} numberOfLines={1}>
-                        {item.location}
-                      </Text>
-                    </View>
-
-                    <Text style={styles.cardPrice}>{item.priceLabel}</Text>
-
-                    <View style={styles.cardActionsRow}>
-                      {item.distanceLabel ? (
-                        <Text style={styles.distanceTag} numberOfLines={1}>
-                          {item.distanceLabel}
-                        </Text>
-                      ) : (
-                        <View />
-                      )}
+                      {/* Top-Right: Circular Favourite Heart Button */}
                       <TouchableOpacity
-                        style={styles.chatOwnerBtn}
+                        style={styles.heartCircle}
                         onPress={(e) => {
                           e.stopPropagation?.();
-                          const propForChat = item.baseProperty || {
-                            id: item.id,
-                            title: item.title,
-                            location: item.location,
-                            city: item.city,
-                            price: item.price,
-                            priceLabel: item.priceLabel,
-                            ownerName: item.ownerName || 'Property Owner',
-                            ownerPhone: item.ownerPhone || '+919876543210',
-                            images: [item.image],
-                            image: item.image,
-                          };
-                          push({ name: 'chat', params: { property: propForChat } });
+                          toggleSaved(item.id);
                         }}
                         activeOpacity={0.8}
                       >
-                        <MessageSquare size={11} color="#FFFFFF" strokeWidth={2.2} />
-                        <Text style={styles.chatOwnerBtnText}>Chat</Text>
+                        <Heart
+                          size={15}
+                          color={isFav ? '#EF4444' : '#64748B'}
+                          fill={isFav ? '#EF4444' : 'transparent'}
+                          strokeWidth={2.2}
+                        />
                       </TouchableOpacity>
+
+                      {/* Bottom-Right: Verified Badge (if verified) */}
+                      {item.verified && (
+                        <View style={styles.verifiedBadge}>
+                          <ShieldCheck size={11} color="#059669" strokeWidth={2.4} />
+                          <Text style={styles.verifiedText}>Verified</Text>
+                        </View>
+                      )}
                     </View>
+
+                    {/* Card Content */}
+                    <View style={[styles.cardContent, { paddingBottom: 6 }]}>
+                      <View>
+                        <Text style={styles.cardTitle} numberOfLines={1}>
+                          {item.title}
+                        </Text>
+
+                        <View style={styles.locationRow}>
+                          <MapPin size={11} color="#94A3B8" strokeWidth={2} />
+                          <Text style={styles.cardLocation} numberOfLines={1}>
+                            {item.location}
+                          </Text>
+                        </View>
+                      </View>
+
+                      <Text style={styles.cardPrice}>{item.priceLabel}</Text>
+                    </View>
+                  </TouchableOpacity>
+
+                  <View style={[styles.cardActionsRow, { marginHorizontal: 10, marginBottom: 10, marginTop: 2 }]}>
+                    {item.distanceLabel ? (
+                      <Text style={styles.distanceTag} numberOfLines={1}>
+                        {item.distanceLabel}
+                      </Text>
+                    ) : (
+                      <View />
+                    )}
+                    <TouchableOpacity
+                      style={styles.chatOwnerBtn}
+                      onPress={() => {
+                        const baseProp: Partial<Property> = item.baseProperty || {};
+                        const propForChat = {
+                          id: item.id,
+                          title: item.title,
+                          location: item.location,
+                          city: item.city,
+                          price: item.price,
+                          priceLabel: item.priceLabel,
+                          bedrooms: baseProp.bedrooms || (item.title.includes('3 BHK') ? 3 : 2),
+                          bathrooms: baseProp.bathrooms || 2,
+                          area: baseProp.area || 1200,
+                          ownerName: item.ownerName || baseProp.ownerName || 'Venkatesh Rao',
+                          ownerPhone: item.ownerPhone || baseProp.ownerPhone || '+919876543210',
+                          images: baseProp.images?.length ? baseProp.images : [item.image],
+                          image: item.image,
+                          ...baseProp,
+                        };
+                        push({
+                          name: 'chat',
+                          params: {
+                            property: propForChat,
+                            flow: 'flatmates',
+                            flatmateName: propForChat.ownerName,
+                          },
+                        });
+                      }}
+                      activeOpacity={0.8}
+                    >
+                      <MessageSquare size={11} color="#FFFFFF" strokeWidth={2.2} />
+                      <Text style={styles.chatOwnerBtnText}>Chat</Text>
+                    </TouchableOpacity>
                   </View>
-                </TouchableOpacity>
+                </View>
               );
             })}
           </View>
@@ -676,194 +648,6 @@ export default function FlatmatesScreen() {
           </View>
         </TouchableOpacity>
       </Modal>
-
-      {/* ── Location Modal Interface ── */}
-      <Modal
-        visible={showLocationModal}
-        transparent
-        statusBarTranslucent
-        navigationBarTranslucent
-        animationType="slide"
-        onRequestClose={() => setShowLocationModal(false)}
-      >
-        <TouchableOpacity
-          style={styles.modalBackdrop}
-          activeOpacity={1}
-          onPress={() => setShowLocationModal(false)}
-        >
-          <View style={styles.bottomSheetContent} onStartShouldSetResponder={() => true}>
-            <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>Filter by Location</Text>
-            <Text style={styles.sheetSubtitle}>Select a city or area to explore flatmates</Text>
-            <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false}>
-              {locations.map((loc) => {
-                const isSelected = selectedLocation === loc;
-                return (
-                  <TouchableOpacity
-                    key={loc}
-                    style={styles.optionRowBorder}
-                    activeOpacity={0.7}
-                    onPress={() => {
-                      setSelectedLocation(loc);
-                      setShowLocationModal(false);
-                    }}
-                  >
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                      <MapPin size={15} color={isSelected ? '#0F172A' : '#94A3B8'} />
-                      <Text
-                        style={[
-                          styles.optionText,
-                          isSelected ? styles.optionTextActive : styles.optionTextInactive,
-                        ]}
-                      >
-                        {loc === 'All' ? 'All Locations' : loc}
-                      </Text>
-                    </View>
-                    {isSelected && (
-                      <View style={styles.checkCircle}>
-                        <Check size={12} color="#FFFFFF" strokeWidth={3} />
-                      </View>
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
-          </View>
-        </TouchableOpacity>
-      </Modal>
-
-      {/* ── GPS / Current Location Modal (Location Permission & Google Maps) ── */}
-      <Modal
-        visible={showGpsModal}
-        transparent
-        statusBarTranslucent
-        navigationBarTranslucent
-        animationType="fade"
-        onRequestClose={() => setShowGpsModal(false)}
-      >
-        <TouchableOpacity
-          style={styles.gpsBackdrop}
-          activeOpacity={1}
-          onPress={() => setShowGpsModal(false)}
-        >
-          <View style={styles.gpsModalCard} onStartShouldSetResponder={() => true}>
-            {/* Close Button */}
-            <TouchableOpacity
-              style={styles.gpsCloseBtn}
-              onPress={() => setShowGpsModal(false)}
-              activeOpacity={0.7}
-            >
-              <X size={18} color="#64748B" />
-            </TouchableOpacity>
-
-            {/* Requesting State */}
-            {locationStatus === 'requesting' && (
-              <View style={styles.gpsContentBlock}>
-                <View style={styles.gpsIconCircle}>
-                  <ActivityIndicator size="large" color="#0F172A" />
-                </View>
-                <Text style={styles.gpsTitle}>Detecting Your Location</Text>
-                <Text style={styles.gpsDesc}>
-                  Please allow location access in your browser or device prompt to view nearby flatmates on Google Maps.
-                </Text>
-              </View>
-            )}
-
-            {/* Success State */}
-            {locationStatus === 'success' && currentCoords && (
-              <View style={styles.gpsContentBlock}>
-                <View style={[styles.gpsIconCircle, { backgroundColor: '#DCFCE7' }]}>
-                  <MapPin size={32} color="#16A34A" />
-                </View>
-                <Text style={styles.gpsTitle}>Location Found!</Text>
-                <Text style={styles.gpsDesc}>Opening your current location on Google Maps:</Text>
-                <Text style={styles.gpsCoordsText}>
-                  {currentCoords.latitude.toFixed(5)}° N, {currentCoords.longitude.toFixed(5)}° E
-                </Text>
-
-                <TouchableOpacity
-                  style={styles.gpsPrimaryBtn}
-                  onPress={() =>
-                    handleOpenGoogleMapsUrl(currentCoords.latitude, currentCoords.longitude)
-                  }
-                  activeOpacity={0.85}
-                >
-                  <ExternalLink size={16} color="#FFFFFF" />
-                  <Text style={styles.gpsPrimaryBtnText}>Open in Google Maps</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.gpsSecondaryBtn}
-                  onPress={() => setShowGpsModal(false)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.gpsSecondaryBtnText}>Back to Flatmates</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Denied State */}
-            {locationStatus === 'denied' && (
-              <View style={styles.gpsContentBlock}>
-                <View style={[styles.gpsIconCircle, { backgroundColor: '#FEE2E2' }]}>
-                  <AlertCircle size={32} color="#DC2626" />
-                </View>
-                <Text style={styles.gpsTitle}>Location Permission Denied</Text>
-                <Text style={styles.gpsDesc}>
-                  {errorMessage ||
-                    'Location access was blocked. To see flatmates near you, please grant location permission in your browser or device settings.'}
-                </Text>
-
-                <TouchableOpacity
-                  style={styles.gpsPrimaryBtn}
-                  onPress={handleLocationClick}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.gpsPrimaryBtnText}>Try Again</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.gpsSecondaryBtn}
-                  onPress={() => setShowGpsModal(false)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.gpsSecondaryBtnText}>Close</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Error State */}
-            {locationStatus === 'error' && (
-              <View style={styles.gpsContentBlock}>
-                <View style={[styles.gpsIconCircle, { backgroundColor: '#FEF3C7' }]}>
-                  <AlertCircle size={32} color="#D97706" />
-                </View>
-                <Text style={styles.gpsTitle}>Unable to Retrieve Location</Text>
-                <Text style={styles.gpsDesc}>
-                  {errorMessage ||
-                    'Could not determine your GPS location. Please check your internet connection or location services.'}
-                </Text>
-
-                <TouchableOpacity
-                  style={styles.gpsPrimaryBtn}
-                  onPress={handleLocationClick}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.gpsPrimaryBtnText}>Retry</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.gpsSecondaryBtn}
-                  onPress={() => setShowGpsModal(false)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.gpsSecondaryBtnText}>Close</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
-        </TouchableOpacity>
-      </Modal>
     </View>
   );
 }
@@ -871,7 +655,7 @@ export default function FlatmatesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#ECEEF5',
   },
 
   /* ── Header ── */
@@ -881,18 +665,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 10,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: '#ECEEF5',
   },
   backCircleBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
   },
@@ -901,27 +687,29 @@ const styles = StyleSheet.create({
     marginLeft: 14,
   },
   headerTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 18,
+    fontWeight: '500',
+    color: '#111827',
     letterSpacing: -0.2,
   },
   headerSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#6B7280',
     marginTop: 1,
     fontWeight: '400',
   },
   filterCircleBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
   },
@@ -937,7 +725,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
-    height: 44,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    height: 48,
     paddingHorizontal: 14,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -951,7 +741,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: '#1E293B',
+    color: '#111827',
     paddingVertical: 0,
     ...Platform.select({
       web: { outlineWidth: 0 } as any,
@@ -969,15 +759,19 @@ const styles = StyleSheet.create({
   tabPill: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     justifyContent: 'center',
     alignItems: 'center',
   },
   tabPillActive: {
-    backgroundColor: '#0F172A',
+    backgroundColor: '#000000',
+    borderColor: '#000000',
   },
   tabPillInactive: {
     backgroundColor: '#FFFFFF',
+    borderColor: '#E5E7EB',
   },
   tabText: {
     fontSize: 13,
@@ -985,10 +779,10 @@ const styles = StyleSheet.create({
   },
   tabTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   tabTextInactive: {
-    color: '#64748B',
+    color: '#6B7280',
   },
 
   /* ── Relevance & Location Controls Row ── */
@@ -998,6 +792,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     marginBottom: 14,
+    gap: 10,
   },
   relevanceBtn: {
     flexDirection: 'row',
@@ -1005,8 +800,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     gap: 6,
+    flexShrink: 1,
+    minWidth: 0,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
@@ -1015,20 +814,9 @@ const styles = StyleSheet.create({
   },
   relevanceText: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#6B7280',
     fontWeight: '500',
-  },
-  locationBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingVertical: 4,
-    paddingHorizontal: 4,
-  },
-  locationText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#1E293B',
+    flexShrink: 1,
   },
 
   /* ── Grid Scroll & List ── */
@@ -1050,11 +838,11 @@ const styles = StyleSheet.create({
   card: {
     width: '48.2%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#0F172A',
+    borderColor: '#E5E7EB',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 4,
@@ -1083,7 +871,7 @@ const styles = StyleSheet.create({
   roomTypeText: {
     color: '#FFFFFF',
     fontSize: 9.5,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.2,
   },
   heartCircle: {
@@ -1121,7 +909,7 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontSize: 9.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
 
@@ -1134,9 +922,9 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   cardTitle: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: '#0F172A',
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#111827',
     marginBottom: 4,
   },
   locationRow: {
@@ -1152,8 +940,8 @@ const styles = StyleSheet.create({
   },
   cardPrice: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#0F172A',
+    fontWeight: '500',
+    color: '#111827',
   },
 
   /* Empty State */
@@ -1165,7 +953,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 6,
   },
@@ -1185,14 +973,14 @@ const styles = StyleSheet.create({
   clearBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   /* ── Modal Bottom Sheet ── */
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.40)',
     justifyContent: 'flex-end',
+    ...dsShadows.modalBackdrop,
   },
   bottomSheetContent: {
     backgroundColor: '#FFFFFF',
@@ -1201,11 +989,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: Platform.OS === 'ios' ? 44 : 28,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 10,
+    ...dsShadows.bottomSheet,
   },
   sheetHandle: {
     width: 44,
@@ -1217,7 +1001,7 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 4,
     letterSpacing: -0.2,
@@ -1249,7 +1033,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
   },
   optionTextActive: {
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   optionTextInactive: {
@@ -1313,7 +1097,7 @@ const styles = StyleSheet.create({
   },
   gpsTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 8,
     textAlign: 'center',
@@ -1328,7 +1112,7 @@ const styles = StyleSheet.create({
   },
   gpsCoordsText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
     backgroundColor: '#F8FAFC',
     paddingHorizontal: 12,
@@ -1351,7 +1135,7 @@ const styles = StyleSheet.create({
   gpsPrimaryBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   gpsSecondaryBtn: {
     width: '100%',
@@ -1363,35 +1147,6 @@ const styles = StyleSheet.create({
     color: '#64748B',
     fontSize: 13,
     fontWeight: '500',
-  },
-  radiusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    marginBottom: 10,
-    gap: 8,
-  },
-  radiusLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#64748B',
-  },
-  radiusPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    backgroundColor: '#F1F5F9',
-  },
-  radiusPillActive: {
-    backgroundColor: '#0F172A',
-  },
-  radiusPillText: {
-    fontSize: 11.5,
-    fontWeight: '600',
-    color: '#475569',
-  },
-  radiusPillTextActive: {
-    color: '#FFFFFF',
   },
   cardActionsRow: {
     flexDirection: 'row',
@@ -1422,7 +1177,7 @@ const styles = StyleSheet.create({
   },
   chatOwnerBtnText: {
     fontSize: 10.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

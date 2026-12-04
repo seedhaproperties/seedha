@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { RedisService } from '../redis/redis.service.js';
 export interface Msg91SendOtpResponse {
     message: string;
     type: 'success' | 'error';
@@ -9,10 +10,11 @@ export interface Msg91VerifyOtpResponse {
 }
 export declare class Msg91Service {
     private readonly configService;
+    private readonly redisService?;
     private readonly logger;
     private lastRequestTime;
     private localOtpStore;
-    constructor(configService: ConfigService);
+    constructor(configService: ConfigService, redisService?: RedisService | undefined);
     private get authKey();
     private get templateId();
     private get baseUrl();

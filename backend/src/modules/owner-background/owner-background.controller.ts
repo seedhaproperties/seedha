@@ -10,7 +10,17 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 export class OwnerBackgroundController {
   constructor(private readonly ownerBgService: OwnerBackgroundService) {}
 
+  @Get('access')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Check if user has paid for Verify Owner access' })
+  async checkAccess(@Request() req: any) {
+    return this.ownerBgService.hasPaidAccess(req.user?.sub);
+  }
+
   @Post()
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Initiate Owner Background Verification (Diagram 1 Flow B & Flow G)' })
   @ApiResponse({ status: 201, description: 'Request created, pending payment of ₹499' })
   async createRequest(

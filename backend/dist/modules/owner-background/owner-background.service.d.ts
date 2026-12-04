@@ -5,6 +5,30 @@ export declare class OwnerBackgroundService {
     private readonly prisma;
     private readonly logger;
     constructor(prisma: PrismaService);
+    hasPaidAccess(userId?: string): Promise<{
+        paid: boolean;
+        fee: number;
+        transaction: null;
+    } | {
+        paid: boolean;
+        fee: number;
+        transaction: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            userId: string | null;
+            propertyId: string | null;
+            amount: number;
+            purpose: string;
+            gateway: string;
+            gatewayTxnId: string;
+            paymentStatus: string;
+            customerName: string;
+            customerPhone: string;
+            customerEmail: string | null;
+            metadata: string | null;
+        };
+    }>;
     createRequest(dto: RequestOwnerBackgroundDto, userId?: string): Promise<{
         message: string;
         request: OwnerBackgroundRecord;
@@ -44,8 +68,8 @@ export declare class OwnerBackgroundService {
         ownerName: string;
         status: string;
         propertyAddress: string;
-        paymentTxnId: string | null;
         paymentAmount: number;
+        paymentTxnId: string | null;
         flatNumber: string;
         buildingName: string;
         ownershipVerified: boolean;

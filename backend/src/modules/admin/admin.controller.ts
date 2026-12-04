@@ -1,6 +1,8 @@
-import { Controller, Get, Post, Put, Patch, Delete, Body, Param, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Controller, Get, Post, Put, Patch, Delete, Body, Param, Query, UseGuards, SetMetadata } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AdminService } from './admin.service.js';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
 import {
   AssignFieldWorkDto,
   RejectItemDto,
@@ -11,6 +13,9 @@ import {
 } from './admin.dto.js';
 
 @ApiTags('Admin Operations & Queues (Section 2)')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@SetMetadata('roles', ['ADMIN'])
 @Controller(['api/v1/admin', 'admin'])
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}

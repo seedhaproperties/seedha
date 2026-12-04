@@ -8,7 +8,13 @@ dist/
 *.log
 *.tsbuildinfo
 .env
+.env.*
+!.env.example
 backend/.env
+frontend/.env
+admin-dashboard/.env
+admin-dashboard/.env.*
+!admin-dashboard/.env.example
 *serviceAccount*.json
 serviceAccountKey.json
 .propops-reference/

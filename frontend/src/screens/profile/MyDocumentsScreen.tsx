@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     letterSpacing: -0.3,
   },
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
   },
   uploadBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   scrollArea: {
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
   },
   kycTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#15803D',
   },
   kycSubtitle: {
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   },
   filterPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   filterPillTextActive: {
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   },
   docName: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   docMeta: {
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   statusVerified: {
     color: '#10B981',
@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   closeBtn: {
@@ -544,7 +544,7 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
     marginBottom: 6,
   },
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   typeSelectorRow: {
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
   },
   typePillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   typePillTextActive: {
@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
   },
   dropzoneTitle: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   dropzoneSub: {
@@ -623,7 +623,7 @@ const styles = StyleSheet.create({
   },
   saveDocBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

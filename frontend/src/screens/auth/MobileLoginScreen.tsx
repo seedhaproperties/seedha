@@ -373,12 +373,6 @@ export default function MobileLoginScreen() {
     setGoogleLoading(true);
     setErrorMessage(null);
 
-    // On Web: bypass Google's origin_mismatch popup restriction on localhost
-    if ((Platform.OS as string) === 'web') {
-      await handleSocialBypassLogin();
-      return;
-    }
-
     try {
       const result = await startGoogleSignIn();
 
@@ -1284,7 +1278,7 @@ const styles = StyleSheet.create({
   },
   appleHeading: {
     fontSize: 28,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     letterSpacing: -0.5,
     marginBottom: 8,
@@ -1322,7 +1316,7 @@ const styles = StyleSheet.create({
   },
   appleAvatarText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   appleAccountInfo: {
@@ -1330,7 +1324,7 @@ const styles = StyleSheet.create({
   },
   appleAccountName: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   appleAccountEmail: {
@@ -1351,7 +1345,7 @@ const styles = StyleSheet.create({
   },
   hideEmailTitle: {
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   hideEmailDesc: {
@@ -1375,7 +1369,7 @@ const styles = StyleSheet.create({
   },
   differentAppleText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   securityBanner: {
@@ -1407,7 +1401,7 @@ const styles = StyleSheet.create({
   },
   actionPromptTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   actionPromptSubtitle: {
@@ -1442,12 +1436,12 @@ const styles = StyleSheet.create({
   },
   authTypeSegmentText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   authTypeSegmentTextActive: {
     color: '#0F172A',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   backButton: {
     width: 44,
@@ -1473,7 +1467,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 30,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#0F172A',
     letterSpacing: -0.5,
     marginBottom: 8,
@@ -1511,12 +1505,12 @@ const styles = StyleSheet.create({
   },
   methodToggleText: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   methodToggleTextActive: {
     color: '#0F172A',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   emailIconWrap: {
     marginRight: 6,
@@ -1603,7 +1597,7 @@ const styles = StyleSheet.create({
   },
   countryCode: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   inputDivider: {
@@ -1675,7 +1669,7 @@ const styles = StyleSheet.create({
   },
   continueBtnText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   dividerRow: {
@@ -1711,7 +1705,7 @@ const styles = StyleSheet.create({
   },
   socialBtnText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   toggleRow: {
@@ -1726,7 +1720,7 @@ const styles = StyleSheet.create({
   },
   toggleAction: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#000000',
   },
   disclaimerText: {
@@ -1757,7 +1751,7 @@ const styles = StyleSheet.create({
   },
   verifyHeading: {
     fontSize: 30,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#0F172A',
     letterSpacing: -0.5,
     marginBottom: 8,
@@ -1775,7 +1769,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   boldPhone: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   editBtn: {
@@ -1785,7 +1779,7 @@ const styles = StyleSheet.create({
   editText: {
     fontSize: 13.5,
     color: '#2563EB',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   digitsRow: {
     flexDirection: 'row',
@@ -1805,7 +1799,7 @@ const styles = StyleSheet.create({
     borderColor: '#CBD5E1',
     textAlign: 'center',
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
     backgroundColor: '#F8FAFC',
     paddingHorizontal: 0,
@@ -1865,7 +1859,7 @@ const styles = StyleSheet.create({
   },
   resendActionText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   timerText: {
@@ -1887,6 +1881,6 @@ const styles = StyleSheet.create({
   testOtpBadgeText: {
     color: '#92400E',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
   },
 });

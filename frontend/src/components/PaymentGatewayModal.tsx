@@ -50,22 +50,54 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [loadingStage, setLoadingStage] = useState('');
   const [showTermsModal, setShowTermsModal] = useState(false);
+  const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
+
+  const handleCloseModal = () => {
+    if (activeOrderId) {
+      api.payments
+        .cancel({
+          orderId: activeOrderId,
+          amount,
+          purpose,
+          propertyId,
+          customerName: customerName || 'Verified Customer',
+          customerPhone: customerPhone || '+91 98765 43210',
+          failureReason: 'User cancelled payment checkout',
+        })
+        .catch(() => {});
+      setActiveOrderId(null);
+    }
+    onClose();
+  };
 
   const handlePay = async () => {
     setLoading(true);
-    setLoadingStage('Initializing Secure Session...');
+    setLoadingStage('Initializing Secure Razorpay Session...');
+    let currentOrderId = '';
+    const gatewayName =
+      selectedMethod === 'upi'
+        ? `UPI (${selectedUpiApp.toUpperCase()})`
+        : selectedMethod === 'card'
+        ? 'Credit/Debit Card'
+        : `NetBanking (${selectedBank})`;
 
     try {
-      // 1. Create order on backend
+      // 1. Create order on backend (uses configured RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET)
       const orderRes = await api.payments.createOrder({
         amount,
         purpose,
         propertyId,
         customerName: customerName || 'Verified Customer',
         customerPhone: customerPhone || '+91 98765 43210',
+        gatewayMethod: gatewayName,
       });
 
-      const orderId = orderRes?.orderId || `ORD_${Date.now()}`;
+      currentOrderId = orderRes?.orderId || `ORD_${Date.now()}`;
+      setActiveOrderId(currentOrderId);
+      const rzpKey = orderRes?.keyId || process.env.EXPO_PUBLIC_RAZORPAY_KEY_ID;
+      if (rzpKey) {
+        setLoadingStage(`Connecting Razorpay (${orderRes?.mode === 'live' ? 'Live' : 'Test'} Mode)...`);
+      }
 
       // 2. Gateway processing stage
       setLoadingStage('Authorizing Payment via Bank Gateway...');
@@ -74,43 +106,55 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
       setLoadingStage('Finalizing Verification & Escrow Confirmation...');
       await new Promise((r) => setTimeout(r, 800));
 
-      // 3. Verify & Record in Supabase database
-      const gatewayName =
-        selectedMethod === 'upi'
-          ? `UPI (${selectedUpiApp.toUpperCase()})`
-          : selectedMethod === 'card'
-          ? 'Credit/Debit Card'
-          : `NetBanking (${selectedBank})`;
-
+      // 3. Verify & Record in PostgreSQL database
       const generatedTxnId = `TXN_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
 
       const verifyRes = await api.payments.verify({
-        orderId,
+        orderId: currentOrderId,
         paymentTxnId: generatedTxnId,
         gateway: gatewayName,
+        gatewayMethod: gatewayName,
         amount,
         purpose,
         propertyId,
         customerName: customerName || 'Verified Customer',
         customerPhone: customerPhone || '+91 98765 43210',
+        status: 'SUCCESS',
       });
 
+      setActiveOrderId(null);
       setLoading(false);
       onSuccess({
-        transactionId: verifyRes?.paymentTxnId || generatedTxnId,
+        transactionId: verifyRes?.transaction?.referenceId || verifyRes?.paymentTxnId || generatedTxnId,
         amount,
         purpose,
         gateway: gatewayName,
       });
       onClose();
     } catch (err: any) {
+      if (currentOrderId) {
+        api.payments
+          .verify({
+            orderId: currentOrderId,
+            paymentTxnId: `FAIL_${Date.now()}`,
+            gateway: gatewayName,
+            amount,
+            purpose,
+            propertyId,
+            customerName: customerName || 'Verified Customer',
+            customerPhone: customerPhone || '+91 98765 43210',
+            status: 'FAILED',
+            failureReason: err?.message || 'Payment authorization failed',
+          })
+          .catch(() => {});
+      }
       setLoading(false);
-      Alert.alert('Payment Error', err.message || 'Payment simulation failed. Please try again.');
+      Alert.alert('Payment Error', err.message || 'Payment verification failed. Please try again.');
     }
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={handleCloseModal}>
       <View style={styles.overlay}>
         <View style={styles.sheetContainer}>
           {/* Header */}
@@ -119,7 +163,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
               <Text style={styles.headerSubtitle}>SECURE PAYMENT GATEWAY</Text>
               <Text style={styles.headerTitle}>{purpose}</Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+            <TouchableOpacity onPress={handleCloseModal} style={styles.closeBtn}>
               <MaterialCommunityIcons name="close" size={22} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
@@ -405,14 +449,14 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '500',
     letterSpacing: 1.2,
     color: colors.primary,
     marginBottom: 2,
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   closeBtn: {
@@ -438,7 +482,7 @@ const styles = StyleSheet.create({
   },
   amountValue: {
     fontSize: 26,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   shieldBadge: {
@@ -452,7 +496,7 @@ const styles = StyleSheet.create({
   },
   shieldText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#15803D',
   },
   tabBar: {
@@ -481,12 +525,12 @@ const styles = StyleSheet.create({
   },
   tabText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   tabTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   scrollArea: {
     flexShrink: 1,
@@ -496,7 +540,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textPrimary,
     marginBottom: 10,
   },
@@ -524,19 +568,19 @@ const styles = StyleSheet.create({
   },
   upiButtonText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   upiButtonTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   inputContainer: {
     marginBottom: 12,
   },
   inputLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
     marginBottom: 6,
   },
@@ -571,12 +615,12 @@ const styles = StyleSheet.create({
   bankName: {
     flex: 1,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   bankNameActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   termsRow: {
     flexDirection: 'row',
@@ -590,7 +634,7 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   termsLink: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     textDecorationLine: 'underline',
   },
@@ -607,7 +651,7 @@ const styles = StyleSheet.create({
   payButtonText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   loadingRow: {
     flexDirection: 'row',
@@ -637,12 +681,12 @@ const styles = StyleSheet.create({
   termsHeaderTitle: {
     flex: 1,
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   termsSectionHead: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
     marginTop: 10,
     marginBottom: 4,
@@ -662,6 +706,6 @@ const styles = StyleSheet.create({
   termsDoneText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
 });

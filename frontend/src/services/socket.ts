@@ -16,13 +16,59 @@ export interface PropertyStatusEvent {
   message: string;
 }
 
+export interface ChatMessageEvent {
+  eventId: string;
+  timestamp: string;
+  propertyId: string;
+  userId?: string;
+  conversationId?: string;
+  message?: any;
+  isUnlocked?: boolean;
+}
+
+export interface NotificationSocketEvent {
+  eventId?: string;
+  id: string;
+  userId?: string;
+  type: 'message' | 'visit' | 'property' | 'loan' | 'verified';
+  title: string;
+  body: string;
+  time: string;
+  unread: boolean;
+  screen?: string;
+  params?: any;
+  createdAt?: string;
+}
+
+export interface ChatTypingEvent {
+  propertyId: string;
+  userId?: string;
+  isTyping: boolean;
+  senderName?: string;
+  timestamp?: string;
+}
+
+export interface PresenceUpdateEvent {
+  userId: string;
+  online: boolean;
+  lastSeen?: string;
+}
+
 type PropertyStatusListener = (event: PropertyStatusEvent) => void;
+type ChatMessageListener = (event: ChatMessageEvent) => void;
+type NotificationListener = (event: NotificationSocketEvent) => void;
+type TypingListener = (event: ChatTypingEvent) => void;
+type PresenceListener = (event: PresenceUpdateEvent) => void;
 
 export const PRODUCTION_SOCKET_URL = 'https://seedha-backend-hpol.onrender.com';
 
 class UserSocketService {
   private socket: Socket | null = null;
   private statusListeners = new Set<PropertyStatusListener>();
+  private chatListeners = new Set<ChatMessageListener>();
+  private notificationListeners = new Set<NotificationListener>();
+  private typingListeners = new Set<TypingListener>();
+  private presenceListeners = new Set<PresenceListener>();
   private processedEvents = new Set<string>();
 
   public getSocketUrl(): string {
@@ -100,6 +146,50 @@ class UserSocketService {
       });
     });
 
+    this.socket.on('chat:new-message', (payload: ChatMessageEvent) => {
+      if (!payload || !payload.propertyId) return;
+      if (this.isDuplicate(payload.eventId)) return;
+
+      this.chatListeners.forEach((listener) => {
+        try {
+          listener(payload);
+        } catch (e) {
+          console.error('[UserSocket] Chat listener execution error:', e);
+        }
+      });
+    });
+
+    this.socket.on('notification:new', (payload: NotificationSocketEvent) => {
+      if (!payload || !payload.id) return;
+      if (this.isDuplicate(payload.eventId || payload.id)) return;
+
+      this.notificationListeners.forEach((listener) => {
+        try {
+          listener(payload);
+        } catch (e) {
+          console.error('[UserSocket] Notification listener execution error:', e);
+        }
+      });
+    });
+
+    this.socket.on('chat:typing', (payload: ChatTypingEvent) => {
+      if (!payload || !payload.propertyId) return;
+      this.typingListeners.forEach((listener) => {
+        try {
+          listener(payload);
+        } catch {}
+      });
+    });
+
+    this.socket.on('presence:update', (payload: PresenceUpdateEvent) => {
+      if (!payload || !payload.userId) return;
+      this.presenceListeners.forEach((listener) => {
+        try {
+          listener(payload);
+        } catch {}
+      });
+    });
+
     return this.socket;
   }
 
@@ -118,6 +208,52 @@ class UserSocketService {
     this.statusListeners.add(listener);
     return () => {
       this.statusListeners.delete(listener);
+    };
+  }
+
+  public joinChatRoom(propertyId: string, userId?: string) {
+    if (!propertyId) return;
+    const sock = this.connect(userId);
+    sock.emit('chat:join', { propertyId, userId });
+  }
+
+  public leaveChatRoom(propertyId: string, userId?: string) {
+    if (this.socket && propertyId) {
+      this.socket.emit('chat:leave', { propertyId, userId });
+    }
+  }
+
+  public onChatMessage(listener: ChatMessageListener): () => void {
+    this.chatListeners.add(listener);
+    return () => {
+      this.chatListeners.delete(listener);
+    };
+  }
+
+  public onNotification(listener: NotificationListener): () => void {
+    this.notificationListeners.add(listener);
+    return () => {
+      this.notificationListeners.delete(listener);
+    };
+  }
+
+  public emitTyping(propertyId: string, userId: string | undefined, isTyping: boolean, senderName?: string) {
+    if (this.socket && this.socket.connected && propertyId) {
+      this.socket.emit('chat:typing', { propertyId, userId, isTyping, senderName });
+    }
+  }
+
+  public onTyping(listener: TypingListener): () => void {
+    this.typingListeners.add(listener);
+    return () => {
+      this.typingListeners.delete(listener);
+    };
+  }
+
+  public onPresenceUpdate(listener: PresenceListener): () => void {
+    this.presenceListeners.add(listener);
+    return () => {
+      this.presenceListeners.delete(listener);
     };
   }
 

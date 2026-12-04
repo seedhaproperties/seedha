@@ -11,15 +11,20 @@ import { IsString, IsNotEmpty, IsOptional, IsBoolean, IsNumber } from 'class-val
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export class SendChatMessageDto {
     propertyId;
+    userId;
     ownerName;
     ownerPhone;
+    propertyTitle;
     senderName;
     senderType;
     senderRole;
     text;
     message;
+    imageUrl;
     isPaymentPrompt;
     paymentAmount;
+    paymentStatus;
+    paymentTxnId;
 }
 __decorate([
     ApiProperty({ example: 'prop-buy-1' }),
@@ -28,7 +33,13 @@ __decorate([
     __metadata("design:type", String)
 ], SendChatMessageDto.prototype, "propertyId", void 0);
 __decorate([
-    ApiPropertyOptional({ example: 'Venkata Rao' }),
+    ApiPropertyOptional({ example: 'usr_1794812268930' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], SendChatMessageDto.prototype, "userId", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'Venkatesh Rao' }),
     IsOptional(),
     IsString(),
     __metadata("design:type", String)
@@ -39,6 +50,12 @@ __decorate([
     IsString(),
     __metadata("design:type", String)
 ], SendChatMessageDto.prototype, "ownerPhone", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'Modern Villa in Jubilee Hills' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], SendChatMessageDto.prototype, "propertyTitle", void 0);
 __decorate([
     ApiPropertyOptional({ example: 'Rahul Sharma' }),
     IsOptional(),
@@ -70,6 +87,12 @@ __decorate([
     __metadata("design:type", String)
 ], SendChatMessageDto.prototype, "message", void 0);
 __decorate([
+    ApiPropertyOptional({ example: 'https://res.cloudinary.com/demo/image/upload/sample.jpg' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], SendChatMessageDto.prototype, "imageUrl", void 0);
+__decorate([
     ApiPropertyOptional({ example: false }),
     IsOptional(),
     IsBoolean(),
@@ -81,6 +104,120 @@ __decorate([
     IsNumber(),
     __metadata("design:type", Number)
 ], SendChatMessageDto.prototype, "paymentAmount", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'PENDING' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], SendChatMessageDto.prototype, "paymentStatus", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'TXN_123456' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], SendChatMessageDto.prototype, "paymentTxnId", void 0);
+export class UnlockChatDto {
+    propertyId;
+    userId;
+    paymentTxnId;
+    amount;
+    ownerName;
+    ownerPhone;
+    senderName;
+    propertyTitle;
+}
+__decorate([
+    ApiProperty({ example: 'prop-buy-1' }),
+    IsString(),
+    IsNotEmpty(),
+    __metadata("design:type", String)
+], UnlockChatDto.prototype, "propertyId", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'usr_1794812268930' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], UnlockChatDto.prototype, "userId", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'TXN_UNLOCK_99' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], UnlockChatDto.prototype, "paymentTxnId", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 99 }),
+    IsOptional(),
+    IsNumber(),
+    __metadata("design:type", Number)
+], UnlockChatDto.prototype, "amount", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'Venkatesh Rao' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], UnlockChatDto.prototype, "ownerName", void 0);
+__decorate([
+    ApiPropertyOptional({ example: '+919876543210' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], UnlockChatDto.prototype, "ownerPhone", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'Rahul Sharma' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], UnlockChatDto.prototype, "senderName", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'Modern Villa in Jubilee Hills' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], UnlockChatDto.prototype, "propertyTitle", void 0);
+export class MarkChatPaymentDto {
+    propertyId;
+    messageId;
+    paymentTxnId;
+    amount;
+    paymentStatus;
+    userId;
+}
+__decorate([
+    ApiProperty({ example: 'prop-buy-1' }),
+    IsString(),
+    IsNotEmpty(),
+    __metadata("design:type", String)
+], MarkChatPaymentDto.prototype, "propertyId", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'msg-id-1' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], MarkChatPaymentDto.prototype, "messageId", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'TXN_TOKEN_2000' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], MarkChatPaymentDto.prototype, "paymentTxnId", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 2000 }),
+    IsOptional(),
+    IsNumber(),
+    __metadata("design:type", Number)
+], MarkChatPaymentDto.prototype, "amount", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'COMPLETED' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], MarkChatPaymentDto.prototype, "paymentStatus", void 0);
+__decorate([
+    ApiPropertyOptional({ example: 'usr_1794812268930' }),
+    IsOptional(),
+    IsString(),
+    __metadata("design:type", String)
+], MarkChatPaymentDto.prototype, "userId", void 0);
 export class ChatWebhookDto {
     event;
     payload;

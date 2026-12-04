@@ -35,6 +35,24 @@ export class FirebaseNotificationController {
     return this.notificationService.getUserNotificationFeed(userId);
   }
 
+  @Public()
+  @Post('read')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Mark a notification as read' })
+  markRead(@Req() req: any, @Body() body: { id: string; userId?: string }) {
+    const userId = req.user?.sub || req.user?.id || body?.userId || 'guest';
+    return this.notificationService.markNotificationRead(userId, body.id);
+  }
+
+  @Public()
+  @Post('read-all')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Mark all notifications as read for current user' })
+  markAllRead(@Req() req: any, @Body() body: { ids?: string[]; userId?: string }) {
+    const userId = req.user?.sub || req.user?.id || body?.userId || 'guest';
+    return this.notificationService.markAllNotificationsRead(userId, body?.ids);
+  }
+
   @Post('test-token')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

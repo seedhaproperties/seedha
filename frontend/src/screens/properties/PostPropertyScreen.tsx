@@ -110,14 +110,6 @@ const postTypes = [
     iconColor: '#C6005C',
     iconBg: '#FCE7F3',
   },
-  {
-    id: 'pg',
-    label: 'PG / Hostel',
-    sub: 'List beds, rooms, food and facilities',
-    Icon: Building,
-    iconColor: '#047857',
-    iconBg: '#D1FAE5',
-  },
 ];
 
 const propertyTypeOptions = [
@@ -1068,18 +1060,18 @@ export default function PostPropertyScreen() {
                   elevation: 2,
                 }}
               >
-                <Text style={{ fontSize: 16, fontWeight: '700', color: '#0F172A', marginBottom: 4 }}>
+                <Text style={{ fontSize: 16, fontWeight: '500', color: '#0F172A', marginBottom: 4 }}>
                   {submittedPropertyInfo.title}
                 </Text>
                 <Text style={{ fontSize: 13, color: '#64748B', marginBottom: 6 }}>
                   📍 {submittedPropertyInfo.location}
                 </Text>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Text style={{ fontSize: 15, fontWeight: '700', color: '#2563EB' }}>
+                  <Text style={{ fontSize: 15, fontWeight: '500', color: '#2563EB' }}>
                     {submittedPropertyInfo.priceLabel}
                   </Text>
                   <View style={{ backgroundColor: '#FEF3C7', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 }}>
-                    <Text style={{ fontSize: 12, fontWeight: '700', color: '#D97706' }}>⏳ Under Admin Review</Text>
+                    <Text style={{ fontSize: 12, fontWeight: '500', color: '#D97706' }}>⏳ Under Admin Review</Text>
                   </View>
                 </View>
               </View>
@@ -3751,6 +3743,26 @@ export default function PostPropertyScreen() {
               style={styles.draftButton}
               activeOpacity={0.8}
               onPress={() => {
+                try {
+                  if (typeof window !== 'undefined' && window.localStorage) {
+                    const existingRaw = window.localStorage.getItem('seedha_property_drafts');
+                    const existing = existingRaw ? JSON.parse(existingRaw) : [];
+                    const draft = {
+                      id: `draft_${Date.now()}`,
+                      title: form.title?.trim() || form.propertyType || 'Untitled Property Draft',
+                      propertyType: form.propertyType || 'Property',
+                      listingType: (form as any).listingType || 'sell',
+                      locality: form.locality || form.city || 'Hyderabad',
+                      price: form.price || (form as any).rent || '',
+                      savedAt: new Date().toISOString(),
+                      form,
+                    };
+                    window.localStorage.setItem(
+                      'seedha_property_drafts',
+                      JSON.stringify([draft, ...existing])
+                    );
+                  }
+                } catch {}
                 pop();
               }}
             >
@@ -4049,15 +4061,17 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   sheetBackCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.04,
     shadowRadius: 3,
     elevation: 2,
   },
@@ -4066,7 +4080,7 @@ const styles = StyleSheet.create({
   },
   sheetHeaderTitle: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     lineHeight: 24,
   },
@@ -4126,7 +4140,7 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     fontSize: 21,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     marginTop: 18,
     lineHeight: 27,
@@ -4169,7 +4183,7 @@ const styles = StyleSheet.create({
   },
   optionTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   optionSubtitle: {
@@ -4196,7 +4210,7 @@ const styles = StyleSheet.create({
   },
   formHeaderTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   formHeaderSub: {
@@ -4206,7 +4220,7 @@ const styles = StyleSheet.create({
   },
   percentageText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   segmentBarRow: {
@@ -4385,7 +4399,7 @@ const styles = StyleSheet.create({
   },
   bhkTextSelected: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   twoColRow: {
     flexDirection: 'row',
@@ -4423,7 +4437,7 @@ const styles = StyleSheet.create({
   },
   furnishTextSelected: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   useLocationBtn: {
     flexDirection: 'row',
@@ -4444,7 +4458,7 @@ const styles = StyleSheet.create({
   },
   useLocationText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   mapLocationCard: {
@@ -4465,7 +4479,7 @@ const styles = StyleSheet.create({
   },
   mapCardText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 8,
     marginBottom: 12,
@@ -4478,7 +4492,7 @@ const styles = StyleSheet.create({
   },
   setPinBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   whiteSectionCard: {
@@ -4496,7 +4510,7 @@ const styles = StyleSheet.create({
   },
   sectionCardTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   sectionCardSub: {
@@ -4542,7 +4556,7 @@ const styles = StyleSheet.create({
   },
   optionPillTextSelected: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   amenitySectionCard: {
     backgroundColor: '#FFFFFF',
@@ -4585,7 +4599,7 @@ const styles = StyleSheet.create({
   },
   amenityTextSelected: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   addAmenitySection: {
     marginTop: 24,
@@ -4626,7 +4640,7 @@ const styles = StyleSheet.create({
   addAmenityBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   photosIntroText: {
     fontSize: 12,
@@ -4697,7 +4711,7 @@ const styles = StyleSheet.create({
   photoCoverText: {
     color: '#FFFFFF',
     fontSize: 9,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   ownerNoticeBox: {
     backgroundColor: '#E4E7F0',
@@ -4727,7 +4741,7 @@ const styles = StyleSheet.create({
   },
   purposeHeading: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 14,
     marginTop: 4,
@@ -4775,7 +4789,7 @@ const styles = StyleSheet.create({
   },
   purposeTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   purposeSub: {
@@ -4822,7 +4836,7 @@ const styles = StyleSheet.create({
   },
   previewTitleText: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 10,
   },
@@ -4833,7 +4847,7 @@ const styles = StyleSheet.create({
   },
   previewPriceText: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 10,
   },
@@ -4850,7 +4864,7 @@ const styles = StyleSheet.create({
   },
   allDetailsTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   allDetailsSub: {
@@ -4913,7 +4927,7 @@ const styles = StyleSheet.create({
   },
   draftButtonText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   continueButton: {
@@ -4930,7 +4944,7 @@ const styles = StyleSheet.create({
   },
   continueButtonText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   modalOverlay: {
@@ -4957,7 +4971,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   modalScroll: {
@@ -4981,7 +4995,7 @@ const styles = StyleSheet.create({
   },
   modalOptionTextSelected: {
     color: '#000000',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   submittedContainer: {
     flex: 1,
@@ -5004,7 +5018,7 @@ const styles = StyleSheet.create({
   },
   submittedTitle: {
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 20,
     textAlign: 'center',
@@ -5047,7 +5061,7 @@ const styles = StyleSheet.create({
   statusStepNumActive: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   statusStepCirclePending: {
     width: 30,
@@ -5060,14 +5074,14 @@ const styles = StyleSheet.create({
   statusStepNumPending: {
     color: '#64748B',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   statusStepTextCol: {
     flex: 1,
   },
   statusStepTitle: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   statusStepSub: {
@@ -5090,7 +5104,7 @@ const styles = StyleSheet.create({
   },
   submittedDoneBtnText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   occupancyGrid: {
@@ -5147,7 +5161,7 @@ const styles = StyleSheet.create({
   },
   occupancyTitle: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     textAlign: 'center',
   },
@@ -5200,7 +5214,7 @@ const styles = StyleSheet.create({
   },
   roomTabPillTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   roomCard: {
     backgroundColor: '#FFFFFF',
@@ -5215,7 +5229,7 @@ const styles = StyleSheet.create({
   },
   roomCardTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   roomCardSub: {
@@ -5293,7 +5307,7 @@ const styles = StyleSheet.create({
   },
   facilitiesCardTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 12,
   },
@@ -5367,7 +5381,7 @@ const styles = StyleSheet.create({
   },
   mapModalTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   mapModalSubtitle: {
@@ -5405,7 +5419,7 @@ const styles = StyleSheet.create({
   },
   mapSectionLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#4B5563',
     marginBottom: 6,
     textTransform: 'uppercase',
@@ -5436,7 +5450,7 @@ const styles = StyleSheet.create({
   },
   localityChipTextSelected: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   mapViewWrapper: {
     position: 'relative',
@@ -5482,7 +5496,7 @@ const styles = StyleSheet.create({
   },
   mapGpsFloatingText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   nudgeContainer: {
@@ -5495,7 +5509,7 @@ const styles = StyleSheet.create({
   },
   nudgeLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#6B7280',
     marginBottom: 6,
     textTransform: 'uppercase',
@@ -5516,7 +5530,7 @@ const styles = StyleSheet.create({
   },
   nudgeBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#374151',
   },
   selectedLocationCard: {
@@ -5542,7 +5556,7 @@ const styles = StyleSheet.create({
   },
   selectedLocalityName: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#15803D',
   },
   selectedStateText: {
@@ -5559,7 +5573,7 @@ const styles = StyleSheet.create({
   coordsBadgeText: {
     fontSize: 11,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#15803D',
   },
   selectedLandmarkText: {
@@ -5590,7 +5604,7 @@ const styles = StyleSheet.create({
   },
   confirmPinBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

@@ -7,13 +7,17 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 var PropertiesService_1;
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, Logger, Optional } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service.js';
 import { mockDb } from '../../common/mock-db.js';
 import { PropertyStatusEnum } from '../../common/constants.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { EventsGateway } from '../events/events.gateway.js';
+import { RedisService } from '../redis/redis.service.js';
 export const SERVICEABLE_LOCALITIES = [
     { locality: 'Madhapur', city: 'Hyderabad', pincode: '500081', lat: 17.4483, lng: 78.3915 },
     { locality: 'Gachibowli', city: 'Hyderabad', pincode: '500032', lat: 17.4401, lng: 78.3489 },
@@ -42,13 +46,27 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
     prisma;
     cloudinaryService;
     eventsGateway;
+    redisService;
     logger = new Logger(PropertiesService_1.name);
-    constructor(prisma, cloudinaryService, eventsGateway) {
+    constructor(prisma, cloudinaryService, eventsGateway, redisService) {
         this.prisma = prisma;
         this.cloudinaryService = cloudinaryService;
         this.eventsGateway = eventsGateway;
+        this.redisService = redisService;
+    }
+    async invalidatePropertyCache() {
+        if (this.redisService) {
+            await this.redisService.delByPrefix('props:');
+        }
     }
     async findAll(query) {
+        const cacheKey = `props:list:${JSON.stringify(query || {})}`;
+        if (this.redisService) {
+            const cached = await this.redisService.getJson(cacheKey);
+            if (cached) {
+                return cached;
+            }
+        }
         try {
             let typeWhere = {};
             if (query.type) {
@@ -121,7 +139,7 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
                     dbProps = await Promise.race([
                         this.prisma.property.findMany({
                             where: {
-                                status: 'PUBLISHED',
+                                status: { in: ['PUBLISHED', 'APPROVED'] },
                                 ...typeWhere,
                                 ...(query.city ? { city: { contains: query.city, mode: 'insensitive' } } : {}),
                                 ...(query.location ? { location: { contains: query.location, mode: 'insensitive' } } : {}),
@@ -131,6 +149,11 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
                                 ...(query.minPrice !== undefined ? { price: { gte: Number(query.minPrice) } } : {}),
                                 ...(query.maxPrice !== undefined ? { price: { lte: Number(query.maxPrice) } } : {}),
                             },
+                            orderBy: [
+                                { publishedAt: 'desc' },
+                                { updatedAt: 'desc' },
+                                { createdAt: 'desc' },
+                            ],
                         }),
                         new Promise((_, reject) => setTimeout(() => reject(new Error('Prisma timeout')), 8000)),
                     ]);
@@ -251,7 +274,14 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
                     ...(isFlatmate ? { roomType: roomT } : {}),
                 };
             });
-            results.sort((a, b) => a.distanceKm - b.distanceKm);
+            results.sort((a, b) => {
+                if (a.distanceKm !== b.distanceKm) {
+                    return a.distanceKm - b.distanceKm;
+                }
+                const tA = new Date(a.publishedAt || a.verifiedAt || a.updatedAt || a.createdAt || 0).getTime();
+                const tB = new Date(b.publishedAt || b.verifiedAt || b.updatedAt || b.createdAt || 0).getTime();
+                return tB - tA;
+            });
             let finalProps = results;
             let activeRadiusUsed = requestedRadius;
             if (requestedRadius < 9999) {
@@ -272,12 +302,17 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
                     finalProps = radiusMatched.length > 0 ? radiusMatched : results;
                 }
             }
-            return {
+            const resultPayload = {
                 total: finalProps.length,
                 radiusUsedKm: activeRadiusUsed,
                 properties: finalProps,
                 data: finalProps,
             };
+            if (this.redisService) {
+                const ttl = Number(process.env.CACHE_TTL_SECONDS || 60);
+                await this.redisService.setJson(cacheKey, resultPayload, ttl);
+            }
+            return resultPayload;
         }
         catch (err) {
             this.logger.error(`Error in findAll: ${err.message}`);
@@ -320,15 +355,28 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
         };
     }
     async findOne(id) {
+        const cacheKey = `props:item:${id}`;
+        if (this.redisService) {
+            const cached = await this.redisService.getJson(cacheKey);
+            if (cached)
+                return cached;
+        }
         try {
             const prop = await this.prisma.property.findUnique({ where: { id } });
-            if (prop)
+            if (prop) {
+                if (this.redisService) {
+                    await this.redisService.setJson(cacheKey, prop, 120);
+                }
                 return prop;
+            }
         }
         catch { }
         const mockProp = mockDb.properties.find((p) => p.id === id);
         if (!mockProp) {
             throw new NotFoundException(`Property with ID ${id} not found`);
+        }
+        if (this.redisService) {
+            await this.redisService.setJson(cacheKey, mockProp, 120);
         }
         return mockProp;
     }
@@ -378,6 +426,7 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
                 this.logger.warn(`Prisma delete sync: ${err.message}`);
             }
         }
+        await this.invalidatePropertyCache();
         return {
             success: true,
             message: 'Property and associated Cloudinary images removed successfully',
@@ -399,6 +448,7 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
             prop.images = prop.images.filter((img) => !img.includes(publicId));
         }
         mockDb.saveToDisk();
+        await this.invalidatePropertyCache();
         return {
             success: true,
             message: 'Property image deleted from Cloudinary successfully',
@@ -554,6 +604,7 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
                 this.logger.warn(`Prisma create sync fallback: ${err.message}`);
             }
         }
+        await this.invalidatePropertyCache();
         if (this.eventsGateway) {
             try {
                 this.eventsGateway.emitPropertyCreated(newProperty);
@@ -628,9 +679,11 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
 };
 PropertiesService = PropertiesService_1 = __decorate([
     Injectable(),
+    __param(3, Optional()),
     __metadata("design:paramtypes", [PrismaService,
         CloudinaryService,
-        EventsGateway])
+        EventsGateway,
+        RedisService])
 ], PropertiesService);
 export { PropertiesService };
 //# sourceMappingURL=properties.service.js.map

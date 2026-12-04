@@ -95,8 +95,138 @@ const savedRentalHomes = [
 ];
 
 export default function OwnerVerificationScreen() {
-  const { pop, push, currentScreen } = useApp();
+  const { pop, push, currentScreen, user } = useApp();
   const insets = useSafeAreaInsets();
+  const [checkingAccess, setCheckingAccess] = useState(true);
+  const [hasPaidAccess, setHasPaidAccess] = useState(false);
+  const [gateFee, setGateFee] = useState(499);
+  const [isPayingGate, setIsPayingGate] = useState(false);
+  const [gateError, setGateError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    api.ownerBackground.checkAccess()
+      .then((res) => {
+        if (!mounted) return;
+        setGateFee(res?.fee || 499);
+        setHasPaidAccess(Boolean(res?.paid));
+      })
+      .catch(() => {
+        if (mounted) setHasPaidAccess(false);
+      })
+      .finally(() => {
+        if (mounted) setCheckingAccess(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleGatePayNow = async () => {
+    if (isPayingGate) return;
+    setIsPayingGate(true);
+    setGateError(null);
+    let createdOrderId = '';
+    try {
+      const [config, orderRes] = await Promise.all([
+        api.payments.getConfig(),
+        api.payments.createOrder({
+          amount: gateFee,
+          purpose: 'verify_owner',
+          customerName: user?.name || 'Seedha User',
+          customerPhone: user?.phone || '',
+          customerEmail: user?.email || '',
+        }),
+      ]);
+      createdOrderId = orderRes?.orderId || orderRes?.id || '';
+      const keyId = config?.keyId || orderRes?.keyId || '';
+
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        const loadRazorpay = () =>
+          new Promise<boolean>((resolve) => {
+            if ((window as any).Razorpay) return resolve(true);
+            const script = document.createElement('script');
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.body.appendChild(script);
+          });
+
+        const loaded = await loadRazorpay();
+        if (!loaded || !(window as any).Razorpay) {
+          throw new Error('Unable to load Razorpay checkout. Please try again.');
+        }
+
+        await new Promise<void>((resolve, reject) => {
+          const rzp = new (window as any).Razorpay({
+            key: keyId,
+            amount: gateFee * 100,
+            currency: 'INR',
+            name: 'Seedha Properties',
+            description: 'Verify Owner Application Fee',
+            ...(createdOrderId && !createdOrderId.startsWith('order_mock') ? { order_id: createdOrderId } : {}),
+            prefill: {
+              name: user?.name || '',
+              email: user?.email || '',
+              contact: user?.phone || '',
+            },
+            theme: { color: '#000000' },
+            handler: async (response: any) => {
+              try {
+                await api.payments.verify({
+                  orderId: response.razorpay_order_id || createdOrderId,
+                  paymentTxnId: response.razorpay_payment_id,
+                  signature: response.razorpay_signature,
+                  gateway: 'RAZORPAY',
+                  amount: gateFee,
+                  purpose: 'verify_owner',
+                  customerName: user?.name || '',
+                  customerPhone: user?.phone || '',
+                  customerEmail: user?.email || '',
+                  status: 'SUCCESS',
+                });
+                setHasPaidAccess(true);
+                resolve();
+              } catch (err) {
+                reject(err);
+              }
+            },
+            modal: {
+              ondismiss: async () => {
+                await api.payments.cancel({
+                  orderId: createdOrderId,
+                  amount: gateFee,
+                  purpose: 'verify_owner',
+                  customerName: user?.name || '',
+                  customerPhone: user?.phone || '',
+                  failureReason: 'User cancelled Razorpay checkout',
+                }).catch(() => {});
+                reject(new Error('Payment was cancelled. Please complete payment to access Verify Owner.'));
+              },
+            },
+          });
+          rzp.on('payment.failed', async (resp: any) => {
+            await api.payments.cancel({
+              orderId: createdOrderId,
+              amount: gateFee,
+              purpose: 'verify_owner',
+              customerName: user?.name || '',
+              customerPhone: user?.phone || '',
+              failureReason: resp?.error?.description || 'Payment failed',
+            }).catch(() => {});
+            reject(new Error(resp?.error?.description || 'Payment failed. Please try again.'));
+          });
+          rzp.open();
+        });
+      } else {
+        throw new Error('Native Razorpay SDK is not installed. Please complete payment on Web or use the in-app checkout.');
+      }
+    } catch (err: any) {
+      setGateError(err?.message || 'Payment failed or cancelled. Verify Owner remains locked.');
+    } finally {
+      setIsPayingGate(false);
+    }
+  };
   const prepopulated = currentScreen?.params?.property as any;
   const fromBookVisit = Boolean(currentScreen?.params?.fromBookVisit);
   const isPgFlow =
@@ -293,6 +423,84 @@ export default function OwnerVerificationScreen() {
   // ─────────────────────────────────────────────────────────────
   // STEP 1: Select Home / Intro matching media_1794667987270_77a62438.jpg
   // ─────────────────────────────────────────────────────────────
+  if (checkingAccess) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color="#0F172A" />
+          <Text style={{ marginTop: 12, fontSize: 14, color: '#64748B' }}>
+            Checking Verify Owner access...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!hasPaidAccess) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={[styles.customHeader, { paddingTop: Math.max(insets.top, 12) }]}>
+          <TouchableOpacity
+            style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}
+            onPress={pop}
+            activeOpacity={0.75}
+          >
+            <ChevronLeft size={20} color="#0F172A" strokeWidth={2.2} />
+          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.customHeaderTitle}>Verify Owner Payment</Text>
+            <Text style={styles.customHeaderSubtitle}>One-time verification fee</Text>
+          </View>
+        </View>
+
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 16, padding: 18, borderWidth: 1, borderColor: '#E2E8F0' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <ShieldCheck size={22} color="#0F172A" />
+              <Text style={{ fontSize: 16, fontWeight: '500', color: '#0F172A' }}>
+                Verify Owner Application
+              </Text>
+            </View>
+            <Text style={{ fontSize: 13, color: '#64748B', lineHeight: 20, marginBottom: 14 }}>
+              Complete the one-time verification payment to unlock and submit your Verify Owner application. We verify ownership records, legal clearances, and property details.
+            </Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
+              <Text style={{ fontSize: 14, color: '#475569' }}>Applicable Fee (incl. GST)</Text>
+              <Text style={{ fontSize: 18, fontWeight: '500', color: '#0F172A' }}>₹{gateFee}</Text>
+            </View>
+          </View>
+
+          {gateError && (
+            <View style={{ backgroundColor: '#FEF2F2', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#FECACA' }}>
+              <Text style={{ fontSize: 13, color: '#DC2626' }}>{gateError}</Text>
+            </View>
+          )}
+
+          <TouchableOpacity
+            style={{
+              backgroundColor: '#000000',
+              borderRadius: 14,
+              paddingVertical: 15,
+              alignItems: 'center',
+              opacity: isPayingGate ? 0.7 : 1,
+            }}
+            onPress={handleGatePayNow}
+            disabled={isPayingGate}
+            activeOpacity={0.85}
+          >
+            {isPayingGate ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '500' }}>
+                Pay Now ₹{gateFee}
+              </Text>
+            )}
+          </TouchableOpacity>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   if (step === 'selectHome') {
     return (
       <SafeAreaView style={styles.container}>
@@ -2285,7 +2493,7 @@ const styles = StyleSheet.create({
   blackNumberStepCircleText: {
     color: '#FFFFFF',
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   ownershipStepConnectingLine: {
     width: 1.5,
@@ -2300,7 +2508,7 @@ const styles = StyleSheet.create({
   },
   ownershipStepYear: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   ownershipStepDesc: {
@@ -2324,7 +2532,7 @@ const styles = StyleSheet.create({
   },
   priceHistoryMainLabel: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   priceHistorySubLabel: {
@@ -2334,17 +2542,17 @@ const styles = StyleSheet.create({
   },
   priceHistoryMainVal: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   priceHistoryPrevVal: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#4B5563',
   },
   priceHistoryTimesVal: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
 
@@ -2376,7 +2584,7 @@ const styles = StyleSheet.create({
   },
   trustScoreNumber: {
     fontSize: 22,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   trustScoreInfoCol: {
@@ -2390,7 +2598,7 @@ const styles = StyleSheet.create({
   },
   trustScoreRating: {
     fontSize: 19,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     marginVertical: 2,
   },
@@ -2426,7 +2634,7 @@ const styles = StyleSheet.create({
   },
   reportTabBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#4B5563',
   },
   reportTabBtnTextActive: {
@@ -2440,7 +2648,7 @@ const styles = StyleSheet.create({
   },
   verifiedGreenBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#16A34A',
   },
   ownerProfileCardWhite: {
@@ -2469,7 +2677,7 @@ const styles = StyleSheet.create({
   },
   ownerProfileName: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   ownerProfileSub: {
@@ -2488,7 +2696,7 @@ const styles = StyleSheet.create({
   },
   ownerVerifiedPillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#16A34A',
   },
   reportWhiteCard: {
@@ -2511,7 +2719,7 @@ const styles = StyleSheet.create({
   },
   reportCardSectionTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   reportCheckRow: {
@@ -2527,7 +2735,7 @@ const styles = StyleSheet.create({
   },
   reportCheckTitle: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   reportCheckDesc: {
@@ -2556,7 +2764,7 @@ const styles = StyleSheet.create({
   },
   statMetricVal: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   statMetricLabel: {
@@ -2633,7 +2841,7 @@ const styles = StyleSheet.create({
   downloadReportBlackBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
 
@@ -2660,7 +2868,7 @@ const styles = StyleSheet.create({
   },
   completedBannerTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   completedBannerSub: {
@@ -2682,7 +2890,7 @@ const styles = StyleSheet.create({
   },
   summaryBoxTitle: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 12,
   },
@@ -2712,7 +2920,7 @@ const styles = StyleSheet.create({
   viewFullReportBlackBtnText: {
     color: '#FFFFFF',
     fontSize: 15.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   legalFootnoteRow: {
     flexDirection: 'row',
@@ -2742,7 +2950,7 @@ const styles = StyleSheet.create({
   },
   heroExpectedDateText: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     marginBottom: 14,
   },
@@ -2778,7 +2986,7 @@ const styles = StyleSheet.create({
   },
   inProgressCardTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 18,
   },
@@ -2816,7 +3024,7 @@ const styles = StyleSheet.create({
   },
   progressCircleNumber: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#9CA3AF',
   },
   progressTimelineLine: {
@@ -2831,7 +3039,7 @@ const styles = StyleSheet.create({
   },
   progressItemTitle: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   progressItemDesc: {
@@ -2842,13 +3050,13 @@ const styles = StyleSheet.create({
   },
   progressDoneText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#16A34A',
     marginTop: 4,
   },
   progressInProgressText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 4,
   },
@@ -2889,7 +3097,7 @@ const styles = StyleSheet.create({
   viewReportBtnText: {
     color: '#FFFFFF',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
 
@@ -2919,7 +3127,7 @@ const styles = StyleSheet.create({
   },
   verifiedSelectedPropertyTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   verifiedSelectedPropertyLoc: {
@@ -2929,7 +3137,7 @@ const styles = StyleSheet.create({
   },
   verifiedSelectedPropertyPrice: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 2,
   },
@@ -2947,7 +3155,7 @@ const styles = StyleSheet.create({
   },
   receiveCardTitle: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 14,
   },
@@ -2972,7 +3180,7 @@ const styles = StyleSheet.create({
   },
   receiveBlockHeading: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginLeft: 10,
   },
@@ -3000,7 +3208,7 @@ const styles = StyleSheet.create({
   },
   howItWorksCardTitle: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 14,
   },
@@ -3022,7 +3230,7 @@ const styles = StyleSheet.create({
   },
   howStepTitle: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   howStepSub: {
@@ -3057,7 +3265,7 @@ const styles = StyleSheet.create({
   },
   declaredHeaderTitle: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   declaredBadgeYellow: {
@@ -3068,7 +3276,7 @@ const styles = StyleSheet.create({
   },
   declaredBadgeText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#D97706',
   },
   declaredSubNotice: {
@@ -3112,7 +3320,7 @@ const styles = StyleSheet.create({
   payVerifiedDetailsBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   container: {
@@ -3148,7 +3356,7 @@ const styles = StyleSheet.create({
   },
   customHeaderTitle: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   customHeaderSubtitle: {
@@ -3199,7 +3407,7 @@ const styles = StyleSheet.create({
   },
   heroDarkTitle: {
     fontSize: 19,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     lineHeight: 25,
     marginBottom: 8,
@@ -3211,7 +3419,7 @@ const styles = StyleSheet.create({
   },
   selectionQuestionTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 12,
   },
@@ -3251,7 +3459,7 @@ const styles = StyleSheet.create({
   },
   homeOptionTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   homeOptionSubtitle: {
@@ -3305,13 +3513,13 @@ const styles = StyleSheet.create({
   },
   continueBlackBtnText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   // Step 1B: Saved Rental Home List Styles matching media_1794669292780_beb16492.jpg
   chooseSavedHomeHeading: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginHorizontal: 16,
     marginTop: 14,
@@ -3344,7 +3552,7 @@ const styles = StyleSheet.create({
   },
   savedRentalTitle: {
     fontSize: 15.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   savedRentalLocationRow: {
@@ -3358,7 +3566,7 @@ const styles = StyleSheet.create({
   },
   savedRentalPrice: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 3,
   },
@@ -3382,7 +3590,7 @@ const styles = StyleSheet.create({
   continuePaymentRoundBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   // Form Screen Styles
   formSectionCard: {
@@ -3398,7 +3606,7 @@ const styles = StyleSheet.create({
   },
   formCardHeading: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 12,
   },
@@ -3429,7 +3637,7 @@ const styles = StyleSheet.create({
   },
   typePillText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#4B5563',
   },
   typePillTextActive: {
@@ -3502,7 +3710,7 @@ const styles = StyleSheet.create({
   },
   addPhotoText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 4,
   },
@@ -3537,7 +3745,7 @@ const styles = StyleSheet.create({
   continuePaymentBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   continuePaymentNotice: {
     fontSize: 11,
@@ -3565,7 +3773,7 @@ const styles = StyleSheet.create({
   },
   verifyingPropertyType: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 4,
   },
@@ -3580,7 +3788,7 @@ const styles = StyleSheet.create({
     color: '#4B5563',
   },
   verifyingOwnerBold: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   verifyingCardDivider: {
@@ -3660,12 +3868,12 @@ const styles = StyleSheet.create({
   },
   totalPriceLabel: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   totalPriceValue: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   paymentStickyBottomBar: {
@@ -3695,7 +3903,7 @@ const styles = StyleSheet.create({
   payRequestReportBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   payRequestNotice: {
     fontSize: 11.5,
@@ -3718,7 +3926,7 @@ const styles = StyleSheet.create({
   },
   cardHeading: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 10,
   },
@@ -3731,7 +3939,7 @@ const styles = StyleSheet.create({
   },
   verifiedBannerTitle: {
     fontSize: 17,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
     marginTop: 8,
     textAlign: 'center',
@@ -3753,13 +3961,13 @@ const styles = StyleSheet.create({
   },
   checkTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   checkStatusText: {
     fontSize: 11,
     color: colors.secondary,
-    fontWeight: '600',
+    fontWeight: '500',
     marginTop: 2,
   },
   divider: {
@@ -3784,7 +3992,7 @@ const styles = StyleSheet.create({
   downloadBtnText: {
     color: colors.textWhite,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   secondaryBtn: {
     alignItems: 'center',
@@ -3794,7 +4002,7 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     color: colors.textSecondary,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   /* ── Get Verified Details Payment Bottom Sheet Modal ── */
   paySheetBackdrop: {
@@ -3822,7 +4030,7 @@ const styles = StyleSheet.create({
   },
   paySheetTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     letterSpacing: -0.2,
   },
@@ -3918,7 +4126,7 @@ const styles = StyleSheet.create({
   paySheetTotalAmount: {
     fontSize: 16,
     color: '#0F172A',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   paySheetSubmitBtn: {
     flexDirection: 'row',
@@ -3932,7 +4140,7 @@ const styles = StyleSheet.create({
   },
   paySheetSubmitBtnText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   paySheetFooterNote: {
@@ -3953,7 +4161,7 @@ const styles = StyleSheet.create({
   },
   proceedBookVisitBtnText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
 });

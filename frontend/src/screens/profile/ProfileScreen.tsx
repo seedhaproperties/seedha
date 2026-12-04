@@ -166,7 +166,7 @@ export default function ProfileScreen() {
                   />
                 ) : (
                   <View style={[styles.avatarImage, { backgroundColor: '#1E293B', justifyContent: 'center', alignItems: 'center' }]}>
-                    <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '700' }}>
+                    <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '500' }}>
                       {(displayName && displayName.trim().charAt(0).toUpperCase()) || 'U'}
                     </Text>
                   </View>
@@ -210,7 +210,7 @@ export default function ProfileScreen() {
               onPress={() => requireAuth(undefined, { name: 'profile' }, 'Profile')}
               activeOpacity={0.8}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '700' }}>Log In</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '500' }}>Log In</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -417,22 +417,6 @@ export default function ProfileScreen() {
             <View style={styles.menuTextContainer}>
               <Text style={styles.menuItemTitle}>Privacy & Security</Text>
               <Text style={styles.menuItemSub}>2FA, active sessions & data</Text>
-            </View>
-            <ChevronRight size={16} color="#CBD5E1" strokeWidth={2} />
-          </TouchableOpacity>
-
-          {/* Admin Operations Portal (Accessible for staff/admin) */}
-          <TouchableOpacity
-            style={styles.menuCard}
-            onPress={() => push({ name: 'adminPortal' })}
-            activeOpacity={0.75}
-          >
-            <View style={[styles.iconWrapper, { backgroundColor: '#FEF3C7' }]}>
-              <ShieldCheck size={21} color="#B45309" strokeWidth={2.2} />
-            </View>
-            <View style={styles.menuTextContainer}>
-              <Text style={[styles.menuItemTitle, { color: '#92400E' }]}>Admin Operations Portal</Text>
-              <Text style={styles.menuItemSub}>Review queues & verification desk</Text>
             </View>
             <ChevronRight size={16} color="#CBD5E1" strokeWidth={2} />
           </TouchableOpacity>
@@ -673,7 +657,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F5F9',
+    backgroundColor: '#ECEEF5',
   },
   header: {
     backgroundColor: '#0B0C0E',
@@ -705,7 +689,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: -0.2,
   },
@@ -752,7 +736,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: -0.3,
   },
@@ -765,7 +749,7 @@ const styles = StyleSheet.create({
   },
   roleBadgeText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#CBD5E1',
     letterSpacing: 0.5,
   },
@@ -783,7 +767,7 @@ const styles = StyleSheet.create({
   },
   brandYellow: {
     color: '#FACC15',
-    fontWeight: '800',
+    fontWeight: '500',
   },
   editButton: {
     width: 36,
@@ -806,15 +790,15 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#111827',
     marginBottom: 12,
     letterSpacing: -0.2,
   },
   menuCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 14,
     marginBottom: 10,
@@ -826,7 +810,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
     borderWidth: 1,
-    borderColor: '#EDF2F7',
+    borderColor: '#E5E7EB',
   },
   iconWrapper: {
     width: 44,
@@ -841,8 +825,8 @@ const styles = StyleSheet.create({
   },
   menuItemTitle: {
     fontSize: 15,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontWeight: '500',
+    color: '#111827',
     letterSpacing: -0.2,
   },
   menuItemSub: {
@@ -860,7 +844,7 @@ const styles = StyleSheet.create({
   },
   counterText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
   activeServiceBadge: {
@@ -872,23 +856,23 @@ const styles = StyleSheet.create({
   },
   activeServiceText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#334155',
   },
   logoutButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 14,
+    height: 48,
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
     marginTop: 6,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E5E7EB',
   },
   logoutText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
     marginLeft: 8,
   },
@@ -918,7 +902,7 @@ const styles = StyleSheet.create({
   },
   editCountsBtnText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#2563EB',
   },
   modalOverlay: {
@@ -951,7 +935,7 @@ const styles = StyleSheet.create({
   },
   modalHeaderTitle: {
     fontSize: 17,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#0F172A',
   },
   modalHeaderSub: {
@@ -993,7 +977,7 @@ const styles = StyleSheet.create({
   },
   countItemTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   countItemSub: {
@@ -1022,7 +1006,7 @@ const styles = StyleSheet.create({
     height: 32,
     textAlign: 'center',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     padding: 0,
   },
@@ -1044,7 +1028,7 @@ const styles = StyleSheet.create({
   },
   resetDefaultText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   saveCountsBtn: {
@@ -1058,7 +1042,7 @@ const styles = StyleSheet.create({
   },
   saveCountsBtnText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

@@ -17,6 +17,14 @@ let AppController = class AppController {
     getHello() {
         return this.appService.getHello();
     }
+    getHealth() {
+        return {
+            status: 'ok',
+            uptime: Math.floor(process.uptime()),
+            timestamp: new Date().toISOString(),
+            service: 'Seedha Properties Backend',
+        };
+    }
 };
 __decorate([
     Get(),
@@ -24,6 +32,12 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", String)
 ], AppController.prototype, "getHello", null);
+__decorate([
+    Get(['health', 'api/v1/health']),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], AppController.prototype, "getHealth", null);
 AppController = __decorate([
     Controller(),
     __metadata("design:paramtypes", [AppService])

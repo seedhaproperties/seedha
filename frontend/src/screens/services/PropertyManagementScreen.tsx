@@ -768,28 +768,6 @@ export default function PropertyManagementScreen() {
             Agreement updates will be sent to this phone number and email.
           </Text>
         </View>
-
-        {/* 4. Full permanent address */}
-        <Text style={[styles.fieldSectionLabel, { marginTop: 4 }]}>Full permanent address</Text>
-        <TextInput
-          style={styles.whiteInputBox}
-          placeholder="House no., street, area, city"
-          placeholderTextColor="#9CA3AF"
-          value={permanentAddress}
-          onChangeText={setPermanentAddress}
-        />
-
-        {/* 5. PIN code */}
-        <Text style={styles.fieldSectionLabel}>PIN code</Text>
-        <TextInput
-          style={styles.whiteInputBox}
-          placeholder="6 digits"
-          placeholderTextColor="#9CA3AF"
-          keyboardType="numeric"
-          maxLength={6}
-          value={ownerPincode}
-          onChangeText={setOwnerPincode}
-        />
       </ScrollView>
 
       {/* Sticky Bottom Bar */}
@@ -1179,7 +1157,7 @@ const styles = StyleSheet.create({
   },
   successScreenTitle: {
     fontSize: 23,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#111827',
     textAlign: 'center',
     marginBottom: 12,
@@ -1214,7 +1192,7 @@ const styles = StyleSheet.create({
   },
   successInfoCardValue: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   successInfoCardDivider: {
@@ -1238,7 +1216,7 @@ const styles = StyleSheet.create({
   successBackBlackBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
 
@@ -1282,7 +1260,7 @@ const styles = StyleSheet.create({
   mosaicCountPillText: {
     color: '#FFFFFF',
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   mosaicRightCol: {
     flex: 1,
@@ -1308,7 +1286,7 @@ const styles = StyleSheet.create({
   mosaicOverlayText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   reviewRow: {
     flexDirection: 'row',
@@ -1324,7 +1302,7 @@ const styles = StyleSheet.create({
   },
   reviewRowVal: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   reviewNoticeCard: {
@@ -1359,7 +1337,7 @@ const styles = StyleSheet.create({
   requestCallBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
 
@@ -1400,7 +1378,7 @@ const styles = StyleSheet.create({
   },
   serviceChoiceTitle: {
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   serviceChoiceSubtitle: {
@@ -1457,7 +1435,7 @@ const styles = StyleSheet.create({
   },
   pmCustomHeaderTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   pmCustomHeaderSubtitle: {
@@ -1507,7 +1485,7 @@ const styles = StyleSheet.create({
   },
   pmHeroMainTitle: {
     fontSize: 22,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#FFFFFF',
     lineHeight: 28,
   },
@@ -1518,7 +1496,7 @@ const styles = StyleSheet.create({
   },
   pmSectionHeading: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
     marginHorizontal: 16,
     marginTop: 18,
@@ -1553,7 +1531,7 @@ const styles = StyleSheet.create({
   },
   pmFeatureTitle: {
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   pmFeatureSubtitle: {
@@ -1588,12 +1566,12 @@ const styles = StyleSheet.create({
   pmEntireDetailsBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   // Form Screen Styles
   formMainHeading: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 12,
   },
@@ -1645,7 +1623,7 @@ const styles = StyleSheet.create({
     color: '#4B5563',
   },
   typeSelectCardTextActive: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   whiteInputBox: {
@@ -1697,7 +1675,7 @@ const styles = StyleSheet.create({
   },
   photosCountBadgeText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#111827',
   },
   uploadPhotosDashedContainer: {
@@ -1720,7 +1698,7 @@ const styles = StyleSheet.create({
   },
   uploadPhotosBtnTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginTop: 10,
   },
@@ -1766,7 +1744,7 @@ const styles = StyleSheet.create({
   photoCoverBadgeSmallText: {
     color: '#FFFFFF',
     fontSize: 8,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   formContinueBtn: {
     backgroundColor: '#000000',
@@ -1785,7 +1763,7 @@ const styles = StyleSheet.create({
   formContinueBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   // Success Workflow Styles
   successScroll: {
@@ -1804,7 +1782,7 @@ const styles = StyleSheet.create({
   },
   successTitle: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 6,
   },
@@ -1829,7 +1807,7 @@ const styles = StyleSheet.create({
   },
   timelineHeading: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
     marginBottom: 14,
   },
@@ -1860,7 +1838,7 @@ const styles = StyleSheet.create({
   },
   timelineStepTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#111827',
   },
   timelineStepDesc: {
@@ -1879,6 +1857,6 @@ const styles = StyleSheet.create({
   returnHomeBtnText: {
     color: '#FFFFFF',
     fontSize: 15.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

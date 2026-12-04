@@ -75,11 +75,8 @@ export default function PropertyDetailScreen() {
   // Detect the exact flow (pg, commercial, buy, rent, flatmates)
   const explicitFlow = currentScreen?.params?.flow as string | undefined;
 
-  // PG / Hostel flow detection
-  const isPg =
-    explicitFlow === 'pg' ||
-    Boolean((property as any)?.pgCategory) ||
-    Boolean(property?.id && property.id.startsWith('pg-'));
+  // PG / Hostel feature removed
+  const isPg = false;
 
   // Commercial flow detection
   const isCommercial =
@@ -1933,12 +1930,14 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   floatingCircleBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.12,
@@ -1987,7 +1986,7 @@ const styles = StyleSheet.create({
   counterBadgeText: {
     color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
   },
 
   /* ── Main Content Body ── */
@@ -2008,7 +2007,7 @@ const styles = StyleSheet.create({
   },
   propertyTitle: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#0F172A',
     letterSpacing: -0.3,
     flex: 1,
@@ -2025,7 +2024,7 @@ const styles = StyleSheet.create({
   },
   verifiedBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#059669',
   },
   locationRow: {
@@ -2045,7 +2044,7 @@ const styles = StyleSheet.create({
   },
   priceText: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#0F172A',
   },
   emiText: {
@@ -2071,7 +2070,7 @@ const styles = StyleSheet.create({
   },
   overviewText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
 
@@ -2081,7 +2080,7 @@ const styles = StyleSheet.create({
   },
   sectionHeaderTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 10,
     letterSpacing: -0.1,
@@ -2105,7 +2104,7 @@ const styles = StyleSheet.create({
   },
   specVal: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
 
@@ -2131,7 +2130,7 @@ const styles = StyleSheet.create({
   },
   accordionHeaderTitle: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   accordionBody: {
@@ -2154,7 +2153,7 @@ const styles = StyleSheet.create({
   },
   tableValue: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
 
@@ -2200,7 +2199,7 @@ const styles = StyleSheet.create({
   },
   declarationTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   declarationBadge: {
@@ -2241,7 +2240,7 @@ const styles = StyleSheet.create({
   },
   declarationValue: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     textAlign: 'right',
   },
@@ -2255,7 +2254,7 @@ const styles = StyleSheet.create({
   },
   ownerCardTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 12,
   },
@@ -2275,7 +2274,7 @@ const styles = StyleSheet.create({
   },
   ownerNameText: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 3,
   },
@@ -2303,7 +2302,7 @@ const styles = StyleSheet.create({
   viewDetailsBtnText: {
     color: '#FFFFFF',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   rentCallIconBtn: {
     width: 44,
@@ -2346,7 +2345,7 @@ const styles = StyleSheet.create({
   },
   verifiedBannerTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     lineHeight: 20,
     letterSpacing: -0.2,
@@ -2363,7 +2362,7 @@ const styles = StyleSheet.create({
   },
   pgRoomPricingHeading: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#334155',
     marginBottom: 10,
   },
@@ -2383,7 +2382,7 @@ const styles = StyleSheet.create({
   },
   pgSharingTabText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   pgSharingTabTextActive: {
@@ -2403,7 +2402,7 @@ const styles = StyleSheet.create({
   },
   pgPlanTitle: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   pgPlanSub: {
@@ -2413,7 +2412,7 @@ const styles = StyleSheet.create({
   },
   pgPlanRightPrice: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
   pgPlanMiniCardsRow: {
@@ -2434,7 +2433,7 @@ const styles = StyleSheet.create({
   },
   pgPlanMiniValue: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
   },
 
@@ -2536,15 +2535,15 @@ const styles = StyleSheet.create({
   flatmateViewBtn: {
     paddingVertical: 2,
     paddingHorizontal: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#000000',
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#000000',
   },
   flatmateViewBtnText: {
     fontFamily: 'PlusJakartaSans-Medium',
     fontSize: 11,
-    color: '#334155',
+    color: '#FFFFFF',
   },
   flatmateOccupation: {
     fontFamily: 'PlusJakartaSans-Regular',
@@ -2632,48 +2631,50 @@ const styles = StyleSheet.create({
   },
   compareBtn: {
     flex: 1,
-    height: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    backgroundColor: '#F8FAFC',
-    gap: 6,
-  },
-  compareBtnText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#475569',
-  },
-  chatBtn: {
-    flex: 1,
-    height: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#0F172A',
-    gap: 6,
-    backgroundColor: '#FFFFFF',
-  },
-  chatBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#0F172A',
-  },
-  bookVisitBtn: {
     height: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 6,
+  },
+  compareBtnText: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#374151',
+  },
+  chatBtn: {
+    flex: 1,
+    height: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
+  },
+  chatBtnText: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#111827',
+  },
+  bookVisitBtn: {
+    height: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 16,
     backgroundColor: '#000000',
     gap: 8,
   },
   bookVisitBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 
@@ -2772,7 +2773,7 @@ const styles = StyleSheet.create({
   },
   modalHeaderTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     letterSpacing: -0.2,
   },
@@ -2799,7 +2800,7 @@ const styles = StyleSheet.create({
   },
   modalOwnerName: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0F172A',
     marginBottom: 3,
   },
@@ -2843,7 +2844,7 @@ const styles = StyleSheet.create({
   },
   contactFieldValue: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0F172A',
   },
   copyBtn: {
@@ -2866,6 +2867,6 @@ const styles = StyleSheet.create({
   chatWithOwnerBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
 });

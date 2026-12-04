@@ -239,13 +239,13 @@ const styles = StyleSheet.create({
   },
   welcomeTag: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 4,
   },
   mainTitle: {
     fontSize: 30,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
     letterSpacing: -0.5,
   },
@@ -281,16 +281,16 @@ const styles = StyleSheet.create({
   },
   segmentText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textMuted,
   },
   segmentTextActive: {
     color: colors.primary,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   inputLabel: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 8,
   },
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
   },
   forgotText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   loginButton: {
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
   },
   loginButtonText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textWhite,
   },
   ctaIcon: {
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   },
   socialButtonText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   bottomRow: {
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
   },
   createAccountText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   errorAlert: {

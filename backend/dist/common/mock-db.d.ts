@@ -226,6 +226,54 @@ export interface TeamMemberRecord {
     avgTurnaroundHrs: number;
     initials: string;
 }
+export interface ChatMessageRecord {
+    id: string;
+    conversationId: string;
+    senderId: string;
+    senderName: string;
+    senderType: 'USER' | 'OWNER' | 'ADMIN' | 'SYSTEM';
+    text: string;
+    imageUrl?: string | null;
+    isPaymentPrompt?: boolean;
+    paymentAmount?: number | null;
+    paymentStatus?: string | null;
+    paymentTxnId?: string | null;
+    createdAt: string;
+}
+export interface ChatConversationRecord {
+    id: string;
+    propertyId: string;
+    userId: string;
+    ownerName: string;
+    ownerPhone: string;
+    propertyTitle?: string;
+    isUnlocked?: boolean;
+    paidTxnId?: string;
+    messages: ChatMessageRecord[];
+    createdAt: string;
+    updatedAt: string;
+}
+export interface ChatUnlockRecord {
+    id: string;
+    propertyId: string;
+    userId: string;
+    amount: number;
+    gatewayTxnId: string;
+    purpose: string;
+    createdAt: string;
+}
+export interface NotificationRecord {
+    id: string;
+    userId?: string;
+    type: 'message' | 'visit' | 'property' | 'loan' | 'verified';
+    title: string;
+    body: string;
+    time: string;
+    unread: boolean;
+    screen?: string;
+    params?: any;
+    createdAt: string;
+}
 declare class InMemoryStore {
     private getPersistPaths;
     loadFromDisk(): void;
@@ -239,6 +287,10 @@ declare class InMemoryStore {
     homeLoanRequests: HomeLoanRecord[];
     rentalAgreementOrders: RentalAgreementRecord[];
     ownerBackgroundChecks: OwnerBackgroundRecord[];
+    chatConversations: ChatConversationRecord[];
+    chatUnlocks: ChatUnlockRecord[];
+    notifications: NotificationRecord[];
+    readNotificationIds: Record<string, string[]>;
     bankLoanOffers: BankLoanOfferRecord[];
 }
 export declare const mockDb: InMemoryStore;

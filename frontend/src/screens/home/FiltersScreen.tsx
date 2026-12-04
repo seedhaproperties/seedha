@@ -22,7 +22,7 @@ const LOCATIONS = [
 
 const BHK_OPTIONS = ['1 BHK', '2 BHK', '3 BHK', '4 BHK', '5+ BHK'];
 
-const PROPERTY_TYPES = ['Apartment', 'Villa', 'House', 'PG', 'Hostel'];
+const PROPERTY_TYPES = ['Apartment', 'Villa', 'House', 'Commercial'];
 
 const FURNISHING_OPTIONS = ['Unfurnished', 'Semi-Furnished', 'Fully Furnished'];
 
@@ -39,9 +39,6 @@ export default function FiltersScreen() {
 
   // Check if opened from Flatmates page
   const isFlatmatesScope = (currentScreen.params as any)?.scope === 'flatmates';
-
-  // Listing Mode toggle (For Sale vs For Rent — matching Image 1 Filters screen)
-  const [listingMode, setListingMode] = useState<'sale' | 'rent'>('rent');
 
   // Flatmates-specific Gender Preference state
   const [gender, setGender] = useState<GenderOption>(
@@ -198,46 +195,6 @@ export default function FiltersScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Top Listing Mode Switcher: For Sale | For Rent (Matching Image 1) ── */}
-        {!isFlatmatesScope && (
-          <View style={styles.listingModeRow}>
-            <TouchableOpacity
-              style={[
-                styles.listingModeBtn,
-                listingMode === 'sale' && styles.listingModeBtnActive,
-              ]}
-              onPress={() => setListingMode('sale')}
-              activeOpacity={0.85}
-            >
-              <Text
-                style={[
-                  styles.listingModeText,
-                  listingMode === 'sale' && styles.listingModeTextActive,
-                ]}
-              >
-                For Sale
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.listingModeBtn,
-                listingMode === 'rent' && styles.listingModeBtnActive,
-              ]}
-              onPress={() => setListingMode('rent')}
-              activeOpacity={0.85}
-            >
-              <Text
-                style={[
-                  styles.listingModeText,
-                  listingMode === 'rent' && styles.listingModeTextActive,
-                ]}
-              >
-                For Rent
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
         {/* ── Gender Preference Section (Visible for Flatmates) ── */}
         {isFlatmatesScope && (
           <View style={styles.genderSection}>
@@ -483,7 +440,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginLeft: 14,
     letterSpacing: -0.2,
@@ -511,7 +468,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 10,
     letterSpacing: -0.1,
@@ -527,7 +484,7 @@ const styles = StyleSheet.create({
   },
   budgetValue: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#0F172A',
   },
 
@@ -618,7 +575,7 @@ const styles = StyleSheet.create({
   },
   genderChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   /* ── Chips ── */
@@ -648,7 +605,7 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   helperText: {
     fontSize: 11,
@@ -682,7 +639,7 @@ const styles = StyleSheet.create({
   },
   cancelBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   viewResultsBtn: {
@@ -700,37 +657,7 @@ const styles = StyleSheet.create({
   },
   viewResultsBtnText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
-  },
-  listingModeRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 20,
-  },
-  listingModeBtn: {
-    flex: 1,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
-  },
-  listingModeBtnActive: {
-    backgroundColor: '#0A0A0A',
-  },
-  listingModeText: {
-    fontSize: 13.5,
-    fontWeight: '600',
-    color: '#475569',
-  },
-  listingModeTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '700',
   },
 });

@@ -9,7 +9,7 @@ export declare class CreatePaymentOrderDto {
 }
 export declare class VerifyPaymentDto {
     orderId: string;
-    paymentTxnId: string;
+    paymentTxnId?: string;
     signature?: string;
     amount: number;
     purpose: string;
@@ -18,4 +18,6 @@ export declare class VerifyPaymentDto {
     customerPhone: string;
     customerEmail?: string;
     gatewayMethod?: string;
+    status?: 'SUCCESS' | 'FAILED' | 'CANCELLED';
+    failureReason?: string;
 }

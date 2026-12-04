@@ -7,25 +7,31 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 var AdminService_1;
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger, Optional } from '@nestjs/common';
 import { mockDb } from '../../common/mock-db.js';
 import { ListingTypeEnum, PropertyStatusEnum } from '../../common/constants.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { EventsGateway } from '../events/events.gateway.js';
 import { FirebaseNotificationService } from '../firebase-notification/firebase-notification.service.js';
+import { RedisService } from '../redis/redis.service.js';
 let AdminService = AdminService_1 = class AdminService {
     prisma;
     cloudinaryService;
     eventsGateway;
     notificationService;
+    redisService;
     logger = new Logger(AdminService_1.name);
-    constructor(prisma, cloudinaryService, eventsGateway, notificationService) {
+    constructor(prisma, cloudinaryService, eventsGateway, notificationService, redisService) {
         this.prisma = prisma;
         this.cloudinaryService = cloudinaryService;
         this.eventsGateway = eventsGateway;
         this.notificationService = notificationService;
+        this.redisService = redisService;
     }
     async getOverview() {
         const totalUsers = mockDb.users.length;
@@ -329,6 +335,7 @@ let AdminService = AdminService_1 = class AdminService {
                 .sendPropertyStatusNotification(prop.ownerId, prop.title, 'APPROVED', undefined, prop.id)
                 .catch((e) => this.logger.warn(`Push notification notice: ${e?.message}`));
         }
+        await this.redisService?.delByPrefix('props:');
         return {
             message: `Property verified and successfully published to live listings!`,
             property: prop,
@@ -507,6 +514,7 @@ let AdminService = AdminService_1 = class AdminService {
                 .sendPropertyStatusNotification(prop.ownerId, prop.title, 'REJECTED', dto.reason, prop.id)
                 .catch((e) => this.logger.warn(`Push notification notice: ${e?.message}`));
         }
+        await this.redisService?.delByPrefix('props:');
         return {
             message: `Property listing rejected with notification sent to owner.`,
             property: prop,
@@ -1329,6 +1337,7 @@ let AdminService = AdminService_1 = class AdminService {
             }
         }
         mockDb.saveToDisk();
+        await this.redisService?.delByPrefix('props:');
         return {
             message: `Property "${removed.title}" successfully deleted from database and Cloudinary.`,
             id: removed.id,
@@ -1506,10 +1515,12 @@ let AdminService = AdminService_1 = class AdminService {
 };
 AdminService = AdminService_1 = __decorate([
     Injectable(),
+    __param(4, Optional()),
     __metadata("design:paramtypes", [PrismaService,
         CloudinaryService,
         EventsGateway,
-        FirebaseNotificationService])
+        FirebaseNotificationService,
+        RedisService])
 ], AdminService);
 export { AdminService };
 //# sourceMappingURL=admin.service.js.map

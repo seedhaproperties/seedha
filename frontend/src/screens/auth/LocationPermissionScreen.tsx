@@ -130,14 +130,14 @@ const styles = StyleSheet.create({
   },
   stepTag: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.secondary,
     letterSpacing: 0.5,
     marginBottom: 4,
   },
   mainTitle: {
     fontSize: 26,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
   },
   subTitle: {
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   },
   navTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   navSub: {
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
   mainButtonText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textWhite,
   },
   skipButton: {
@@ -223,12 +223,12 @@ const styles = StyleSheet.create({
   },
   skipText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   manualHeading: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 12,
   },
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   },
   cityChipText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   selectedChipText: {
     color: colors.textWhite,

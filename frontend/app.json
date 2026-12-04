@@ -15,7 +15,10 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.muralikrishnasaripilli.seedhaproperties",
-      "googleServicesFile": "./GoogleService-Info.plist"
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -23,7 +26,14 @@
         "backgroundColor": "#0A0A14"
       },
       "package": "com.muralikrishnasaripilli.seedhaproperties",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "edgeToEdgeEnabled": true,
+      "runtimeVersion": "1.0.0"
+    },
+    "androidNavigationBar": {
+      "visible": "always",
+      "barStyle": "dark-content",
+      "backgroundColor": "#FFFFFF"
     },
     "web": {
       "bundler": "metro"
@@ -49,6 +59,9 @@
         "projectId": "db7748d9-2f0b-4813-b401-a973d191669e"
       }
     },
-    "owner": "muralikrishna123"
+    "owner": "muralikrishna123",
+    "updates": {
+      "url": "https://u.expo.dev/db7748d9-2f0b-4813-b401-a973d191669e"
+    }
   }
 }

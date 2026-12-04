@@ -17,6 +17,7 @@ export declare class PropertyManagementController {
         ownerName: string;
         ownerEmail: string | null;
         status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
         locality: string;
@@ -25,7 +26,6 @@ export declare class PropertyManagementController {
         locationMatched: boolean;
         rejectionMessage: string | null;
         assignedTeamMember: string | null;
-        contactNotes: string | null;
     }[]>;
     findOne(id: string): Promise<import("../../common/mock-db.js").PropertyManagementRecord | {
         id: string;
@@ -37,6 +37,7 @@ export declare class PropertyManagementController {
         ownerName: string;
         ownerEmail: string | null;
         status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
         locality: string;
@@ -45,6 +46,5 @@ export declare class PropertyManagementController {
         locationMatched: boolean;
         rejectionMessage: string | null;
         assignedTeamMember: string | null;
-        contactNotes: string | null;
     }>;
 }

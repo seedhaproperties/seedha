@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  Platform,
+  ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -15,9 +16,11 @@ import {
   Building2,
   Landmark,
   CheckCircle2,
+  Bell,
 } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
-import { api } from '../../services/api';
+import { api, isDummyNotification } from '../../services/api';
+import { userSocket } from '../../services/socket';
 
 export interface NotificationItem {
   id: string;
@@ -28,93 +31,188 @@ export interface NotificationItem {
   unread: boolean;
   screen?: string;
   params?: any;
+  createdAt?: string | Date;
 }
 
-const INITIAL_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: '1',
-    type: 'message',
-    title: 'New inquiry from Suresh Babu',
-    body: 'Is this property still available?',
-    time: '2 min ago',
-    unread: true,
-  },
-  {
-    id: '2',
-    type: 'visit',
-    title: 'Visit Reminder',
-    body: 'Your visit to 3 BHK, Madhurawada is tomorrow at 10 AM',
-    time: '1 hr ago',
-    unread: true,
-  },
-  {
-    id: '3',
-    type: 'property',
-    title: 'New properties in Madhapur',
-    body: '5 new properties match your search criteria',
-    time: '3 hr ago',
-    unread: true,
-  },
-  {
-    id: '4',
-    type: 'loan',
-    title: 'Loan offer updated',
-    body: 'SBI reduced rates to 8.35%. Check eligibility now!',
-    time: '1 day ago',
-    unread: false,
-  },
-  {
-    id: '5',
-    type: 'verified',
-    title: 'Property verified',
-    body: 'Your listing at Jubilee Hills has been verified',
-    time: '2 days ago',
-    unread: false,
-  },
-  {
-    id: '6',
-    type: 'message',
-    title: 'Owner replied',
-    body: 'Property at Kondapur is available. Would you like to visit?',
-    time: '3 days ago',
-    unread: false,
-  },
-];
+const READ_STORAGE_KEY = 'seedha_read_notifications';
+
+
+function getLocalReadIds(): Set<string> {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const raw = window.localStorage.getItem(READ_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return new Set(parsed);
+      }
+    } catch {}
+  }
+  return new Set();
+}
+
+function persistLocalReadIds(ids: Set<string>) {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      window.localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(Array.from(ids).slice(-200)));
+    } catch {}
+  }
+}
 
 export default function NotificationsScreen() {
-  const { pop, push, setTab, user } = useApp();
-  const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
+  const { pop, push, setTab, user, token, setNotificationsCount } = useApp();
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const syncUnreadCount = useCallback(
+    (items: NotificationItem[]) => {
+      const count = items.filter((n) => n.unread).length;
+      setNotificationsCount(count);
+    },
+    [setNotificationsCount],
+  );
+
+  const fetchNotifications = useCallback(
+    async (silent = false) => {
+      if (!silent) setIsLoading(true);
+      try {
+        const res: any = await api.notifications.getUserNotifications(user?.id);
+        const list = Array.isArray(res) ? res : res?.data || [];
+        const localRead = getLocalReadIds();
+        const realItems: NotificationItem[] = Array.isArray(list)
+          ? list
+              .filter((item: any) => !isDummyNotification(item))
+              .map((item: any) => ({
+                id: String(item.id),
+                type: item.type || 'property',
+                title: item.title || 'Notification',
+                body: item.body || '',
+                time: item.time || 'Recent',
+                unread: localRead.has(String(item.id)) ? false : Boolean(item.unread),
+                screen: item.screen,
+                params: item.params,
+                createdAt: item.createdAt,
+              }))
+          : [];
+
+        setNotifications(realItems);
+        syncUnreadCount(realItems);
+      } catch (err: any) {
+        console.warn('[Notifications] Failed loading live feed:', err?.message);
+      } finally {
+        setIsLoading(false);
+        setIsRefreshing(false);
+      }
+    },
+    [user?.id, syncUnreadCount],
+  );
 
   useEffect(() => {
     let isMounted = true;
-    api.notifications.getUserNotifications(user?.id)
-      .then((res: any) => {
-        const list = Array.isArray(res) ? res : res?.data;
-        if (isMounted && list && list.length > 0) {
-          setNotifications(list);
-        }
-      })
-      .catch((err) => {
-        console.log('[Notifications] Remote feed notice:', err?.message);
+    fetchNotifications();
+
+    // Real-time Socket.IO updates for live notifications
+    userSocket.connect(user?.id, token || undefined);
+
+    const unsubNotif = userSocket.onNotification((evt) => {
+      if (!isMounted || isDummyNotification(evt)) return;
+      const incoming: NotificationItem = {
+        id: evt.id,
+        type: evt.type || 'property',
+        title: evt.title,
+        body: evt.body,
+        time: evt.time || 'Just now',
+        unread: evt.unread !== false,
+        screen: evt.screen,
+        params: evt.params,
+        createdAt: evt.createdAt,
+      };
+      setNotifications((prev) => {
+        if (prev.some((n) => n.id === incoming.id)) return prev;
+        const next = [incoming, ...prev];
+        syncUnreadCount(next);
+        return next;
       });
+    });
+
+    const unsubStatus = userSocket.onStatusUpdated((evt) => {
+      if (!isMounted || isDummyNotification(evt)) return;
+      const item: NotificationItem = {
+        id: evt.eventId || `status_${evt.propertyId}_${Date.now()}`,
+        type: evt.status === 'PUBLISHED' || evt.verified ? 'verified' : 'property',
+        title: evt.status === 'PUBLISHED' ? 'Property Approved & Live' : `Property ${evt.status}`,
+        body: evt.message || `${evt.title} status updated to ${evt.status}.`,
+        time: 'Just now',
+        unread: true,
+        screen: 'propertyDetail',
+        params: { id: evt.propertyId },
+        createdAt: evt.timestamp,
+      };
+      setNotifications((prev) => {
+        if (prev.some((n) => n.id === item.id)) return prev;
+        const next = [item, ...prev];
+        syncUnreadCount(next);
+        return next;
+      });
+    });
+
+    const unsubChat = userSocket.onChatMessage((evt) => {
+      if (!isMounted || !evt.message || evt.message.from !== 'owner') return;
+      const item: NotificationItem = {
+        id: `live_chat_${evt.message.id || Date.now()}`,
+        type: 'message',
+        title: `Message from ${evt.message.senderName || 'Property Owner'}`,
+        body: evt.message.text || '📷 Shared a photo',
+        time: 'Just now',
+        unread: true,
+        screen: 'chat',
+        params: { property: { id: evt.propertyId, ownerName: evt.message.senderName } },
+        createdAt: evt.timestamp,
+      };
+      setNotifications((prev) => {
+        if (prev.some((n) => n.id === item.id)) return prev;
+        const next = [item, ...prev];
+        syncUnreadCount(next);
+        return next;
+      });
+    });
+
     return () => {
       isMounted = false;
+      unsubNotif();
+      unsubStatus();
+      unsubChat();
     };
-  }, [user?.id]);
-
-  const unreadCount = notifications.filter((n) => n.unread).length;
+  }, [user?.id, token, fetchNotifications, syncUnreadCount]);
 
   const markAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+    const ids = notifications.map((n) => n.id);
+    const localRead = getLocalReadIds();
+    ids.forEach((id) => localRead.add(id));
+    persistLocalReadIds(localRead);
+
+    setNotifications((prev) => {
+      const next = prev.map((n) => ({ ...n, unread: false }));
+      syncUnreadCount(next);
+      return next;
+    });
+
+    api.notifications.markAllRead(ids, user?.id).catch(() => {});
   };
 
   const handleNotificationPress = (item: NotificationItem) => {
-    // 1. Mark as read
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n)),
-    );
+    const localRead = getLocalReadIds();
+    localRead.add(item.id);
+    persistLocalReadIds(localRead);
 
-    // 2. Open real notification destination screen
+    setNotifications((prev) => {
+      const next = prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n));
+      syncUnreadCount(next);
+      return next;
+    });
+
+    api.notifications.markRead(item.id, user?.id).catch(() => {});
+
     if (item.screen) {
       push({ name: item.screen as any, params: item.params });
     }
@@ -171,11 +269,11 @@ export default function NotificationsScreen() {
             <ChevronLeft size={20} color="#1E293B" strokeWidth={2.4} />
           </TouchableOpacity>
 
-          <Text style={styles.headerTitle}>Notifications</Text>
+          <View style={styles.headerTitleWrap}>
+            <Text style={styles.headerTitle}>Notifications</Text>
+          </View>
 
-          <TouchableOpacity onPress={markAllRead} activeOpacity={0.8}>
-            <Text style={styles.markReadText}>Mark all read</Text>
-          </TouchableOpacity>
+          <View style={{ width: 40 }} />
         </View>
       </View>
 
@@ -183,57 +281,88 @@ export default function NotificationsScreen() {
         style={styles.scrollArea}
         contentContainerStyle={styles.scrollInner}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => {
+              setIsRefreshing(true);
+              fetchNotifications(true);
+            }}
+            tintColor="#0F172A"
+          />
+        }
       >
-        {/* NEW SECTION */}
-        {newItems.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionHeading}>NEW · {newItems.length}</Text>
-            <View style={styles.cardsList}>
-              {newItems.map((item) => (
-                <TouchableOpacity
-                  key={item.id}
-                  style={styles.card}
-                  onPress={() => handleNotificationPress(item)}
-                  activeOpacity={0.7}
-                >
-                  <View style={[styles.iconBox, { backgroundColor: getIconBg(item.type) }]}>
-                    {getIcon(item.type)}
-                  </View>
-                  <View style={styles.cardTextCol}>
-                    <Text style={styles.cardTitle}>{item.title}</Text>
-                    <Text style={styles.cardBody}>{item.body}</Text>
-                    <Text style={styles.cardTime}>{item.time}</Text>
-                  </View>
-                  <View style={styles.unreadDot} />
-                </TouchableOpacity>
-              ))}
+        {isLoading ? (
+          <View style={styles.centerState}>
+            <ActivityIndicator size="small" color="#0F172A" />
+            <Text style={styles.emptySubtitle}>Loading real-time notifications...</Text>
+          </View>
+        ) : notifications.length === 0 ? (
+          <View style={styles.centerState}>
+            <View style={styles.emptyIconCircle}>
+              <Bell size={24} color="#64748B" strokeWidth={2} />
             </View>
+            <Text style={styles.emptyTitle}>No notifications yet</Text>
+            <Text style={styles.emptySubtitle}>
+              Real-time alerts for your property approvals, site visits, chat replies, and payments will appear here.
+            </Text>
           </View>
-        )}
+        ) : (
+          <>
+            {/* NEW SECTION */}
+            {newItems.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionHeading}>NEW · {newItems.length}</Text>
+                <View style={styles.cardsList}>
+                  {newItems.map((item) => (
+                    <TouchableOpacity
+                      key={item.id}
+                      style={styles.card}
+                      onPress={() => handleNotificationPress(item)}
+                      activeOpacity={0.7}
+                    >
+                      <View style={[styles.iconBox, { backgroundColor: getIconBg(item.type) }]}>
+                        {getIcon(item.type)}
+                      </View>
+                      <View style={styles.cardTextCol}>
+                        <Text style={styles.cardTitle}>{item.title}</Text>
+                        <Text style={styles.cardBody}>{item.body}</Text>
+                        <Text style={styles.cardTime}>{item.time}</Text>
+                      </View>
+                      <View style={styles.unreadDot} />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
 
-        {/* EARLIER SECTION */}
-        <View style={styles.section}>
-          <Text style={styles.sectionHeading}>EARLIER</Text>
-          <View style={styles.cardsList}>
-            {earlierItems.map((item) => (
-              <TouchableOpacity
-                key={item.id}
-                style={styles.card}
-                onPress={() => handleNotificationPress(item)}
-                activeOpacity={0.7}
-              >
-                <View style={[styles.iconBox, { backgroundColor: getIconBg(item.type) }]}>
-                  {getIcon(item.type)}
+            {/* EARLIER SECTION */}
+            {earlierItems.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionHeading}>EARLIER</Text>
+                <View style={styles.cardsList}>
+                  {earlierItems.map((item) => (
+                    <TouchableOpacity
+                      key={item.id}
+                      style={styles.card}
+                      onPress={() => handleNotificationPress(item)}
+                      activeOpacity={0.7}
+                    >
+                      <View style={[styles.iconBox, { backgroundColor: getIconBg(item.type) }]}>
+                        {getIcon(item.type)}
+                      </View>
+                      <View style={styles.cardTextCol}>
+                        <Text style={styles.cardTitleRead}>{item.title}</Text>
+                        <Text style={styles.cardBody}>{item.body}</Text>
+                        <Text style={styles.cardTime}>{item.time}</Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
                 </View>
-                <View style={styles.cardTextCol}>
-                  <Text style={styles.cardTitleRead}>{item.title}</Text>
-                  <Text style={styles.cardBody}>{item.body}</Text>
-                  <Text style={styles.cardTime}>{item.time}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
+              </View>
+            )}
+          </>
+        )}
       </ScrollView>
     </View>
   );
@@ -242,15 +371,15 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F5F9',
+    backgroundColor: '#ECEEF5',
   },
   header: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#ECEEF5',
     paddingTop: 10,
     paddingBottom: 14,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: '#E2E5EE',
   },
   headerRow: {
     flexDirection: 'row',
@@ -265,22 +394,48 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+    elevation: 2,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: '#E5E7EB',
+  },
+  headerTitleWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '500',
+    color: '#111827',
     letterSpacing: -0.3,
+  },
+  liveBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#0F172A',
+    paddingHorizontal: 7,
+    paddingVertical: 2.5,
+    borderRadius: 10,
+  },
+  liveDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: '#22C55E',
+  },
+  liveText: {
+    fontSize: 9,
+    fontWeight: '500',
+    color: '#FFFFFF',
+    letterSpacing: 0.6,
   },
   markReadText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   scrollArea: {
@@ -291,13 +446,44 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 40,
     gap: 20,
+    flexGrow: 1,
+  },
+  centerState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 72,
+    paddingHorizontal: 28,
+    gap: 10,
+  },
+  emptyIconCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    marginBottom: 4,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#111827',
+  },
+  emptySubtitle: {
+    fontSize: 13,
+    color: '#64748B',
+    textAlign: 'center',
+    lineHeight: 19,
   },
   section: {
     gap: 10,
   },
   sectionHeading: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#94A3B8',
     letterSpacing: 0.8,
     marginLeft: 4,
@@ -309,10 +495,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#EDF2F7',
+    borderColor: '#E5E7EB',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.02,
@@ -333,12 +519,12 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '500',
+    color: '#111827',
   },
   cardTitleRead: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#334155',
   },
   cardBody: {

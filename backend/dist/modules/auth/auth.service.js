@@ -7,8 +7,11 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 var AuthService_1;
-import { Injectable, ConflictException, UnauthorizedException, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, ConflictException, UnauthorizedException, BadRequestException, Logger, Optional } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { OAuth2Client } from 'google-auth-library';
 import * as bcrypt from 'bcrypt';
@@ -18,21 +21,24 @@ import { EmailService } from '../email/email.service.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { Msg91Service } from './msg91.service.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
+import { RedisService } from '../redis/redis.service.js';
 let AuthService = AuthService_1 = class AuthService {
     jwtService;
     emailService;
     prisma;
     msg91Service;
     cloudinaryService;
+    redisService;
     logger = new Logger(AuthService_1.name);
     otpStore = new Map();
     googleClient;
-    constructor(jwtService, emailService, prisma, msg91Service, cloudinaryService) {
+    constructor(jwtService, emailService, prisma, msg91Service, cloudinaryService, redisService) {
         this.jwtService = jwtService;
         this.emailService = emailService;
         this.prisma = prisma;
         this.msg91Service = msg91Service;
         this.cloudinaryService = cloudinaryService;
+        this.redisService = redisService;
         this.googleClient = new OAuth2Client();
     }
     async findUser(identifier) {
@@ -207,6 +213,9 @@ let AuthService = AuthService_1 = class AuthService {
             const otp = Math.floor(100000 + Math.random() * 900000).toString();
             const expiresAt = Date.now() + 10 * 60 * 1000;
             this.otpStore.set(cleanKey, { otp, expiresAt });
+            if (this.redisService) {
+                await this.redisService.setJson(`otp:email:${cleanKey}`, { otp, expiresAt }, 600);
+            }
             let emailSent = false;
             try {
                 emailSent = await Promise.race([
@@ -268,7 +277,8 @@ let AuthService = AuthService_1 = class AuthService {
         if (isEmail) {
             const cleanKey = trimmed.toLowerCase();
             normalizedIdentifier = cleanKey;
-            const entry = this.otpStore.get(cleanKey);
+            const entry = (await this.redisService?.getJson(`otp:email:${cleanKey}`)) ||
+                this.otpStore.get(cleanKey);
             const isProduction = (process.env.NODE_ENV || '').toLowerCase() === 'production';
             const isDemoCode = !isProduction && code === '123456';
             const isValid = (entry && entry.otp === code && Date.now() <= entry.expiresAt) || isDemoCode;
@@ -276,6 +286,9 @@ let AuthService = AuthService_1 = class AuthService {
                 throw new UnauthorizedException('Invalid or expired verification code');
             }
             this.otpStore.delete(cleanKey);
+            if (this.redisService) {
+                await this.redisService.del(`otp:email:${cleanKey}`);
+            }
         }
         else {
             const normalizedMobile = this.msg91Service.normalizeMobile(trimmed);
@@ -977,11 +990,13 @@ let AuthService = AuthService_1 = class AuthService {
 };
 AuthService = AuthService_1 = __decorate([
     Injectable(),
+    __param(5, Optional()),
     __metadata("design:paramtypes", [JwtService,
         EmailService,
         PrismaService,
         Msg91Service,
-        CloudinaryService])
+        CloudinaryService,
+        RedisService])
 ], AuthService);
 export { AuthService };
 //# sourceMappingURL=auth.service.js.map

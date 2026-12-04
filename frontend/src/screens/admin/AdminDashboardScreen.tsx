@@ -51,7 +51,6 @@ const queueTabs: { id: AdminCategory | 'all'; label: string; icon: any }[] = [
   { id: 'flat_building', label: 'Buy / Sell Property', icon: House },
   { id: 'rent', label: 'Rent Details', icon: KeyRound },
   { id: 'commercial', label: 'Commercial Space', icon: Building2 },
-  { id: 'pg_hostel', label: 'PG & Hostel', icon: House },
   { id: 'property_management', label: 'Property Mgmt', icon: Shield },
   { id: 'home_loan', label: 'Home Loans', icon: Landmark },
   { id: 'rental_agreement', label: 'Rental Agreements', icon: FileSignature },
@@ -729,7 +728,7 @@ export default function AdminDashboardScreen() {
                     </View>
                     <View>
                       <Text style={styles.requestTitle}>{agent.name}</Text>
-                      <Text style={{ fontSize: 12, color: colors.secondary, fontWeight: '600' }}>
+                      <Text style={{ fontSize: 12, color: colors.secondary, fontWeight: '500' }}>
                         {agent.role}
                       </Text>
                     </View>
@@ -781,7 +780,7 @@ export default function AdminDashboardScreen() {
             {(reportsData?.auditLogs || []).map((aud: any) => (
               <View key={aud.id} style={[styles.requestCard, { padding: 12 }]}>
                 <View style={styles.cardTopRow}>
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>
+                  <Text style={{ fontSize: 13, fontWeight: '500', color: colors.primary }}>
                     {aud.propertyTitle || 'Property Event'}
                   </Text>
                   <View style={[styles.statusBadge, { backgroundColor: '#F3F4F6' }]}>
@@ -894,7 +893,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
   },
   headerSub: {
@@ -925,7 +924,7 @@ const styles = StyleSheet.create({
   },
   exitBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.primary,
   },
   mainNavSection: {
@@ -955,7 +954,7 @@ const styles = StyleSheet.create({
   },
   mainNavChipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#374151',
   },
   mainNavChipTextActive: {
@@ -972,7 +971,7 @@ const styles = StyleSheet.create({
   },
   mainNavBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#374151',
   },
   mainNavBadgeTextActive: {
@@ -995,14 +994,14 @@ const styles = StyleSheet.create({
   },
   metricVal: {
     fontSize: 17,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
   },
   metricLabel: {
     fontSize: 10,
     color: colors.textSecondary,
     marginTop: 2,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   tabsSection: {
     paddingVertical: 10,
@@ -1030,7 +1029,7 @@ const styles = StyleSheet.create({
   },
   tabChipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.primary,
   },
   tabChipTextActive: {
@@ -1047,7 +1046,7 @@ const styles = StyleSheet.create({
   },
   tabCountText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   tabCountTextActive: {
@@ -1098,7 +1097,7 @@ const styles = StyleSheet.create({
   },
   statusFilterTextActive: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   scrollArea: {
     flex: 1,
@@ -1114,13 +1113,13 @@ const styles = StyleSheet.create({
   },
   listTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   listCount: {
     fontSize: 12,
     color: colors.textSecondary,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   requestCard: {
     backgroundColor: colors.surface,
@@ -1151,7 +1150,7 @@ const styles = StyleSheet.create({
   },
   catBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   statusBadge: {
     paddingHorizontal: 8,
@@ -1160,11 +1159,11 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '500',
   },
   requestTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginBottom: 3,
   },
@@ -1208,7 +1207,7 @@ const styles = StyleSheet.create({
   },
   actionPromptText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
   },
   propActionRow: {
@@ -1229,7 +1228,7 @@ const styles = StyleSheet.create({
   },
   smallActionBtnText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   userMetaText: {
@@ -1248,7 +1247,7 @@ const styles = StyleSheet.create({
   },
   agentInitialsText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1D4ED8',
   },
   stateContainer: {
@@ -1264,7 +1263,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.primary,
     marginTop: 8,
   },
@@ -1287,7 +1286,7 @@ const styles = StyleSheet.create({
   },
   errorTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.danger,
   },
   errorDesc: {
@@ -1304,7 +1303,7 @@ const styles = StyleSheet.create({
   },
   retryBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

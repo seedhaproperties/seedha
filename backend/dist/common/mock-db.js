@@ -34,6 +34,15 @@ class InMemoryStore {
                         this.ownerBackgroundChecks = data.ownerBackgroundChecks;
                     if (data.teamMembers?.length)
                         this.teamMembers = data.teamMembers;
+                    if (data.chatConversations?.length)
+                        this.chatConversations = data.chatConversations;
+                    if (data.chatUnlocks?.length)
+                        this.chatUnlocks = data.chatUnlocks;
+                    if (data.notifications?.length)
+                        this.notifications = data.notifications;
+                    if (data.readNotificationIds && typeof data.readNotificationIds === 'object') {
+                        this.readNotificationIds = data.readNotificationIds;
+                    }
                     break;
                 }
             }
@@ -52,6 +61,10 @@ class InMemoryStore {
                 rentalAgreementOrders: this.rentalAgreementOrders,
                 ownerBackgroundChecks: this.ownerBackgroundChecks,
                 teamMembers: this.teamMembers,
+                chatConversations: this.chatConversations,
+                chatUnlocks: this.chatUnlocks,
+                notifications: this.notifications,
+                readNotificationIds: this.readNotificationIds,
             };
             const jsonStr = JSON.stringify(data, null, 2);
             for (const p of this.getPersistPaths()) {
@@ -308,6 +321,10 @@ class InMemoryStore {
     homeLoanRequests = [];
     rentalAgreementOrders = [];
     ownerBackgroundChecks = [];
+    chatConversations = [];
+    chatUnlocks = [];
+    notifications = [];
+    readNotificationIds = {};
     bankLoanOffers = [
         {
             id: 'offer-sbi',

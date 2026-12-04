@@ -1,17 +1,34 @@
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../database/prisma.service.js';
 import { EmailService } from '../email/email.service.js';
 import { FirebaseNotificationService } from '../firebase-notification/firebase-notification.service.js';
+import { NotificationQueueService } from '../jobs/notification-queue.service.js';
 import { CreatePaymentOrderDto, VerifyPaymentDto } from './payments.dto.js';
 export declare class PaymentsService {
     private readonly prisma;
     private readonly emailService;
     private readonly notificationService?;
+    private readonly configService?;
+    private readonly notificationQueue?;
     private readonly logger;
-    constructor(prisma: PrismaService, emailService: EmailService, notificationService?: FirebaseNotificationService | undefined);
+    constructor(prisma: PrismaService, emailService: EmailService, notificationService?: FirebaseNotificationService | undefined, configService?: ConfigService | undefined, notificationQueue?: NotificationQueueService | undefined);
+    private getConfigValue;
+    getPublicConfig(): {
+        keyId: string;
+        mode: string;
+        currency: string;
+        webhookConfigured: boolean;
+    };
+    private verifyHmacSha256;
+    private resolveDbPropertyId;
+    private resolveTargetUserId;
     createOrder(dto: CreatePaymentOrderDto, userId?: string): Promise<{
         success: boolean;
         orderId: string;
+        razorpayOrderId: string;
+        receipt: string;
         amount: number;
+        amountInPaise: number;
         currency: string;
         purpose: string;
         propertyId: string | undefined;
@@ -21,20 +38,41 @@ export declare class PaymentsService {
         gateway: string;
         keyId: string;
         mode: string;
+        orderSource: "razorpay_api" | "local_test";
     }>;
+    private dispatchPaymentSideEffects;
     verifyPayment(dto: VerifyPaymentDto, userId?: string): Promise<{
         success: boolean;
         message: string;
+        signatureVerified: boolean;
         transaction: {
-            id: string;
+            id: any;
             referenceId: string;
-            amount: number;
-            purpose: string;
-            propertyId: string | null;
-            status: string;
-            paidAt: Date;
-            customerName: string;
-            customerPhone: string;
+            orderId: string;
+            amount: any;
+            purpose: any;
+            propertyId: any;
+            status: "CANCELLED" | "SUCCESS" | "FAILED";
+            paidAt: any;
+            customerName: any;
+            customerPhone: any;
+        };
+    }>;
+    cancelPayment(dto: VerifyPaymentDto, userId?: string): Promise<{
+        success: boolean;
+        message: string;
+        signatureVerified: boolean;
+        transaction: {
+            id: any;
+            referenceId: string;
+            orderId: string;
+            amount: any;
+            purpose: any;
+            propertyId: any;
+            status: "CANCELLED" | "SUCCESS" | "FAILED";
+            paidAt: any;
+            customerName: any;
+            customerPhone: any;
         };
     }>;
     getMyTransactions(userId?: string, phone?: string): Promise<{
@@ -49,8 +87,8 @@ export declare class PaymentsService {
         customerName: string;
         customerPhone: string;
         property: {
-            title: string;
             id: string;
+            title: string;
             city: string;
             images: string[];
             priceLabel: string;
@@ -70,21 +108,22 @@ export declare class PaymentsService {
         createdAt: Date;
         user: {
             name: string;
+            id: string;
             email: string;
             phone: string;
-            id: string;
         } | null;
         property: {
-            title: string;
             id: string;
+            title: string;
             city: string;
             location: string;
         } | null;
     }[]>;
-    handleWebhook(payload: any, signature?: string): Promise<{
+    handleWebhook(payload: any, signature?: string, rawBody?: string): Promise<{
         status: string;
         received: boolean;
         event: any;
+        paymentStatus: "CANCELLED" | "SUCCESS" | "FAILED" | "REFUNDED";
     }>;
     processRefund(transactionId: string, reason?: string): Promise<{
         success: boolean;
@@ -97,12 +136,12 @@ export declare class PaymentsService {
             propertyId: string | null;
             amount: number;
             purpose: string;
-            customerName: string;
-            customerPhone: string;
-            customerEmail: string | null;
             gateway: string;
             gatewayTxnId: string;
             paymentStatus: string;
+            customerName: string;
+            customerPhone: string;
+            customerEmail: string | null;
             metadata: string | null;
         };
     }>;

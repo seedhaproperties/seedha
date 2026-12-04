@@ -2,6 +2,27 @@ import { registerRootComponent } from 'expo';
 import { Platform } from 'react-native';
 import App from './src/App';
 
+// Inject global web styles so html, body and #root immediately have full viewport height
+// and zero-delay dark theme canvas for splash and seamless page transitions
+if (Platform.OS === 'web' && typeof document !== 'undefined') {
+  try {
+    const style = document.createElement('style');
+    style.id = 'seedha-global-canvas';
+    style.textContent = `
+      html, body, #root {
+        height: 100% !important;
+        min-height: 100vh !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: #0A0A14 !important;
+        overflow-x: hidden;
+      }
+    `;
+    document.head.appendChild(style);
+  } catch {}
+}
+
 // Register background message handler for Firebase Cloud Messaging
 if (Platform.OS !== 'web') {
   try {

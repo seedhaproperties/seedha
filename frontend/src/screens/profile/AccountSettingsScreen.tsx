@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     letterSpacing: -0.3,
   },
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   saveBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   saveStatusBanner: {
     backgroundColor: '#DCFCE7',
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   saveStatusText: {
     color: '#166534',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   scrollArea: {
     flex: 1,
@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
   whatsappTitle: {
     flex: 1,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   whatsappSub: {
@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
   whatsappFooter: {
     fontSize: 11,
     color: '#16A34A',
-    fontWeight: '600',
+    fontWeight: '500',
     marginTop: 8,
   },
   sectionCard: {
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 8,
   },
@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
   },
   prefTitle: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   prefSub: {

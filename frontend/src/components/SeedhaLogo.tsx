@@ -4,33 +4,53 @@ import { View, Text, StyleSheet, Image, StyleProp, ViewStyle } from 'react-nativ
 interface Props {
   size?: 'sm' | 'md' | 'lg';
   light?: boolean;
+  variant?: 'blue' | 'dark' | 'white';
 }
 
 interface MarkProps {
   size?: 'default' | 'nav' | 'sm' | 'lg';
   dimension?: number;
   style?: StyleProp<ViewStyle>;
+  variant?: 'blue' | 'dark' | 'white';
 }
 
-export function SeedhaMark({ size = 'default', dimension, style }: MarkProps) {
+export function SeedhaMark({ size = 'default', dimension, style, variant = 'dark' }: MarkProps) {
   const isNav = size === 'nav';
   const isSm = size === 'sm';
   const isLg = size === 'lg';
   const dim = dimension ?? (isNav ? 48 : isSm ? 32 : isLg ? 56 : 40);
   const radius = Math.round(dim * 0.28);
+  const iconDim = Math.round(dim * 0.72);
+
+  const bgColor = variant === 'white' ? '#FFFFFF' : '#000000';
+  const iconSource =
+    variant === 'white'
+      ? require('../../assets/logo_icon_black.png')
+      : require('../../assets/logo_icon_white.png');
 
   return (
-    <View style={[styles.markContainer, { width: dim, height: dim, borderRadius: radius }, style]}>
+    <View
+      style={[
+        styles.markContainer,
+        {
+          width: dim,
+          height: dim,
+          borderRadius: radius,
+          backgroundColor: bgColor,
+        },
+        style,
+      ]}
+    >
       <Image
-        source={require('../../assets/logo_mark.png')}
-        style={{ width: dim, height: dim, borderRadius: radius }}
+        source={iconSource}
+        style={{ width: iconDim, height: iconDim }}
         resizeMode="contain"
       />
     </View>
   );
 }
 
-export default function SeedhaLogo({ size = 'md', light = false }: Props) {
+export default function SeedhaLogo({ size = 'md', light = false, variant = 'dark' }: Props) {
   const scales = { sm: 0.8, md: 1, lg: 1.2 };
   const scale = scales[size];
   const textColor = light ? '#FFFFFF' : '#000000';
@@ -38,7 +58,7 @@ export default function SeedhaLogo({ size = 'md', light = false }: Props) {
 
   return (
     <View style={[styles.logoRow, { transform: [{ scale }] }]}>
-      <SeedhaMark />
+      <SeedhaMark variant={variant} />
       <View style={styles.textColumn}>
         <Text style={[styles.brandTitle, { color: textColor }]}>Seedha Properties</Text>
         <Text style={[styles.brandSub, { color: subColor }]}>BUY · RENT · SELL · MANAGE</Text>
@@ -49,7 +69,6 @@ export default function SeedhaLogo({ size = 'md', light = false }: Props) {
 
 const styles = StyleSheet.create({
   markContainer: {
-    backgroundColor: '#0A0A14',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -63,12 +82,12 @@ const styles = StyleSheet.create({
   },
   brandTitle: {
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '500',
     letterSpacing: -0.3,
   },
   brandSub: {
     fontSize: 9,
-    fontWeight: '600',
+    fontWeight: '500',
     marginTop: 2,
     letterSpacing: 0.8,
   },

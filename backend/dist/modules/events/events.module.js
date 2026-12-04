@@ -5,6 +5,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 import { Module, Global } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { EventsGateway } from './events.gateway.js';
 let EventsModule = class EventsModule {
@@ -13,9 +14,19 @@ EventsModule = __decorate([
     Global(),
     Module({
         imports: [
-            JwtModule.register({
-                secret: process.env.JWT_SECRET || 'seedha_properties_jwt_secret_2026_secure_key',
-                signOptions: { expiresIn: '7d' },
+            JwtModule.registerAsync({
+                imports: [ConfigModule],
+                inject: [ConfigService],
+                useFactory: (config) => ({
+                    secret: config.get('JWT_SECRET') ||
+                        process.env.JWT_SECRET ||
+                        'seedha_properties_jwt_secret_2026_secure_key',
+                    signOptions: {
+                        expiresIn: (config.get('JWT_EXPIRATION') ||
+                            process.env.JWT_EXPIRATION ||
+                            '7d'),
+                    },
+                }),
             }),
         ],
         providers: [EventsGateway],

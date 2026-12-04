@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsNumber, IsOptional } from 'class-validator';
+import { IsString, IsNotEmpty, IsNumber, IsOptional, IsIn } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreatePaymentOrderDto {
@@ -7,7 +7,10 @@ export class CreatePaymentOrderDto {
   @IsNotEmpty()
   amount!: number;
 
-  @ApiProperty({ example: 'OWNER_VERIFICATION', description: 'OWNER_VERIFICATION | RENTAL_AGREEMENT | PROPERTY_VISIT | BOOKING_TOKEN' })
+  @ApiProperty({
+    example: 'OWNER_VERIFICATION',
+    description: 'OWNER_VERIFICATION | RENTAL_AGREEMENT | PROPERTY_VISIT | BOOKING_TOKEN',
+  })
   @IsString()
   @IsNotEmpty()
   purpose!: string;
@@ -39,15 +42,15 @@ export class CreatePaymentOrderDto {
 }
 
 export class VerifyPaymentDto {
-  @ApiProperty({ example: 'ORDER_12345' })
+  @ApiProperty({ example: 'order_sp_12345' })
   @IsString()
   @IsNotEmpty()
   orderId!: string;
 
-  @ApiProperty({ example: 'TXN_SEEDHA_12345' })
+  @ApiPropertyOptional({ example: 'pay_seedha_12345' })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  paymentTxnId!: string;
+  paymentTxnId?: string;
 
   @ApiPropertyOptional({ example: 'razorpay_signature' })
   @IsOptional()
@@ -84,4 +87,14 @@ export class VerifyPaymentDto {
   @IsOptional()
   @IsString()
   gatewayMethod?: string;
+
+  @ApiPropertyOptional({ enum: ['SUCCESS', 'FAILED', 'CANCELLED'], default: 'SUCCESS' })
+  @IsOptional()
+  @IsIn(['SUCCESS', 'FAILED', 'CANCELLED'])
+  status?: 'SUCCESS' | 'FAILED' | 'CANCELLED';
+
+  @ApiPropertyOptional({ example: 'User cancelled Razorpay checkout modal' })
+  @IsOptional()
+  @IsString()
+  failureReason?: string;
 }

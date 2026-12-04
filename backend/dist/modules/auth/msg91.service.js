@@ -7,16 +7,22 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 var Msg91Service_1;
-import { Injectable, Logger, BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException, UnauthorizedException, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { RedisService } from '../redis/redis.service.js';
 let Msg91Service = Msg91Service_1 = class Msg91Service {
     configService;
+    redisService;
     logger = new Logger(Msg91Service_1.name);
     lastRequestTime = new Map();
     localOtpStore = new Map();
-    constructor(configService) {
+    constructor(configService, redisService) {
         this.configService = configService;
+        this.redisService = redisService;
     }
     get authKey() {
         return (this.configService.get('MSG91_AUTH_KEY') ||
@@ -55,8 +61,8 @@ let Msg91Service = Msg91Service_1 = class Msg91Service {
             !tpl.includes('YOUR_MSG91_TEMPLATE_ID'));
     }
     get isProduction() {
-        const nodeEnv = (this.configService.get('NODE_ENV') ||
-            process.env.NODE_ENV ||
+        const nodeEnv = (process.env.NODE_ENV ||
+            this.configService.get('NODE_ENV') ||
             'development').trim().toLowerCase();
         return nodeEnv === 'production';
     }
@@ -67,8 +73,8 @@ let Msg91Service = Msg91Service_1 = class Msg91Service {
         if (this.isProduction) {
             return false;
         }
-        const mockEnv = (this.configService.get('MSG91_MOCK') ||
-            process.env.MSG91_MOCK ||
+        const mockEnv = (process.env.MSG91_MOCK ||
+            this.configService.get('MSG91_MOCK') ||
             '').trim().toLowerCase();
         if (mockEnv === 'false' || mockEnv === '0') {
             return false;
@@ -110,12 +116,17 @@ let Msg91Service = Msg91Service_1 = class Msg91Service {
         const now = Date.now();
         if (this.isMockMode) {
             const devOtp = Math.floor(100000 + Math.random() * 900000).toString();
-            this.localOtpStore.set(msg91, {
+            const otpEntry = {
                 otp: devOtp,
                 expiresAt: now + 10 * 60 * 1000,
                 attempts: 0,
-            });
+            };
+            this.localOtpStore.set(msg91, otpEntry);
             this.lastRequestTime.set(msg91, now);
+            if (this.redisService) {
+                await this.redisService.setJson(`otp:mobile:${msg91}`, otpEntry, 600);
+                await this.redisService.set(`otp:cooldown:${msg91}`, String(now), 30);
+            }
             this.logger.log(`\n========================================================`);
             this.logger.log(`🧪 [MOCK OTP MODE - NO SMS SENT]`);
             this.logger.log(`📱 Mobile Number     : ${e164} (${msg91})`);
@@ -186,16 +197,19 @@ let Msg91Service = Msg91Service_1 = class Msg91Service {
             throw new BadRequestException('Verification code must contain exactly 6 digits');
         }
         if (this.isMockMode) {
-            const entry = this.localOtpStore.get(msg91);
+            const entry = (await this.redisService?.getJson(`otp:mobile:${msg91}`)) ||
+                this.localOtpStore.get(msg91);
             if (cleanOtp === '123456') {
                 this.logger.log(`🧪 [Mock Mode] Accepted fixed test OTP 123456 for ${e164}`);
                 if (entry)
                     this.localOtpStore.delete(msg91);
+                await this.redisService?.del(`otp:mobile:${msg91}`);
                 return true;
             }
             if (entry && entry.otp === cleanOtp && Date.now() <= entry.expiresAt) {
                 this.logger.log(`🧪 [Mock Mode] Accepted generated dev OTP ${cleanOtp} for ${e164}`);
                 this.localOtpStore.delete(msg91);
+                await this.redisService?.del(`otp:mobile:${msg91}`);
                 return true;
             }
             this.logger.warn(`🧪 [Mock Mode] Rejected OTP '${cleanOtp}' for ${e164}`);
@@ -275,7 +289,9 @@ let Msg91Service = Msg91Service_1 = class Msg91Service {
 };
 Msg91Service = Msg91Service_1 = __decorate([
     Injectable(),
-    __metadata("design:paramtypes", [ConfigService])
+    __param(1, Optional()),
+    __metadata("design:paramtypes", [ConfigService,
+        RedisService])
 ], Msg91Service);
 export { Msg91Service };
 //# sourceMappingURL=msg91.service.js.map

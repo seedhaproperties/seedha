@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { ChevronLeft, Search, Clock, MapPin, TrendingUp, X, Hash } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
 import { colors } from '../../theme/colors';
@@ -29,6 +29,8 @@ export default function SearchScreen() {
   const { pop, push, currentScreen } = useApp();
   const searchType = ((currentScreen.params?.type as ListingType) || 'buy');
   const [query, setQuery] = useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(true);
+  const [recentListItems, setRecentListItems] = useState<string[]>(recentSearches);
   const [liveProperties, setLiveProperties] = useState<Property[]>([]);
   const [apiSuggestions, setApiSuggestions] = useState<any[]>([]);
 
@@ -118,19 +120,32 @@ export default function SearchScreen() {
         <TouchableOpacity onPress={pop} style={styles.backCircle} activeOpacity={0.8}>
           <ChevronLeft size={20} color={colors.textPrimary} strokeWidth={2.5} />
         </TouchableOpacity>
-        <View style={styles.searchBar}>
-          <Search size={16} color={colors.textMuted} />
+        <View style={[styles.searchBar, isSearchFocused && styles.searchBarFocused]}>
+          <Search
+            size={16}
+            color={isSearchFocused ? '#111827' : colors.textMuted}
+            strokeWidth={2.2}
+          />
           <TextInput
             autoFocus
             style={styles.searchInput}
-            placeholder="Search location, project, property..."
-            placeholderTextColor={colors.textMuted}
+            placeholder="Search by city, locality, project, or PIN..."
+            placeholderTextColor="#94A3B8"
+            selectionColor="#111827"
+            underlineColorAndroid="transparent"
+            returnKeyType="search"
             value={query}
             onChangeText={setQuery}
+            onFocus={() => setIsSearchFocused(true)}
+            onBlur={() => setIsSearchFocused(false)}
           />
           {query ? (
-            <TouchableOpacity onPress={() => setQuery('')}>
-              <X size={16} color={colors.textMuted} />
+            <TouchableOpacity
+              onPress={() => setQuery('')}
+              style={styles.clearInputBtn}
+              activeOpacity={0.7}
+            >
+              <X size={13} color="#475569" strokeWidth={2.5} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -191,25 +206,29 @@ export default function SearchScreen() {
         {/* Recent Searches */}
         {!query && (
           <View style={styles.sectionPadding}>
-            <View style={styles.rowBetween}>
-              <Text style={styles.sectionHeader}>Recent Searches</Text>
-              <TouchableOpacity>
-                <Text style={styles.clearText}>Clear</Text>
-              </TouchableOpacity>
-            </View>
-            <View style={styles.recentList}>
-              {recentSearches.map(s => (
-                <TouchableOpacity
-                  key={s}
-                  onPress={() => setQuery(s)}
-                  style={styles.recentRow}
-                  activeOpacity={0.8}
-                >
-                  <Clock size={15} color={colors.textMuted} />
-                  <Text style={styles.recentText}>{s}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            {recentListItems.length > 0 && (
+              <>
+                <View style={styles.rowBetween}>
+                  <Text style={styles.sectionHeader}>Recent Searches</Text>
+                  <TouchableOpacity onPress={() => setRecentListItems([])} activeOpacity={0.7}>
+                    <Text style={styles.clearText}>Clear</Text>
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.recentList}>
+                  {recentListItems.map(s => (
+                    <TouchableOpacity
+                      key={s}
+                      onPress={() => setQuery(s)}
+                      style={styles.recentRow}
+                      activeOpacity={0.8}
+                    >
+                      <Clock size={15} color={colors.textMuted} />
+                      <Text style={styles.recentText}>{s}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </>
+            )}
 
             {/* Popular Locations */}
             <View style={[styles.rowCenter, { marginTop: 20, marginBottom: 10 }]}>
@@ -269,18 +288,46 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.tertiaryBg,
+    backgroundColor: '#F8FAFC',
     borderRadius: 14,
-    paddingHorizontal: 12,
-    height: 42,
-    marginLeft: 8,
-    elevation: 1,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    paddingHorizontal: 14,
+    height: 46,
+    marginLeft: 10,
+  },
+  searchBarFocused: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#111827',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 2,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
-    color: colors.textPrimary,
-    marginLeft: 8,
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#0F172A',
+    marginLeft: 10,
+    paddingVertical: 0,
+    backgroundColor: 'transparent',
+    ...Platform.select({
+      web: {
+        outlineStyle: 'none',
+        outlineWidth: 0,
+      } as any,
+    }),
+  },
+  clearInputBtn: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#E2E8F0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 6,
   },
   scrollArea: {
     flex: 1,
@@ -312,7 +359,7 @@ const styles = StyleSheet.create({
   },
   suggestionsHeaderTitle: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.primary,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
@@ -329,7 +376,7 @@ const styles = StyleSheet.create({
   },
   suggestionTitleText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   suggestionCityText: {
@@ -349,12 +396,12 @@ const styles = StyleSheet.create({
   },
   pincodePillText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   sectionHeader: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -370,7 +417,7 @@ const styles = StyleSheet.create({
   },
   clearText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.primary,
   },
   recentList: {
@@ -423,7 +470,7 @@ const styles = StyleSheet.create({
   },
   locationTitle: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   locationSub: {

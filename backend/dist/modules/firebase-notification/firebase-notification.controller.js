@@ -30,6 +30,14 @@ let FirebaseNotificationController = class FirebaseNotificationController {
         const userId = req.user?.sub || req.user?.id || req.query?.userId;
         return this.notificationService.getUserNotificationFeed(userId);
     }
+    markRead(req, body) {
+        const userId = req.user?.sub || req.user?.id || body?.userId || 'guest';
+        return this.notificationService.markNotificationRead(userId, body.id);
+    }
+    markAllRead(req, body) {
+        const userId = req.user?.sub || req.user?.id || body?.userId || 'guest';
+        return this.notificationService.markAllNotificationsRead(userId, body?.ids);
+    }
     async sendTestToken(dto) {
         return this.notificationService.sendTestNotification(dto.token, dto.title, dto.body, dto.data);
     }
@@ -89,6 +97,28 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], FirebaseNotificationController.prototype, "getFeed", null);
+__decorate([
+    Public(),
+    Post('read'),
+    HttpCode(HttpStatus.OK),
+    ApiOperation({ summary: 'Mark a notification as read' }),
+    __param(0, Req()),
+    __param(1, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], FirebaseNotificationController.prototype, "markRead", null);
+__decorate([
+    Public(),
+    Post('read-all'),
+    HttpCode(HttpStatus.OK),
+    ApiOperation({ summary: 'Mark all notifications as read for current user' }),
+    __param(0, Req()),
+    __param(1, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], FirebaseNotificationController.prototype, "markAllRead", null);
 __decorate([
     Post('test-token'),
     HttpCode(HttpStatus.OK),
