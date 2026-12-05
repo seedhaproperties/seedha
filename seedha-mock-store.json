@@ -2652,7 +2652,21 @@
       "updatedAt": "2026-11-21T03:46:37.204Z"
     }
   ],
-  "siteVisits": [],
+  "siteVisits": [
+    {
+      "id": "visit-1796458470624",
+      "propertyId": "prop-1795273176800",
+      "userId": "usr_1795407989051",
+      "userName": "Saripilli Murali",
+      "userPhone": "+91 98490 17684",
+      "date": "Wednesday, 9 December 2026",
+      "timeSlot": "2:00 PM",
+      "status": "CONFIRMED",
+      "notes": "Visit scheduled for Cloudinary Test Villa in Jubilee Hills",
+      "createdAt": "2026-12-05T08:14:30.624Z",
+      "updatedAt": "2026-12-05T08:14:30.624Z"
+    }
+  ],
   "propertyManagementRequests": [],
   "homeLoanRequests": [
     {
@@ -2878,6 +2892,35 @@
   ],
   "chatUnlocks": [],
   "notifications": [
+    {
+      "id": "notif_1796458470624_dkut",
+      "userId": "usr_1795407989051",
+      "type": "visit",
+      "title": "Site Visit Confirmed! 🏡",
+      "body": "Your visit for \"Cloudinary Test Villa\" on Wednesday, 9 December 2026 (2:00 PM) has been confirmed!",
+      "time": "Just now",
+      "unread": true,
+      "screen": "bookVisit",
+      "params": {
+        "propertyId": "prop-1795273176800",
+        "visitId": "visit-1796458470624"
+      },
+      "createdAt": "2026-12-05T08:14:30.624Z"
+    },
+    {
+      "id": "notif_1796458466858_zegm",
+      "userId": "usr_1795407989051",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹471 for Book a Visit (₹399 + ₹72 GST) was successful. Txn: TXN_1796458466836_8697",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "TXN_1796458466836_8697"
+      },
+      "createdAt": "2026-12-05T08:14:26.858Z"
+    },
     {
       "id": "notif_1796362434089_mo4k",
       "userId": "usr_1796358502684",

@@ -79,20 +79,9 @@ export default function LandingScreen() {
       <View style={styles.header}>
         <View style={styles.brandRow}>
           <SeedhaLogo size="sm" variant="dark" />
-          <View style={styles.brandTextCol}>
-            <Text style={styles.brandTitle}>Seedha</Text>
-            <Text style={styles.brandSub}>PROPERTIES</Text>
-          </View>
         </View>
 
         <View style={styles.headerActions}>
-          <TouchableOpacity
-            onPress={() => openScreen({ name: 'chat' }, 'Messages')}
-            style={styles.chatIconBtn}
-            activeOpacity={0.75}
-          >
-            <MessageSquare size={20} color="#1E293B" strokeWidth={1.9} />
-          </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setTab('profile')}
             style={styles.avatarCircle}

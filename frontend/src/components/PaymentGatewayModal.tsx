@@ -9,6 +9,7 @@ import {
   TextInput,
   ActivityIndicator,
   Alert,
+  Platform,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
@@ -99,14 +100,90 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
         setLoadingStage(`Connecting Razorpay (${orderRes?.mode === 'live' ? 'Live' : 'Test'} Mode)...`);
       }
 
-      // 2. Gateway processing stage
+      // 2. Open Razorpay Checkout on Web
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        setLoadingStage('Opening Razorpay Checkout...');
+        const loadRazorpay = () =>
+          new Promise<boolean>((resolve) => {
+            if ((window as any).Razorpay) return resolve(true);
+            const script = document.createElement('script');
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.body.appendChild(script);
+          });
+
+        const loaded = await loadRazorpay();
+        if (!loaded || !(window as any).Razorpay) {
+          throw new Error('Unable to load Razorpay checkout. Please try again.');
+        }
+
+        const verifyRes = await new Promise<any>((resolve, reject) => {
+          const rzp = new (window as any).Razorpay({
+            key: rzpKey,
+            amount: amount * 100,
+            currency: 'INR',
+            name: 'Seedha Properties',
+            description: purpose,
+            ...(currentOrderId && !currentOrderId.startsWith('order_mock') && !currentOrderId.startsWith('ORD_')
+              ? { order_id: currentOrderId }
+              : {}),
+            prefill: {
+              name: customerName || '',
+              contact: customerPhone || '',
+            },
+            theme: { color: '#000000' },
+            handler: async (response: any) => {
+              try {
+                const res = await api.payments.verify({
+                  orderId: response.razorpay_order_id || currentOrderId,
+                  paymentTxnId: response.razorpay_payment_id,
+                  signature: response.razorpay_signature,
+                  gateway: 'RAZORPAY',
+                  gatewayMethod: gatewayName,
+                  amount,
+                  purpose,
+                  propertyId,
+                  customerName: customerName || 'Verified Customer',
+                  customerPhone: customerPhone || '+91 98765 43210',
+                  status: 'SUCCESS',
+                });
+                resolve(res);
+              } catch (err) {
+                reject(err);
+              }
+            },
+            modal: {
+              ondismiss: async () => {
+                reject(new Error('Payment was cancelled.'));
+              },
+            },
+          });
+          rzp.on('payment.failed', (resp: any) => {
+            reject(new Error(resp?.error?.description || 'Payment failed. Please try again.'));
+          });
+          rzp.open();
+        });
+
+        setActiveOrderId(null);
+        setLoading(false);
+        onSuccess({
+          transactionId: verifyRes?.transaction?.referenceId || verifyRes?.paymentTxnId || currentOrderId,
+          amount,
+          purpose,
+          gateway: 'RAZORPAY',
+        });
+        onClose();
+        return;
+      }
+
+      // Fallback for non-web
       setLoadingStage('Authorizing Payment via Bank Gateway...');
       await new Promise((r) => setTimeout(r, 1200));
 
       setLoadingStage('Finalizing Verification & Escrow Confirmation...');
       await new Promise((r) => setTimeout(r, 800));
 
-      // 3. Verify & Record in PostgreSQL database
       const generatedTxnId = `TXN_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
 
       const verifyRes = await api.payments.verify({

@@ -239,7 +239,7 @@ function MainAppShell() {
         styles.safeArea,
         isDarkScreen && { backgroundColor: '#0A0A14' },
       ]}
-      edges={['top', 'left', 'right']}
+      edges={currentScreen.name === 'splash' ? [] : ['top', 'left', 'right']}
     >
       <StatusBar style={isDarkScreen ? 'light' : 'dark'} />
       <ScreenRouter />
