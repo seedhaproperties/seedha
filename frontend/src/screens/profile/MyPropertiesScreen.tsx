@@ -25,6 +25,7 @@ import {
   AlertCircle,
 } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
+import { PaymentGatewayModal } from '../../components/PaymentGatewayModal';
 import { api } from '../../services/api';
 import { userSocket } from '../../services/socket';
 
@@ -48,6 +49,11 @@ export default function MyPropertiesScreen() {
   const [propertiesList, setPropertiesList] = useState<MyPropertyItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showPromoPaymentModal, setShowPromoPaymentModal] = useState(false);
+
+  const PROMO_BASE_FEE = 599;
+  const PROMO_GST_AMOUNT = Math.round(PROMO_BASE_FEE * 0.18);
+  const PROMO_TOTAL_AMOUNT = PROMO_BASE_FEE + PROMO_GST_AMOUNT;
 
   const fetchProperties = useCallback(async () => {
     try {
@@ -306,6 +312,27 @@ export default function MyPropertiesScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#1E293B']} />}
       >
+        <TouchableOpacity
+          style={styles.promoBoostCard}
+          onPress={() => setShowPromoPaymentModal(true)}
+          activeOpacity={0.88}
+        >
+          <View style={styles.promoBoostLeft}>
+            <View style={styles.promoBoostIconBox}>
+              <Rocket size={20} color="#FFFFFF" strokeWidth={2.2} />
+            </View>
+            <View style={styles.promoBoostTextCol}>
+              <Text style={styles.promoBoostTitle}>Get more views and more rentals</Text>
+              <Text style={styles.promoBoostSub}>
+                Promote your listings to reach verified buyers & tenants faster
+              </Text>
+            </View>
+          </View>
+          <View style={styles.promoBoostPricePill}>
+            <Text style={styles.promoBoostPriceText}>₹599 + GST</Text>
+          </View>
+        </TouchableOpacity>
+
         {loading && !refreshing ? (
           <View style={{ paddingVertical: 40, alignItems: 'center' }}>
             <ActivityIndicator size="large" color="#1E293B" />
@@ -444,6 +471,22 @@ export default function MyPropertiesScreen() {
           </View>
         )}
       </ScrollView>
+
+      <PaymentGatewayModal
+        visible={showPromoPaymentModal}
+        amount={PROMO_TOTAL_AMOUNT}
+        purpose={`Get More Views & Rentals (₹${PROMO_BASE_FEE} + ₹${PROMO_GST_AMOUNT} GST)`}
+        customerName={user?.name}
+        customerPhone={user?.phone}
+        onClose={() => setShowPromoPaymentModal(false)}
+        onSuccess={(txn) => {
+          setShowPromoPaymentModal(false);
+          Alert.alert(
+            'Promotion Activated!',
+            `Your Get More Views & Rentals plan is now active. Transaction ID: ${txn.transactionId}`
+          );
+        }}
+      />
     </View>
   );
 }
@@ -563,6 +606,59 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 40,
     gap: 14,
+  },
+  promoBoostCard: {
+    backgroundColor: '#0F172A',
+    borderRadius: 16,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.14,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  promoBoostLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  promoBoostIconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#2563EB',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  promoBoostTextCol: {
+    flex: 1,
+  },
+  promoBoostTitle: {
+    fontSize: 14.5,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    marginBottom: 3,
+  },
+  promoBoostSub: {
+    fontSize: 12,
+    color: '#CBD5E1',
+    lineHeight: 16,
+  },
+  promoBoostPricePill: {
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 10,
+  },
+  promoBoostPriceText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#0F172A',
   },
   card: {
     backgroundColor: '#FFFFFF',

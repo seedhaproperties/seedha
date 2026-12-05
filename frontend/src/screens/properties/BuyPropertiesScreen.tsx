@@ -865,15 +865,13 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
   },
   gridContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: 12,
+    flexDirection: 'column',
+    gap: 14,
   },
 
   /* ── Card Styles (Matching 2-Column Reference) ── */
   card: {
-    width: '48.2%',
+    width: '100%',
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     overflow: 'hidden',
@@ -888,7 +886,7 @@ const styles = StyleSheet.create({
   },
   cardImageContainer: {
     width: '100%',
-    height: 124,
+    height: 185,
     position: 'relative',
     backgroundColor: '#F1F5F9',
   },

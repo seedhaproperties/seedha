@@ -13,8 +13,6 @@ export declare class OwnerBackgroundController {
         fee: number;
         transaction: {
             id: string;
-            createdAt: Date;
-            updatedAt: Date;
             userId: string | null;
             propertyId: string | null;
             amount: number;
@@ -26,6 +24,8 @@ export declare class OwnerBackgroundController {
             customerPhone: string;
             customerEmail: string | null;
             metadata: string | null;
+            createdAt: Date;
+            updatedAt: Date;
         };
     }>;
     createRequest(dto: RequestOwnerBackgroundDto, req: any): Promise<{
@@ -46,7 +46,7 @@ export declare class OwnerBackgroundController {
         city: string;
         ownerName: string;
         ownerPhone: string;
-        status: "SUBMITTED" | "REJECTED" | "COMPLETED" | "PAYMENT_PENDING" | "PAID" | "ADMIN_CHECKING" | "FIELD_WORK_ASSIGNED" | "DETAILS_COLLECTED" | "REPORT_GENERATED" | "SENT_DIGITALLY";
+        status: "SUBMITTED" | "PAYMENT_PENDING" | "PAID" | "ADMIN_CHECKING" | "FIELD_WORK_ASSIGNED" | "DETAILS_COLLECTED" | "REPORT_GENERATED" | "SENT_DIGITALLY" | "COMPLETED" | "REJECTED";
         verificationChecklist: {
             ownershipTitleDeed: string;
             encumbranceCertificateEC: string;
@@ -60,18 +60,18 @@ export declare class OwnerBackgroundController {
     downloadPdf(id: string, res: Response): Promise<void>;
     getMyRequests(req: any): Promise<import("../../common/mock-db.js").OwnerBackgroundRecord[] | {
         id: string;
+        userId: string | null;
         createdAt: Date;
         updatedAt: Date;
-        city: string;
-        userId: string | null;
-        ownerPhone: string;
-        ownerName: string;
         status: string;
-        propertyAddress: string;
-        paymentAmount: number;
-        paymentTxnId: string | null;
         flatNumber: string;
         buildingName: string;
+        propertyAddress: string;
+        city: string;
+        ownerName: string;
+        ownerPhone: string;
+        paymentAmount: number;
+        paymentTxnId: string | null;
         ownershipVerified: boolean;
         legalDisputeClear: boolean;
         taxReceiptsVerified: boolean;

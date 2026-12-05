@@ -46,6 +46,7 @@ import {
 import { Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../context/AppContext';
+import { PaymentGatewayModal } from '../../components/PaymentGatewayModal';
 import { properties } from '../../data/properties';
 import type { Property } from '../../types';
 
@@ -66,7 +67,7 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 }
 
 export default function PropertyDetailScreen() {
-  const { currentScreen, push, pop, toggleSaved, savedIds, requireAuth } = useApp();
+  const { currentScreen, push, pop, toggleSaved, savedIds, requireAuth, user, isPropertyPaid, markPropertyPaid } = useApp();
   const insets = useSafeAreaInsets();
   const propertyParam = currentScreen?.params?.property as Property | undefined;
   const propertyId = (currentScreen?.params?.id || currentScreen?.params?.propertyId) as string | undefined;
@@ -188,6 +189,17 @@ export default function PropertyDetailScreen() {
   // Owner Details Modal state
   const [ownerModalVisible, setOwnerModalVisible] = useState(false);
   const [copiedType, setCopiedType] = useState<'phone' | 'email' | null>(null);
+  const [showVisitPaymentModal, setShowVisitPaymentModal] = useState(false);
+  const [showOwnerDetailsPaymentModal, setShowOwnerDetailsPaymentModal] = useState(false);
+  const hasPaidForProperty = isPropertyPaid(property?.id);
+
+  const VISIT_BASE_FEE = 399;
+  const VISIT_GST_AMOUNT = Math.round(VISIT_BASE_FEE * 0.18);
+  const VISIT_TOTAL_AMOUNT = VISIT_BASE_FEE + VISIT_GST_AMOUNT;
+
+  const OWNER_DETAILS_BASE_FEE = 299;
+  const OWNER_DETAILS_TAX_AMOUNT = Math.round(OWNER_DETAILS_BASE_FEE * 0.18);
+  const OWNER_DETAILS_TOTAL_AMOUNT = OWNER_DETAILS_BASE_FEE + OWNER_DETAILS_TAX_AMOUNT;
 
   if (!property) {
     return null;
@@ -252,7 +264,7 @@ export default function PropertyDetailScreen() {
             },
           });
         } else {
-          push({ name: 'chat', params: { property, flow: isRent ? 'rent' : 'buy' } });
+          push({ name: 'chat', params: { property, flow: isRent ? 'rent' : 'buy', isUnlocked: hasPaidForProperty } });
         }
       },
       undefined,
@@ -261,24 +273,17 @@ export default function PropertyDetailScreen() {
   };
 
   const handleBookVisit = () => {
-    if (isRent || isCommercial || isPg) {
+    if (hasPaidForProperty) {
       requireAuth(
         undefined,
-        {
-          name: 'ownerVerification',
-          params: {
-            property,
-            fromBookVisit: true,
-            flow: isPg ? 'pg' : isCommercial ? 'commercial' : 'rent',
-          },
-        },
+        { name: 'bookVisit', params: { property } },
         'Schedule a Visit'
       );
       return;
     }
     requireAuth(
+      () => setShowVisitPaymentModal(true),
       undefined,
-      { name: 'bookVisit', params: { property } },
       'Schedule a Visit'
     );
   };
@@ -1518,7 +1523,17 @@ export default function PropertyDetailScreen() {
                   </View>
                   <TouchableOpacity
                     style={styles.viewDetailsBtn}
-                    onPress={() => setOwnerModalVisible(true)}
+                    onPress={() => {
+                      if (hasPaidForProperty) {
+                        setOwnerModalVisible(true);
+                        return;
+                      }
+                      requireAuth(
+                        () => setShowOwnerDetailsPaymentModal(true),
+                        undefined,
+                        'View Owner Details'
+                      );
+                    }}
                     activeOpacity={0.8}
                   >
                     <Text style={styles.viewDetailsBtnText}>View details</Text>
@@ -1892,6 +1907,36 @@ export default function PropertyDetailScreen() {
           </View>
         </TouchableOpacity>
       </Modal>
+
+      <PaymentGatewayModal
+        visible={showVisitPaymentModal}
+        amount={VISIT_TOTAL_AMOUNT}
+        purpose={`Book a Visit (₹${VISIT_BASE_FEE} + ₹${VISIT_GST_AMOUNT} GST)`}
+        propertyId={property?.id}
+        customerName={user?.name}
+        customerPhone={user?.phone}
+        onClose={() => setShowVisitPaymentModal(false)}
+        onSuccess={(txn) => {
+          if (property?.id) markPropertyPaid(property.id);
+          setShowVisitPaymentModal(false);
+          push({ name: 'bookVisit', params: { property, paymentTxn: txn } });
+        }}
+      />
+
+      <PaymentGatewayModal
+        visible={showOwnerDetailsPaymentModal}
+        amount={OWNER_DETAILS_TOTAL_AMOUNT}
+        purpose={`Owner Details (₹${OWNER_DETAILS_BASE_FEE} + ₹${OWNER_DETAILS_TAX_AMOUNT} Taxes)`}
+        propertyId={property?.id}
+        customerName={user?.name}
+        customerPhone={user?.phone}
+        onClose={() => setShowOwnerDetailsPaymentModal(false)}
+        onSuccess={() => {
+          if (property?.id) markPropertyPaid(property.id);
+          setShowOwnerDetailsPaymentModal(false);
+          setOwnerModalVisible(true);
+        }}
+      />
     </View>
   );
 }

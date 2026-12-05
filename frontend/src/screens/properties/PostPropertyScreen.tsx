@@ -37,6 +37,7 @@ import {
   Search,
 } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
+import { PaymentGatewayModal } from '../../components/PaymentGatewayModal';
 import { api } from '../../services/api';
 import type { AdminCategory } from '../../types';
 import { colors } from '../../theme/colors';
@@ -288,7 +289,12 @@ export default function PostPropertyScreen() {
 
   const [mode, setMode] = useState<PostMode>('sheet');
   const [step, setStep] = useState<Step>(1);
+  const [showPostPaymentModal, setShowPostPaymentModal] = useState(false);
   const formScrollRef = React.useRef<any>(null);
+
+  const POST_BASE_FEE = 299;
+  const POST_GST_AMOUNT = Math.round(POST_BASE_FEE * 0.18);
+  const POST_TOTAL_AMOUNT = POST_BASE_FEE + POST_GST_AMOUNT;
 
   React.useEffect(() => {
     formScrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -408,6 +414,7 @@ export default function PostPropertyScreen() {
     ownerMobile: '',
     ownerEmail: '',
     postingAs: 'Owner',
+    brokerageCharge: '',
     propertyAcquired: 'Purchased',
     loanOnProperty: 'No loan',
     propertyTaxPaid: 'Yes',
@@ -856,7 +863,7 @@ export default function PostPropertyScreen() {
         formScrollRef.current?.scrollTo({ y: 0, animated: false });
       }, 50);
     } else {
-      handleSubmit();
+      setShowPostPaymentModal(true);
     }
   };
 
@@ -3468,12 +3475,17 @@ export default function PostPropertyScreen() {
                   <View style={styles.declarationFieldGroup}>
                     <Text style={styles.declarationLabel}>Posting as</Text>
                     <View style={styles.optionPillsRow}>
-                      {['Owner', 'Co-owner', 'Power of attorney', 'Builder'].map(opt => {
+                      {['Owner', 'Agent'].map(opt => {
                         const isSelected = form.postingAs === opt;
                         return (
                           <TouchableOpacity
                             key={opt}
-                            onPress={() => setForm(f => ({ ...f, postingAs: opt }))}
+                            onPress={() =>
+                              setForm(f => ({
+                                ...f,
+                                postingAs: opt,
+                              }))
+                            }
                             style={[styles.optionPill, isSelected && styles.optionPillSelected]}
                             activeOpacity={0.8}
                           >
@@ -3488,6 +3500,17 @@ export default function PostPropertyScreen() {
                           </TouchableOpacity>
                         );
                       })}
+                    </View>
+
+                    <View style={{ marginTop: 10 }}>
+                      <Text style={styles.declarationLabel}>Brokerage charge</Text>
+                      <TextInput
+                        style={[styles.textInput, { height: 42 }]}
+                        placeholder="Enter brokerage charge (e.g. ₹15,000 or 1%)"
+                        placeholderTextColor="#9CA3AF"
+                        value={form.brokerageCharge}
+                        onChangeText={t => setForm(f => ({ ...f, brokerageCharge: t }))}
+                      />
                     </View>
                   </View>
 
@@ -4037,6 +4060,19 @@ export default function PostPropertyScreen() {
             </View>
           </View>
         </Modal>
+
+        <PaymentGatewayModal
+          visible={showPostPaymentModal}
+          amount={POST_TOTAL_AMOUNT}
+          purpose={`Post Property Listing (₹${POST_BASE_FEE} + ₹${POST_GST_AMOUNT} GST)`}
+          customerName={form.ownerName || form.flatmateName || user?.name}
+          customerPhone={form.ownerMobile || form.flatmateMobile || user?.phone}
+          onClose={() => setShowPostPaymentModal(false)}
+          onSuccess={() => {
+            setShowPostPaymentModal(false);
+            handleSubmit();
+          }}
+        />
       </View>
     </SafeAreaView>
   );

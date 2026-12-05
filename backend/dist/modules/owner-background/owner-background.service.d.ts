@@ -14,8 +14,6 @@ export declare class OwnerBackgroundService {
         fee: number;
         transaction: {
             id: string;
-            createdAt: Date;
-            updatedAt: Date;
             userId: string | null;
             propertyId: string | null;
             amount: number;
@@ -27,6 +25,8 @@ export declare class OwnerBackgroundService {
             customerPhone: string;
             customerEmail: string | null;
             metadata: string | null;
+            createdAt: Date;
+            updatedAt: Date;
         };
     }>;
     createRequest(dto: RequestOwnerBackgroundDto, userId?: string): Promise<{
@@ -47,7 +47,7 @@ export declare class OwnerBackgroundService {
         city: string;
         ownerName: string;
         ownerPhone: string;
-        status: "SUBMITTED" | "REJECTED" | "COMPLETED" | "PAYMENT_PENDING" | "PAID" | "ADMIN_CHECKING" | "FIELD_WORK_ASSIGNED" | "DETAILS_COLLECTED" | "REPORT_GENERATED" | "SENT_DIGITALLY";
+        status: "SUBMITTED" | "PAYMENT_PENDING" | "PAID" | "ADMIN_CHECKING" | "FIELD_WORK_ASSIGNED" | "DETAILS_COLLECTED" | "REPORT_GENERATED" | "SENT_DIGITALLY" | "COMPLETED" | "REJECTED";
         verificationChecklist: {
             ownershipTitleDeed: string;
             encumbranceCertificateEC: string;
@@ -60,18 +60,18 @@ export declare class OwnerBackgroundService {
     }>;
     getMyChecks(phoneOrUserId: string): Promise<OwnerBackgroundRecord[] | {
         id: string;
+        userId: string | null;
         createdAt: Date;
         updatedAt: Date;
-        city: string;
-        userId: string | null;
-        ownerPhone: string;
-        ownerName: string;
         status: string;
-        propertyAddress: string;
-        paymentAmount: number;
-        paymentTxnId: string | null;
         flatNumber: string;
         buildingName: string;
+        propertyAddress: string;
+        city: string;
+        ownerName: string;
+        ownerPhone: string;
+        paymentAmount: number;
+        paymentTxnId: string | null;
         ownershipVerified: boolean;
         legalDisputeClear: boolean;
         taxReceiptsVerified: boolean;

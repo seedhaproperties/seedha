@@ -1,6 +1,48 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ScreenState, AdminItem, AdminCategory, AuthUser, UserRole } from '../types';
+
+const hasWebStorage = () => typeof window !== 'undefined' && Boolean(window.localStorage);
+
+async function getStorageItem(key: string): Promise<string | null> {
+  if (hasWebStorage()) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+  try {
+    return await AsyncStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+async function setStorageItem(key: string, value: string): Promise<void> {
+  if (hasWebStorage()) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {}
+    return;
+  }
+  try {
+    await AsyncStorage.setItem(key, value);
+  } catch {}
+}
+
+async function removeStorageItem(key: string): Promise<void> {
+  if (hasWebStorage()) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {}
+    return;
+  }
+  try {
+    await AsyncStorage.removeItem(key);
+  } catch {}
+}
 import { api, setAuthToken, getAuthToken, isDummyNotification } from '../services/api';
 import { userSocket } from '../services/socket';
 import { fcmService } from '../services/fcmService';
@@ -75,6 +117,9 @@ interface AppContextType {
   stack: ScreenState[];
   activeTab: string;
   savedIds: Set<string>;
+  paidPropertyIds: Set<string>;
+  markPropertyPaid: (propertyId: string) => void;
+  isPropertyPaid: (propertyId?: string) => boolean;
   notifications: number;
   setNotificationsCount: React.Dispatch<React.SetStateAction<number>>;
   isAuthenticated: boolean;
@@ -218,6 +263,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return new Set(['1', '3']);
   });
 
+  const [paidPropertyIds, setPaidPropertyIds] = useState<Set<string>>(() => {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const cached = window.localStorage.getItem('seedha_cache_paid_properties');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed)) {
+            return new Set(parsed.map(String));
+          }
+        }
+      } catch {}
+    }
+    return new Set();
+  });
+
   const [adminRequests, setAdminRequests] = useState<AdminItem[]>(defaultAdminRequests);
   const [notificationsCount, setNotificationsCount] = useState<number>(0);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
@@ -303,73 +363,108 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let isMounted = true;
     const verifyStoredSession = async () => {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        try {
-          const storedToken = window.localStorage.getItem('seedha_auth_token');
-          const storedUser = window.localStorage.getItem('seedha_user');
-          if (storedToken && storedToken !== 'null' && storedToken !== 'undefined') {
-            if (isJwtExpired(storedToken)) {
-              // Expired token: clear immediately without unnecessary network call
+      try {
+        const [storedToken, storedUser, cachedSaved, cachedPaid] = await Promise.all([
+          getStorageItem('seedha_auth_token'),
+          getStorageItem('seedha_user'),
+          getStorageItem('seedha_cache_saved_ids'),
+          getStorageItem('seedha_cache_paid_properties'),
+        ]);
+
+        if (cachedSaved && isMounted) {
+          try {
+            const parsedSaved = JSON.parse(cachedSaved);
+            if (Array.isArray(parsedSaved) && parsedSaved.length > 0) {
+              setSavedIds(new Set(parsedSaved));
+            }
+          } catch {}
+        }
+
+        if (cachedPaid && isMounted) {
+          try {
+            const parsedPaid = JSON.parse(cachedPaid);
+            if (Array.isArray(parsedPaid) && parsedPaid.length > 0) {
+              setPaidPropertyIds(new Set(parsedPaid.map(String)));
+            }
+          } catch {}
+        }
+
+        if (storedToken && storedToken !== 'null' && storedToken !== 'undefined') {
+          if (isJwtExpired(storedToken)) {
+            // Expired token: clear immediately without unnecessary network call
+            await Promise.all([
+              removeStorageItem('seedha_auth_token'),
+              removeStorageItem('seedha_user'),
+            ]);
+          } else {
+            setAuthToken(storedToken);
+            setTokenState(storedToken);
+
+            // Hydrate cached user immediately on mobile so UI doesn't fall back to Guest during network call
+            if (storedUser && isMounted) {
               try {
-                window.localStorage.removeItem('seedha_auth_token');
-                window.localStorage.removeItem('seedha_user');
-              } catch { }
-            } else {
-              setAuthToken(storedToken);
-              setTokenState(storedToken);
-              try {
-                const res = await api.auth.me();
-                if (res && (res.id || res.sub) && isMounted) {
-                  const verifiedUser: UserProfile = {
-                    id: res.id || res.sub,
-                    name: res.name || (storedUser ? JSON.parse(storedUser).name : ''),
-                    email: res.email || '',
-                    phone: res.phone || (storedUser ? JSON.parse(storedUser).phone : ''),
-                    city: res.city || '',
-                    role: res.role || 'USER',
-                    avatarUrl: res.avatarUrl || (storedUser ? JSON.parse(storedUser).avatarUrl : undefined),
-                    dob: res.dob || (storedUser ? JSON.parse(storedUser).dob : undefined),
-                    gender: res.gender || (storedUser ? JSON.parse(storedUser).gender : undefined),
-                    userRole: res.userRole || (storedUser ? JSON.parse(storedUser).userRole : undefined),
-                    streetAddress: res.streetAddress || (storedUser ? JSON.parse(storedUser).streetAddress : undefined),
-                    state: res.state || (storedUser ? JSON.parse(storedUser).state : undefined),
-                    pincode: res.pincode || (storedUser ? JSON.parse(storedUser).pincode : undefined),
-                    alternatePhone: res.alternatePhone || null,
-                    alternateEmail: res.alternateEmail || null,
-                    summary: {
-                      savedCount: res.summary?.savedCount || 3,
-                      activityCount: res.summary?.activityCount || 14,
-                      propertiesCount: res.summary?.propertiesCount || 5,
-                      servicesCount: res.summary?.servicesCount || 4,
-                    },
-                    settings: res.settings || (storedUser ? JSON.parse(storedUser).settings : undefined),
-                  };
-                  setUser(verifiedUser);
+                const parsedUser = JSON.parse(storedUser);
+                if (parsedUser) {
+                  setUser(parsedUser);
                   setIsAuthenticated(true);
-                  return;
                 }
-              } catch (authErr: any) {
-                const msg = String(authErr?.message || '');
-                // Only clear session if token is explicitly rejected as unauthorized/forbidden (401/403)
-                if (msg.includes('401') || msg.includes('403') || msg.includes('Unauthorized') || msg.includes('invalid')) {
-                  if (isMounted) {
-                    setUser(null);
-                    setTokenState(null);
-                    setAuthToken(null);
-                    setIsAuthenticated(false);
-                    try {
-                      window.localStorage.removeItem('seedha_user');
-                      window.localStorage.removeItem('seedha_auth_token');
-                    } catch { }
-                  }
-                }
+              } catch {}
+            }
+
+            try {
+              const res = await api.auth.me();
+              if (res && (res.id || res.sub) && isMounted) {
+                const parsedStored = storedUser ? JSON.parse(storedUser) : {};
+                const verifiedUser: UserProfile = {
+                  id: res.id || res.sub,
+                  name: res.name || parsedStored.name || '',
+                  email: res.email || '',
+                  phone: res.phone || parsedStored.phone || '',
+                  city: res.city || '',
+                  role: res.role || 'USER',
+                  avatarUrl: res.avatarUrl || parsedStored.avatarUrl,
+                  dob: res.dob || parsedStored.dob,
+                  gender: res.gender || parsedStored.gender,
+                  userRole: res.userRole || parsedStored.userRole,
+                  streetAddress: res.streetAddress || parsedStored.streetAddress,
+                  state: res.state || parsedStored.state,
+                  pincode: res.pincode || parsedStored.pincode,
+                  alternatePhone: res.alternatePhone || null,
+                  alternateEmail: res.alternateEmail || null,
+                  summary: {
+                    savedCount: res.summary?.savedCount || 3,
+                    activityCount: res.summary?.activityCount || 14,
+                    propertiesCount: res.summary?.propertiesCount || 5,
+                    servicesCount: res.summary?.servicesCount || 4,
+                  },
+                  settings: res.settings || parsedStored.settings,
+                };
+                setUser(verifiedUser);
+                setIsAuthenticated(true);
+                setStorageItem('seedha_user', JSON.stringify(verifiedUser));
                 return;
               }
+            } catch (authErr: any) {
+              const msg = String(authErr?.message || '');
+              // Only clear session if token is explicitly rejected as unauthorized/forbidden (401/403)
+              if (msg.includes('401') || msg.includes('403') || msg.includes('Unauthorized') || msg.includes('invalid')) {
+                if (isMounted) {
+                  setUser(null);
+                  setTokenState(null);
+                  setAuthToken(null);
+                  setIsAuthenticated(false);
+                  await Promise.all([
+                    removeStorageItem('seedha_user'),
+                    removeStorageItem('seedha_auth_token'),
+                  ]);
+                }
+              }
+              return;
             }
           }
-        } catch (e) {
-          console.warn('[AppContext] Failed restoring session:', e);
         }
+      } catch (e) {
+        console.warn('[AppContext] Failed restoring session:', e);
       }
     };
 
@@ -380,11 +475,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (Array.isArray(savedList) && savedList.length > 0 && isMounted) {
         const ids = savedList.map((p: any) => p.id);
         setSavedIds(new Set(ids));
-        if (typeof window !== 'undefined' && window.localStorage) {
-          try {
-            window.localStorage.setItem('seedha_cache_saved_ids', JSON.stringify(ids));
-          } catch {}
-        }
+        setStorageItem('seedha_cache_saved_ids', JSON.stringify(ids));
       }
     }).catch(() => {});
 
@@ -445,13 +536,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setTokenState(authToken);
         setAuthToken(authToken);
       }
-      if (typeof window !== 'undefined' && window.localStorage) {
-        try {
-          window.localStorage.setItem('seedha_user', JSON.stringify(verifiedUser));
-          if (authToken) {
-            window.localStorage.setItem('seedha_auth_token', authToken);
-          }
-        } catch { }
+      setStorageItem('seedha_user', JSON.stringify(verifiedUser));
+      if (authToken) {
+        setStorageItem('seedha_auth_token', authToken);
       }
 
       // Resume requested action or destination without resetting to home
@@ -535,11 +622,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               savedCount: newCount,
             },
           };
-          if (typeof window !== 'undefined' && window.localStorage) {
-            try {
-              window.localStorage.setItem('seedha_user', JSON.stringify(updated));
-            } catch {}
-          }
+          setStorageItem('seedha_user', JSON.stringify(updated));
           return updated;
         });
         return next;
@@ -593,12 +676,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setIsAuthenticated(false);
     setPendingAction(null);
     setAuthToken(null);
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        window.localStorage.removeItem('seedha_user');
-        window.localStorage.removeItem('seedha_auth_token');
-      } catch { }
-    }
+    setPaidPropertyIds(new Set());
+    removeStorageItem('seedha_user');
+    removeStorageItem('seedha_auth_token');
+    removeStorageItem('seedha_cache_paid_properties');
     // Stay gracefully in Guest mode on Home screen
     setStack([{ name: 'home' }]);
     setActiveTab('home');
@@ -694,11 +775,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const updateUserProfile = useCallback((updates: Partial<UserProfile>) => {
     setUser(prev => {
       const updated = { ...(prev || {}), ...updates } as UserProfile;
-      if (typeof window !== 'undefined' && window.localStorage) {
-        try {
-          window.localStorage.setItem('seedha_user', JSON.stringify(updated));
-        } catch { }
-      }
+      setStorageItem('seedha_user', JSON.stringify(updated));
       return updated;
     });
   }, []);
@@ -732,11 +809,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           settings: res.settings,
         };
         setUser(verifiedUser);
-        if (typeof window !== 'undefined' && window.localStorage) {
-          try {
-            window.localStorage.setItem('seedha_user', JSON.stringify(verifiedUser));
-          } catch { }
-        }
+        setStorageItem('seedha_user', JSON.stringify(verifiedUser));
         return verifiedUser;
       }
     } catch (e) {
@@ -745,12 +818,79 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return null;
   }, []);
 
+  const markPropertyPaid = useCallback(
+    (propertyId: string) => {
+      if (!propertyId) return;
+      const idStr = String(propertyId);
+      setPaidPropertyIds((prev) => {
+        const next = new Set(prev);
+        next.add(idStr);
+        const arr = Array.from(next);
+        setStorageItem('seedha_cache_paid_properties', JSON.stringify(arr));
+        const userKey = effectiveUser?.id || effectiveUser?.phone;
+        if (userKey) {
+          setStorageItem(`seedha_cache_paid_properties_${userKey}`, JSON.stringify(arr));
+        }
+        return next;
+      });
+    },
+    [effectiveUser?.id, effectiveUser?.phone]
+  );
+
+  const isPropertyPaid = useCallback(
+    (propertyId?: string) => Boolean(propertyId && paidPropertyIds.has(String(propertyId))),
+    [paidPropertyIds]
+  );
+
+  useEffect(() => {
+    if (!effectiveIsAuthenticated || !effectiveUser) return;
+    let active = true;
+    const userKey = effectiveUser.id || effectiveUser.phone;
+
+    if (userKey) {
+      getStorageItem(`seedha_cache_paid_properties_${userKey}`).then((cached) => {
+        if (!active || !cached) return;
+        try {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setPaidPropertyIds((prev) => new Set([...prev, ...parsed.map(String)]));
+          }
+        } catch {}
+      });
+    }
+
+    api.payments
+      .my()
+      .then((txns) => {
+        if (!active || !Array.isArray(txns)) return;
+        const paidIds = txns
+          .filter((tx: any) => tx?.status === 'SUCCESS' && tx?.propertyId)
+          .map((tx: any) => String(tx.propertyId));
+        if (paidIds.length > 0) {
+          setPaidPropertyIds((prev) => {
+            const next = new Set([...prev, ...paidIds]);
+            const arr = Array.from(next);
+            setStorageItem('seedha_cache_paid_properties', JSON.stringify(arr));
+            if (userKey) {
+              setStorageItem(`seedha_cache_paid_properties_${userKey}`, JSON.stringify(arr));
+            }
+            return next;
+          });
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [effectiveIsAuthenticated, effectiveUser?.id, effectiveUser?.phone]);
+
   const currentScreen = stack[stack.length - 1];
   const isAdmin = effectiveUser?.role === 'ADMIN';
 
   return (
     <AppContext.Provider value={{
-      stack, activeTab, savedIds, notifications: notificationsCount, setNotificationsCount,
+      stack, activeTab, savedIds, paidPropertyIds, markPropertyPaid, isPropertyPaid, notifications: notificationsCount, setNotificationsCount,
       isAuthenticated: effectiveIsAuthenticated, isGuest, authLoading, user: effectiveUser, token, authToken: token, isAdmin,
       pendingAction, requireAuth, completeAuth, cancelAuth,
       push, pop, setTab, toggleSaved, currentScreen,

@@ -236,7 +236,7 @@ export default function ExploreScreen() {
           <View style={styles.gridContainer}>
             {filtered.map(p => (
               <View key={p.id} style={styles.gridColumn}>
-                <PropertyCard property={p} compact />
+                <PropertyCard property={p} />
               </View>
             ))}
           </View>
@@ -572,13 +572,12 @@ const styles = StyleSheet.create({
     color: colors.textWhite,
   },
   gridContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'column',
     paddingHorizontal: 16,
     paddingBottom: 24,
-    gap: 10,
+    gap: 14,
   },
   gridColumn: {
-    width: '48%',
+    width: '100%',
   },
 });

@@ -349,6 +349,16 @@ export default function RentalAgreementScreen() {
     setStep('pay');
   };
 
+  const baseSubtotal =
+    400 +
+    parseInt(stampPaperAmount || '100', 10) +
+    (deliverySpeed === 'next' ? 499 : 0) +
+    (extraCopy ? 249 : 0) +
+    (notarisedAgreement ? 350 : 0) +
+    (eSignAgreement ? 249 : 0);
+  const gstAmount = Math.round(baseSubtotal * 0.18);
+  const totalPayableAmount = baseSubtotal + gstAmount;
+
   const handlePay = async () => {
     try {
       await api.rentalAgreements.order(
@@ -366,7 +376,7 @@ export default function RentalAgreementScreen() {
         },
         {
           paymentTxnId: `txn_ra_${Date.now()}`,
-          paymentAmount: 599,
+          paymentAmount: totalPayableAmount,
         }
       );
     } catch (err: any) {
@@ -392,7 +402,7 @@ export default function RentalAgreementScreen() {
           rentAmount: `₹${rentAmount || '32000'}`,
           depositAmount: `₹${depositAmount || '64000'}`,
           durationMonths: `${durationMonths} Months`,
-          stampDutyPaid: '₹599 Paid',
+          stampDutyPaid: `₹${totalPayableAmount} Paid`,
         },
       });
     }
@@ -627,7 +637,7 @@ export default function RentalAgreementScreen() {
                 activeOpacity={0.85}
               >
                 <Text style={styles.introRupeeIcon}>₹</Text>
-                <Text style={styles.introStatVal}>₹599</Text>
+                <Text style={styles.introStatVal}>₹500+GST</Text>
                 <Text style={styles.introStatLabel}>Total cost</Text>
               </TouchableOpacity>
               <View style={styles.introStatCard}>
@@ -2638,7 +2648,7 @@ export default function RentalAgreementScreen() {
 
                                   <View style={styles.paySummaryRow}>
                                     <Text style={styles.paySummaryLabel}>Convenience charges</Text>
-                                    <Text style={styles.paySummaryValue}>₹499</Text>
+                                    <Text style={styles.paySummaryValue}>₹400</Text>
                                   </View>
                                   <View style={styles.paySummaryRow}>
                                     <Text style={styles.paySummaryLabel}>Govt stamp duty</Text>
@@ -2672,18 +2682,15 @@ export default function RentalAgreementScreen() {
                                       <Text style={styles.paySummaryValue}>₹249</Text>
                                     </View>
                                   )}
+                                  <View style={styles.paySummaryRow}>
+                                    <Text style={styles.paySummaryLabel}>GST (18%)</Text>
+                                    <Text style={styles.paySummaryValue}>₹{gstAmount}</Text>
+                                  </View>
 
                                   <View style={styles.paySummaryTotalRow}>
-                                    <Text style={styles.paySummaryTotalLabel}>Total amount</Text>
+                                    <Text style={styles.paySummaryTotalLabel}>Total amount (₹{baseSubtotal} + GST)</Text>
                                     <Text style={styles.paySummaryTotalValue}>
-                                      ₹{
-                                        499 +
-                                        parseInt(stampPaperAmount || '100', 10) +
-                                        (deliverySpeed === 'next' ? 499 : 0) +
-                                        (extraCopy ? 249 : 0) +
-                                        (notarisedAgreement ? 350 : 0) +
-                                        (eSignAgreement ? 249 : 0)
-                                      }
+                                      ₹{totalPayableAmount}
                                     </Text>
                                   </View>
                                 </View>
@@ -2760,14 +2767,7 @@ export default function RentalAgreementScreen() {
                                   <View style={styles.successDeliveryRow}>
                                     <Text style={styles.successDeliveryLabel}>Order amount</Text>
                                     <Text style={styles.successDeliveryValue}>
-                                      ₹{
-                                        499 +
-                                        parseInt(stampPaperAmount || '100', 10) +
-                                        (deliverySpeed === 'next' ? 499 : 0) +
-                                        (extraCopy ? 249 : 0) +
-                                        (notarisedAgreement ? 350 : 0) +
-                                        (eSignAgreement ? 249 : 0)
-                                      }
+                                      ₹{totalPayableAmount}
                                     </Text>
                                   </View>
 
@@ -2844,14 +2844,7 @@ export default function RentalAgreementScreen() {
                                 activeOpacity={0.88}
                               >
                                 <Text style={styles.introStartBtnText}>
-                                  Make payment · ₹{
-                                    499 +
-                                    parseInt(stampPaperAmount || '100', 10) +
-                                    (deliverySpeed === 'next' ? 499 : 0) +
-                                    (extraCopy ? 249 : 0) +
-                                    (notarisedAgreement ? 350 : 0) +
-                                    (eSignAgreement ? 249 : 0)
-                                  }
+                                  Make payment · ₹{totalPayableAmount}
                                 </Text>
                               </TouchableOpacity>
                             </View>

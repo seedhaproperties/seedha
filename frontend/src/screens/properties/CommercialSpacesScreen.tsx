@@ -783,13 +783,11 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   gridContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: 14,
+    flexDirection: 'column',
+    gap: 14,
   },
   card: {
-    width: '48.2%',
+    width: '100%',
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     overflow: 'hidden',
@@ -804,7 +802,7 @@ const styles = StyleSheet.create({
   },
   cardImageContainer: {
     width: '100%',
-    height: 124,
+    height: 185,
     position: 'relative',
     backgroundColor: '#F1F5F9',
   },

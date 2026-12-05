@@ -156,29 +156,7 @@ export default function RentHomesScreen() {
       }
     });
 
-    const headerAnim = useRef(new Animated.Value(1)).current;
-  const isHeaderCollapsedRef = useRef(false);
-
-  const handleScroll = useCallback((event: any) => {
-    const y = event.nativeEvent.contentOffset.y;
-    if (y > 40 && !isHeaderCollapsedRef.current) {
-      isHeaderCollapsedRef.current = true;
-      Animated.timing(headerAnim, {
-        toValue: 0,
-        duration: 220,
-        useNativeDriver: false,
-      }).start();
-    } else if (y <= 10 && isHeaderCollapsedRef.current) {
-      isHeaderCollapsedRef.current = false;
-      Animated.timing(headerAnim, {
-        toValue: 1,
-        duration: 220,
-        useNativeDriver: false,
-      }).start();
-    }
-  }, [headerAnim]);
-
-  return () => {
+    return () => {
       isMounted = false;
       unsub();
     };
@@ -299,29 +277,7 @@ export default function RentHomesScreen() {
       if (selectedSort === 'price_asc') return a.price - b.price;
       if (selectedSort === 'price_desc') return b.price - a.price;
       if (selectedSort === 'newest') {
-        const headerAnim = useRef(new Animated.Value(1)).current;
-  const isHeaderCollapsedRef = useRef(false);
-
-  const handleScroll = useCallback((event: any) => {
-    const y = event.nativeEvent.contentOffset.y;
-    if (y > 40 && !isHeaderCollapsedRef.current) {
-      isHeaderCollapsedRef.current = true;
-      Animated.timing(headerAnim, {
-        toValue: 0,
-        duration: 220,
-        useNativeDriver: false,
-      }).start();
-    } else if (y <= 10 && isHeaderCollapsedRef.current) {
-      isHeaderCollapsedRef.current = false;
-      Animated.timing(headerAnim, {
-        toValue: 1,
-        duration: 220,
-        useNativeDriver: false,
-      }).start();
-    }
-  }, [headerAnim]);
-
-  return (b.yearBuilt || 2024) - (a.yearBuilt || 2024);
+        return (b.yearBuilt || 2024) - (a.yearBuilt || 2024);
       }
       return 0;
     });
@@ -433,29 +389,7 @@ export default function RentHomesScreen() {
       <View style={styles.tabsRow}>
         {CATEGORY_TABS.map((tab) => {
           const isActive = selectedTab === tab;
-          const headerAnim = useRef(new Animated.Value(1)).current;
-  const isHeaderCollapsedRef = useRef(false);
-
-  const handleScroll = useCallback((event: any) => {
-    const y = event.nativeEvent.contentOffset.y;
-    if (y > 40 && !isHeaderCollapsedRef.current) {
-      isHeaderCollapsedRef.current = true;
-      Animated.timing(headerAnim, {
-        toValue: 0,
-        duration: 220,
-        useNativeDriver: false,
-      }).start();
-    } else if (y <= 10 && isHeaderCollapsedRef.current) {
-      isHeaderCollapsedRef.current = false;
-      Animated.timing(headerAnim, {
-        toValue: 1,
-        duration: 220,
-        useNativeDriver: false,
-      }).start();
-    }
-  }, [headerAnim]);
-
-  return (
+          return (
             <TouchableOpacity
               key={tab}
               onPress={() => setSelectedTab(tab)}
@@ -555,29 +489,7 @@ export default function RentHomesScreen() {
             <View style={styles.gridContainer}>
               {filteredProperties.map((item) => {
                 const isFav = savedIds.has(item.id);
-                const headerAnim = useRef(new Animated.Value(1)).current;
-  const isHeaderCollapsedRef = useRef(false);
-
-  const handleScroll = useCallback((event: any) => {
-    const y = event.nativeEvent.contentOffset.y;
-    if (y > 40 && !isHeaderCollapsedRef.current) {
-      isHeaderCollapsedRef.current = true;
-      Animated.timing(headerAnim, {
-        toValue: 0,
-        duration: 220,
-        useNativeDriver: false,
-      }).start();
-    } else if (y <= 10 && isHeaderCollapsedRef.current) {
-      isHeaderCollapsedRef.current = false;
-      Animated.timing(headerAnim, {
-        toValue: 1,
-        duration: 220,
-        useNativeDriver: false,
-      }).start();
-    }
-  }, [headerAnim]);
-
-  return (
+                return (
                   <TouchableOpacity
                     key={item.id}
                     style={styles.card}
@@ -707,29 +619,7 @@ export default function RentHomesScreen() {
             <View style={styles.optionsList}>
               {SORT_OPTIONS.map((opt) => {
                 const isSelected = selectedSort === opt.value;
-                const headerAnim = useRef(new Animated.Value(1)).current;
-  const isHeaderCollapsedRef = useRef(false);
-
-  const handleScroll = useCallback((event: any) => {
-    const y = event.nativeEvent.contentOffset.y;
-    if (y > 40 && !isHeaderCollapsedRef.current) {
-      isHeaderCollapsedRef.current = true;
-      Animated.timing(headerAnim, {
-        toValue: 0,
-        duration: 220,
-        useNativeDriver: false,
-      }).start();
-    } else if (y <= 10 && isHeaderCollapsedRef.current) {
-      isHeaderCollapsedRef.current = false;
-      Animated.timing(headerAnim, {
-        toValue: 1,
-        duration: 220,
-        useNativeDriver: false,
-      }).start();
-    }
-  }, [headerAnim]);
-
-  return (
+                return (
                   <TouchableOpacity
                     key={opt.value}
                     style={styles.optionRow}
@@ -972,15 +862,13 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
   },
   gridContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: 12,
+    flexDirection: 'column',
+    gap: 14,
   },
 
   /* ── Card Styles ── */
   card: {
-    width: '48.2%',
+    width: '100%',
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     overflow: 'hidden',
@@ -995,7 +883,7 @@ const styles = StyleSheet.create({
   },
   cardImageContainer: {
     width: '100%',
-    height: 124,
+    height: 185,
     position: 'relative',
     backgroundColor: '#F1F5F9',
   },
