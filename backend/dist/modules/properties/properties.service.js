@@ -676,6 +676,31 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
             fullLabel: `${item.locality}, ${item.city} - ${item.pincode}`,
         }));
     }
+    async boostUserProperties(userId) {
+        if (!userId) {
+            return { success: false, boostedCount: 0 };
+        }
+        let boostedCount = 0;
+        for (const p of mockDb.properties) {
+            if (p.ownerId === userId) {
+                p.featured = true;
+                boostedCount += 1;
+            }
+        }
+        if (this.prisma?.isConnected) {
+            try {
+                const res = await this.prisma.property.updateMany({
+                    where: { ownerId: userId },
+                    data: { featured: true },
+                });
+                boostedCount = Math.max(boostedCount, res.count);
+            }
+            catch (err) {
+                this.logger.warn(`Failed to boost properties in DB: ${err?.message || err}`);
+            }
+        }
+        return { success: true, boostedCount };
+    }
 };
 PropertiesService = PropertiesService_1 = __decorate([
     Injectable(),

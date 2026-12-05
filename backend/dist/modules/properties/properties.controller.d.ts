@@ -69,6 +69,10 @@ export declare class PropertiesController {
         bytes: number | undefined;
         message: string;
     }>;
+    boostMyProperties(req: any): Promise<{
+        success: boolean;
+        boostedCount: number;
+    }>;
     deletePropertyImage(id: string, publicId?: string, bodyPublicId?: string): Promise<{
         success: boolean;
         message: string;

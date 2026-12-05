@@ -503,6 +503,7 @@ export const api = {
         method: 'POST',
       }),
     getMySaved: () => request<any[]>('/properties/my/saved'),
+    boostMyProperties: () => request<{ success: boolean; boostedCount: number }>('/properties/boost-my', { method: 'POST' }),
     getLocationSuggestions: (query: string) =>
       request<any[]>(`/properties/suggestions?query=${encodeURIComponent(query || '')}`),
   },

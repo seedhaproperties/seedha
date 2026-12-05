@@ -75,6 +75,14 @@ export class PropertiesController {
     return this.propertiesService.uploadImage(dto);
   }
 
+  @Post('boost-my')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Mark all properties owned by the authenticated user as featured/boosted' })
+  async boostMyProperties(@Request() req: any) {
+    return this.propertiesService.boostUserProperties(req.user?.sub);
+  }
+
   @Delete(':id/images')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

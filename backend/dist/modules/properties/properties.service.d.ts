@@ -111,4 +111,8 @@ export declare class PropertiesService {
         lat: number;
         lng: number;
     }[];
+    boostUserProperties(userId?: string): Promise<{
+        success: boolean;
+        boostedCount: number;
+    }>;
 }

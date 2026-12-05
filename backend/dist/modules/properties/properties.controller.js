@@ -52,6 +52,9 @@ let PropertiesController = class PropertiesController {
     async uploadImage(dto) {
         return this.propertiesService.uploadImage(dto);
     }
+    async boostMyProperties(req) {
+        return this.propertiesService.boostUserProperties(req.user?.sub);
+    }
     async deletePropertyImage(id, publicId, bodyPublicId) {
         const targetPublicId = publicId || bodyPublicId;
         if (!targetPublicId) {
@@ -130,6 +133,16 @@ __decorate([
     __metadata("design:paramtypes", [UploadPropertyImageDto]),
     __metadata("design:returntype", Promise)
 ], PropertiesController.prototype, "uploadImage", null);
+__decorate([
+    Post('boost-my'),
+    UseGuards(JwtAuthGuard),
+    ApiBearerAuth(),
+    ApiOperation({ summary: 'Mark all properties owned by the authenticated user as featured/boosted' }),
+    __param(0, Request()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], PropertiesController.prototype, "boostMyProperties", null);
 __decorate([
     Delete(':id/images'),
     UseGuards(JwtAuthGuard),

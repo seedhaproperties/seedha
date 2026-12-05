@@ -50,10 +50,33 @@ export default function MyPropertiesScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [showPromoPaymentModal, setShowPromoPaymentModal] = useState(false);
+  const [isPromoActive, setIsPromoActive] = useState(false);
 
   const PROMO_BASE_FEE = 599;
   const PROMO_GST_AMOUNT = Math.round(PROMO_BASE_FEE * 0.18);
   const PROMO_TOTAL_AMOUNT = PROMO_BASE_FEE + PROMO_GST_AMOUNT;
+
+  useEffect(() => {
+    let active = true;
+    api.payments
+      .my()
+      .then((txns) => {
+        if (!active || !Array.isArray(txns)) return;
+        const paidPromo = txns.some(
+          (tx: any) =>
+            tx?.status === 'SUCCESS' &&
+            typeof tx?.purpose === 'string' &&
+            tx.purpose.toLowerCase().includes('get more views')
+        );
+        if (paidPromo) {
+          setIsPromoActive(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const fetchProperties = useCallback(async () => {
     try {
@@ -314,8 +337,10 @@ export default function MyPropertiesScreen() {
       >
         <TouchableOpacity
           style={styles.promoBoostCard}
-          onPress={() => setShowPromoPaymentModal(true)}
-          activeOpacity={0.88}
+          onPress={() => {
+            if (!isPromoActive) setShowPromoPaymentModal(true);
+          }}
+          activeOpacity={isPromoActive ? 1 : 0.88}
         >
           <View style={styles.promoBoostLeft}>
             <View style={styles.promoBoostIconBox}>
@@ -324,12 +349,26 @@ export default function MyPropertiesScreen() {
             <View style={styles.promoBoostTextCol}>
               <Text style={styles.promoBoostTitle}>Get more views and more rentals</Text>
               <Text style={styles.promoBoostSub}>
-                Promote your listings to reach verified buyers & tenants faster
+                {isPromoActive
+                  ? 'Your listings are boosted & featured to reach verified buyers & tenants'
+                  : 'Promote your listings to reach verified buyers & tenants faster'}
               </Text>
             </View>
           </View>
-          <View style={styles.promoBoostPricePill}>
-            <Text style={styles.promoBoostPriceText}>₹599 + GST</Text>
+          <View
+            style={[
+              styles.promoBoostPricePill,
+              isPromoActive && { backgroundColor: '#DCFCE7' },
+            ]}
+          >
+            <Text
+              style={[
+                styles.promoBoostPriceText,
+                isPromoActive && { color: '#15803D' },
+              ]}
+            >
+              {isPromoActive ? 'Active' : '₹599 + GST'}
+            </Text>
           </View>
         </TouchableOpacity>
 
@@ -481,6 +520,8 @@ export default function MyPropertiesScreen() {
         onClose={() => setShowPromoPaymentModal(false)}
         onSuccess={(txn) => {
           setShowPromoPaymentModal(false);
+          setIsPromoActive(true);
+          api.properties.boostMyProperties().catch(() => {});
           Alert.alert(
             'Promotion Activated!',
             `Your Get More Views & Rentals plan is now active. Transaction ID: ${txn.transactionId}`
