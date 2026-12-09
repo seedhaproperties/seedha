@@ -51,10 +51,10 @@ export declare class FirebaseNotificationController {
     }>;
     getMyDevices(req: any): Promise<{
         id: string;
-        token: string;
         createdAt: Date;
         updatedAt: Date;
         userId: string;
+        token: string;
         platform: string;
     }[]>;
     sendToUser(dto: SendNotificationDto): Promise<import("./firebase-notification.service.js").SendPushNotificationResult>;

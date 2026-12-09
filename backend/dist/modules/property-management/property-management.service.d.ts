@@ -16,10 +16,10 @@ export declare class PropertyManagementService {
         city: string;
         ownerPhone: string;
         ownerId: string | null;
-        ownerName: string;
-        ownerEmail: string | null;
         status: string;
+        ownerName: string;
         contactNotes: string | null;
+        ownerEmail: string | null;
         flatDetails: string;
         address: string;
         locality: string;
@@ -36,10 +36,10 @@ export declare class PropertyManagementService {
         city: string;
         ownerPhone: string;
         ownerId: string | null;
-        ownerName: string;
-        ownerEmail: string | null;
         status: string;
+        ownerName: string;
         contactNotes: string | null;
+        ownerEmail: string | null;
         flatDetails: string;
         address: string;
         locality: string;

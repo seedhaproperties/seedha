@@ -415,7 +415,7 @@ class InMemoryStore {
       name: 'Seedha Admin',
       email: 'admin@seedhaproperties.com',
       phone: '+919988776655',
-      passwordHash: '$2b$10$epNzTj0hF5vG80X0Z3Qd7eZ1O5cO3Zf4i6zP7C5V8B8C9D0E1F2G3', // admin123
+      passwordHash: '$2b$10$9/9/gJwoh6eSodUsVsOcge84sI7i58WbeUOQ2ybFkHvWOZmQkXuzm', // admin123
       role: UserRole.ADMIN,
       avatarUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=faces&auto=format',
       city: 'Hyderabad',

@@ -208,7 +208,6 @@ export declare class AdminService {
     };
     getNotifications(): any[];
     getAllLoanOffers(includeInactive?: boolean): Promise<import("../../common/mock-db.js").BankLoanOfferRecord[] | {
-        isActive: boolean;
         id: string;
         createdAt: Date;
         updatedAt: Date;
@@ -230,6 +229,7 @@ export declare class AdminService {
         iconType: string | null;
         iconBg: string | null;
         iconColor: string | null;
+        isActive: boolean;
         sortOrder: number;
     }[]>;
     createLoanOffer(dto: any): Promise<{
