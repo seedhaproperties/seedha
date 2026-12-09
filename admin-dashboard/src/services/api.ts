@@ -108,6 +108,7 @@ try {
 
 // In-memory cache of real database records
 let _cachedRequests: PropertyRequest[] = [];
+let _inFlightRequestsPromise: Promise<PropertyRequest[]> | null = null;
 let _cachedTeam: TeamMember[] = [];
 let _cachedNotifications: AppNotification[] = [];
 
@@ -134,11 +135,11 @@ export const adminService = {
       const res = await apiClient.get('/admin/overview');
       const data = res.data?.data || res.data;
       return {
-        totalRequests: data.totalRequests ?? 0,
-        newRequests: data.newRequests ?? 0,
+        totalRequests: data.totalRequests ?? data.totalProperties ?? 0,
+        newRequests: data.newRequests ?? data.totalIncoming ?? 0,
         inReview: data.inReview ?? 0,
-        verified: data.verified ?? 0,
-        published: data.published ?? 0,
+        verified: data.verified ?? data.totalVerifiedProperties ?? 0,
+        published: data.published ?? data.totalPublishedProperties ?? 0,
         rejected: data.rejected ?? 0,
         slaAlerts: data.slaAlerts ?? 0,
         moduleCounts: data.moduleCounts ?? {},
@@ -185,27 +186,43 @@ export const adminService = {
     status?: RequestStatus | 'all';
     search?: string;
   }): Promise<PropertyRequest[]> {
-    try {
-      const params = new URLSearchParams();
-      if (filters?.module && filters.module !== 'all') params.append('module', filters.module);
-      if (filters?.status && filters.status !== 'all') params.append('status', filters.status);
-      if (filters?.search && filters.search.trim()) params.append('search', filters.search.trim());
-
-      const res = await apiClient.get(`/admin/requests?${params.toString()}`);
-      const rawData = res.data?.data !== undefined ? res.data.data : res.data;
-      if (Array.isArray(rawData)) {
-        const normalized = rawData.map(normalizeRequest);
-        // Only update full cache when fetching without filters
-        if (!filters || (filters.module === 'all' && filters.status === 'all' && !filters.search)) {
-          _cachedRequests = normalized;
-        }
-        return normalized;
-      }
-      return [];
-    } catch (e) {
-      console.error('[adminService] Backend /admin/requests call failed:', e);
-      return [];
+    const isUnfiltered = !filters || (filters.module === 'all' && filters.status === 'all' && !filters.search);
+    if (isUnfiltered && _inFlightRequestsPromise) {
+      return _inFlightRequestsPromise;
     }
+
+    const fetchPromise = (async () => {
+      try {
+        const params = new URLSearchParams();
+        if (filters?.module && filters.module !== 'all') params.append('module', filters.module);
+        if (filters?.status && filters.status !== 'all') params.append('status', filters.status);
+        if (filters?.search && filters.search.trim()) params.append('search', filters.search.trim());
+
+        const res = await apiClient.get(`/admin/requests?${params.toString()}`);
+        const rawData = res.data?.data !== undefined ? res.data.data : res.data;
+        if (Array.isArray(rawData)) {
+          const normalized = rawData.map(normalizeRequest);
+          // Only update full cache when fetching without filters
+          if (isUnfiltered) {
+            _cachedRequests = normalized;
+          }
+          return normalized;
+        }
+        return [];
+      } catch (e) {
+        console.error('[adminService] Backend /admin/requests call failed:', e);
+        return [];
+      } finally {
+        if (isUnfiltered) {
+          _inFlightRequestsPromise = null;
+        }
+      }
+    })();
+
+    if (isUnfiltered) {
+      _inFlightRequestsPromise = fetchPromise;
+    }
+    return fetchPromise;
   },
 
   // Get single request by ID directly from backend
@@ -461,7 +478,7 @@ export const adminService = {
   // Healthcheck verification
   async checkBackendHealth(): Promise<boolean> {
     try {
-      const res = await apiClient.get('/admin/overview', { timeout: 3000 });
+      const res = await apiClient.get('/health', { timeout: 3000 });
       return res.status === 200;
     } catch {
       return false;

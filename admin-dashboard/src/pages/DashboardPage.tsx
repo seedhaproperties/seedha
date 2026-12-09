@@ -27,14 +27,21 @@ import { SlaCountdownBadge } from '../components/common/SlaCountdownBadge';
 export const DashboardPage: React.FC = () => {
   const [requests, setRequests] = useState<PropertyRequest[]>([]);
   const [metrics, setMetrics] = useState<any>({});
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     async function loadData() {
-      const data = await adminService.getRequests();
-      const met = await adminService.getMetrics();
-      setRequests(data);
-      setMetrics(met);
+      try {
+        const [data, met] = await Promise.all([
+          adminService.getRequests(),
+          adminService.getMetrics(),
+        ]);
+        setRequests(data);
+        setMetrics(met);
+      } finally {
+        setLoading(false);
+      }
     }
     loadData();
   }, []);

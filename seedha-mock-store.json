@@ -1536,9 +1536,9 @@
       "leads": 0,
       "details": {},
       "createdAt": "2026-11-22T01:17:45.767Z",
-      "updatedAt": "2026-12-03T07:18:01.547Z",
-      "verifiedAt": "2026-12-03T07:18:01.526Z",
-      "publishedAt": "2026-12-03T07:18:01.526Z",
+      "updatedAt": "2026-12-09T08:43:24.415Z",
+      "verifiedAt": "2026-12-09T08:43:24.407Z",
+      "publishedAt": "2026-12-09T08:43:24.407Z",
       "rejectionReason": "RERA documentation could not be verified with registry"
     },
     {
@@ -2846,7 +2846,7 @@
   ],
   "chatConversations": [
     {
-      "id": "conv_1796282272775_ucdf5",
+      "id": "conv_1796805798986_417t6",
       "propertyId": "fm-2",
       "userId": "user_list_1",
       "ownerName": "Property Owner",
@@ -2855,8 +2855,8 @@
       "isUnlocked": false,
       "messages": [
         {
-          "id": "msg_1796282272775_z009",
-          "conversationId": "conv_1796282272775_ucdf5",
+          "id": "msg_1796805798986_0edy",
+          "conversationId": "conv_1796805798986_417t6",
           "senderId": "user_list_1",
           "senderName": "Customer",
           "senderType": "USER",
@@ -2866,62 +2866,23 @@
           "paymentAmount": null,
           "paymentStatus": null,
           "paymentTxnId": null,
-          "createdAt": "2026-12-03T07:17:52.775Z"
+          "createdAt": "2026-12-09T08:43:18.986Z"
         },
         {
-          "id": "msg_1796282272776_s831",
-          "conversationId": "conv_1796282272775_ucdf5",
-          "senderId": "owner_conv_1796282272775_ucdf5",
+          "id": "msg_1796805798987_0m7c",
+          "conversationId": "conv_1796805798986_417t6",
+          "senderId": "owner_conv_1796805798986_417t6",
           "senderName": "Property Owner",
           "senderType": "OWNER",
           "text": "Yes, the room is still available! You are welcome to come by and check the space.",
           "isPaymentPrompt": false,
           "paymentAmount": null,
           "paymentStatus": null,
-          "createdAt": "2026-12-03T07:17:52.975Z"
+          "createdAt": "2026-12-09T08:43:19.186Z"
         }
       ],
-      "createdAt": "2026-12-03T07:17:52.775Z",
-      "updatedAt": "2026-12-03T07:17:52.775Z"
-    },
-    {
-      "id": "conv_1796363234936_njir6",
-      "propertyId": "prop-1795273176800",
-      "userId": "usr_1796358502684",
-      "ownerName": "Test Owner",
-      "ownerPhone": "+919988776655",
-      "propertyTitle": "Cloudinary Test Villa",
-      "isUnlocked": false,
-      "messages": [
-        {
-          "id": "msg_1796363234940_ua66",
-          "conversationId": "conv_1796363234936_njir6",
-          "senderId": "usr_1796358502684",
-          "senderName": "User 8568",
-          "senderType": "USER",
-          "text": "HHII",
-          "imageUrl": null,
-          "isPaymentPrompt": false,
-          "paymentAmount": null,
-          "paymentStatus": null,
-          "paymentTxnId": null,
-          "createdAt": "2026-12-04T05:47:14.940Z"
-        },
-        {
-          "id": "msg_1796363234961_xh86",
-          "conversationId": "conv_1796363234936_njir6",
-          "senderId": "owner_conv_1796363234936_njir6",
-          "senderName": "Test Owner",
-          "senderType": "OWNER",
-          "text": "Hello! Glad to connect with you regarding the property. How can I help you today?",
-          "isPaymentPrompt": false,
-          "paymentAmount": null,
-          "paymentStatus": null,
-          "createdAt": "2026-12-04T05:47:15.161Z"
-        }
-      ],
-      "createdAt": "2026-12-04T05:47:14.936Z",
-      "updatedAt": "2026-12-04T05:47:14.962Z"
+      "createdAt": "2026-12-09T08:43:18.986Z",
+      "updatedAt": "2026-12-09T08:43:18.987Z"
     }
   ],
   "chatUnlocks": [],

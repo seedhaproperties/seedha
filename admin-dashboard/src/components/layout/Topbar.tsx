@@ -39,7 +39,7 @@ export const Topbar: React.FC = () => {
 
     // Real-time socket connection sync
     const unsubConn = adminSocket.onConnectionChange((connected) => {
-      if (mounted) setIsOnline(connected);
+      if (mounted && connected) setIsOnline(true);
     });
 
     // Real-time notification increment on new property submission

@@ -14,6 +14,8 @@ export declare class PropertyManagementService {
         fee: number;
         transaction: {
             id: string;
+            createdAt: Date;
+            updatedAt: Date;
             userId: string | null;
             propertyId: string | null;
             amount: number;
@@ -25,52 +27,50 @@ export declare class PropertyManagementService {
             customerPhone: string;
             customerEmail: string | null;
             metadata: string | null;
-            createdAt: Date;
-            updatedAt: Date;
         };
     }>;
     submitRequest(dto: SubmitPropertyManagementDto, userId?: string): Promise<{
         message: string;
         request: PropertyManagementRecord;
     }>;
-    getMyRequests(phoneOrUserId: string): Promise<{
+    getMyRequests(phoneOrUserId: string): Promise<PropertyManagementRecord[] | {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: string;
+        city: string;
+        ownerPhone: string;
         ownerId: string | null;
         ownerName: string;
-        ownerPhone: string;
         ownerEmail: string | null;
+        status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
-        city: string;
         locality: string;
         serviceRequested: string;
         photos: string[];
         locationMatched: boolean;
         rejectionMessage: string | null;
         assignedTeamMember: string | null;
-        contactNotes: string | null;
-    }[] | PropertyManagementRecord[]>;
+    }[]>;
     findOne(id: string): Promise<PropertyManagementRecord | {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: string;
+        city: string;
+        ownerPhone: string;
         ownerId: string | null;
         ownerName: string;
-        ownerPhone: string;
         ownerEmail: string | null;
+        status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
-        city: string;
         locality: string;
         serviceRequested: string;
         photos: string[];
         locationMatched: boolean;
         rejectionMessage: string | null;
         assignedTeamMember: string | null;
-        contactNotes: string | null;
     }>;
 }

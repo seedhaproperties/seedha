@@ -12,6 +12,8 @@ export declare class PropertyManagementController {
         fee: number;
         transaction: {
             id: string;
+            createdAt: Date;
+            updatedAt: Date;
             userId: string | null;
             propertyId: string | null;
             amount: number;
@@ -23,52 +25,50 @@ export declare class PropertyManagementController {
             customerPhone: string;
             customerEmail: string | null;
             metadata: string | null;
-            createdAt: Date;
-            updatedAt: Date;
         };
     }>;
     submitRequest(dto: SubmitPropertyManagementDto, req: any): Promise<{
         message: string;
         request: import("../../common/mock-db.js").PropertyManagementRecord;
     }>;
-    getMyRequests(req: any): Promise<{
+    getMyRequests(req: any): Promise<import("../../common/mock-db.js").PropertyManagementRecord[] | {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: string;
+        city: string;
+        ownerPhone: string;
         ownerId: string | null;
         ownerName: string;
-        ownerPhone: string;
         ownerEmail: string | null;
+        status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
-        city: string;
         locality: string;
         serviceRequested: string;
         photos: string[];
         locationMatched: boolean;
         rejectionMessage: string | null;
         assignedTeamMember: string | null;
-        contactNotes: string | null;
-    }[] | import("../../common/mock-db.js").PropertyManagementRecord[]>;
+    }[]>;
     findOne(id: string): Promise<import("../../common/mock-db.js").PropertyManagementRecord | {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        status: string;
+        city: string;
+        ownerPhone: string;
         ownerId: string | null;
         ownerName: string;
-        ownerPhone: string;
         ownerEmail: string | null;
+        status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
-        city: string;
         locality: string;
         serviceRequested: string;
         photos: string[];
         locationMatched: boolean;
         rejectionMessage: string | null;
         assignedTeamMember: string | null;
-        contactNotes: string | null;
     }>;
 }

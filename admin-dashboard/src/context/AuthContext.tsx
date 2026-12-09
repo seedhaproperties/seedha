@@ -77,8 +77,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         password: password || 'Admin@123',
       });
 
-      if (res.data?.access_token || res.data?.token) {
-        const receivedToken = res.data.access_token || res.data.token;
+      if (res.data?.accessToken || res.data?.access_token || res.data?.token) {
+        const receivedToken = res.data.accessToken || res.data.access_token || res.data.token;
         const loggedUser: AdminUser = {
           id: res.data.user?.id || 'usr-admin-1',
           name: res.data.user?.name || (email.split('@')[0].toUpperCase() + ' Ops'),
@@ -94,6 +94,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (receivedRefreshToken) {
           localStorage.setItem('seedha_admin_refresh_token', receivedRefreshToken);
         }
+        setIsLoading(false);
         return;
       }
     } catch {
