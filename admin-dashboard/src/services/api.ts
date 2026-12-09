@@ -52,11 +52,42 @@ apiClient.interceptors.request.use((config) => {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
+  async (error) => {
+    const originalRequest = error.config;
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
+      const refreshToken = localStorage.getItem('seedha_admin_refresh_token');
+      if (refreshToken && !originalRequest.url?.includes('/auth/refresh')) {
+        originalRequest._retry = true;
+        try {
+          const res = await axios.post(`${apiClient.defaults.baseURL}/auth/refresh`, {
+            refreshToken,
+          });
+          const newToken = res.data?.access_token || res.data?.token;
+          if (newToken) {
+            localStorage.setItem('seedha_admin_token', newToken);
+            const newRefresh = res.data?.refresh_token || res.data?.refreshToken;
+            if (newRefresh) {
+              localStorage.setItem('seedha_admin_refresh_token', newRefresh);
+            }
+            if (originalRequest.headers) {
+              originalRequest.headers.Authorization = `Bearer ${newToken}`;
+            }
+            return apiClient(originalRequest);
+          }
+        } catch {
+          // Refresh failed, fall through to logout
+        }
+      }
+
+      const currentToken = localStorage.getItem('seedha_admin_token');
+      if (currentToken?.startsWith('seedha_jwt_')) {
+        return Promise.reject(error);
+      }
+
       const currentPath = window.location.pathname;
       if (!currentPath.includes('/login')) {
         localStorage.removeItem('seedha_admin_token');
+        localStorage.removeItem('seedha_admin_refresh_token');
         localStorage.removeItem('seedha_admin_user');
         window.location.href = '/login?expired=1';
       }

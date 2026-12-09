@@ -96,11 +96,85 @@ let AuthService = AuthService_1 = class AuthService {
         }) || null);
     }
     async createUser(userData) {
+        const cleanEmail = userData.email.trim().toLowerCase();
+        const cleanPhone = userData.phone.trim();
+        const phoneDigits = cleanPhone.replace(/\D/g, '');
+        const last10 = phoneDigits.length >= 10 ? phoneDigits.slice(-10) : '';
+        if (this.prisma?.isConnected) {
+            try {
+                const dbExisting = await this.prisma.user.findFirst({
+                    where: {
+                        OR: [
+                            { email: { equals: cleanEmail, mode: 'insensitive' } },
+                            ...(last10 ? [{ phone: { contains: last10 } }] : []),
+                            { phone: cleanPhone },
+                        ],
+                    },
+                });
+                if (dbExisting) {
+                    const synced = {
+                        id: dbExisting.id,
+                        name: dbExisting.name || userData.name.trim(),
+                        email: dbExisting.email,
+                        phone: dbExisting.phone,
+                        passwordHash: dbExisting.passwordHash,
+                        role: dbExisting.role || UserRole.USER,
+                        createdAt: dbExisting.createdAt.toISOString(),
+                    };
+                    const memIdx = mockDb.users.findIndex((u) => u.id === synced.id);
+                    if (memIdx >= 0) {
+                        mockDb.users[memIdx] = { ...mockDb.users[memIdx], ...synced };
+                    }
+                    else {
+                        mockDb.users.push(synced);
+                    }
+                    mockDb.saveToDisk();
+                    return synced;
+                }
+            }
+            catch (err) {
+                this.logger.warn(`PostgreSQL createUser lookup notice: ${err.message}`);
+            }
+        }
+        const existingIdx = mockDb.users.findIndex((u) => {
+            const uDigits = (u.phone || '').replace(/\D/g, '');
+            return (u.email.toLowerCase() === cleanEmail ||
+                u.phone.trim() === cleanPhone ||
+                (last10 && uDigits.endsWith(last10)));
+        });
+        if (existingIdx >= 0) {
+            const existing = mockDb.users[existingIdx];
+            existing.name = userData.name.trim() || existing.name;
+            if (userData.passwordHash && userData.passwordHash !== 'otp_social_verified') {
+                existing.passwordHash = userData.passwordHash;
+            }
+            if (this.prisma?.isConnected) {
+                try {
+                    await this.prisma.user.upsert({
+                        where: { id: existing.id },
+                        update: { name: existing.name },
+                        create: {
+                            id: existing.id,
+                            name: existing.name,
+                            email: existing.email,
+                            phone: existing.phone,
+                            passwordHash: existing.passwordHash,
+                            role: existing.role,
+                        },
+                    });
+                }
+                catch (err) {
+                    this.logger.warn(`PostgreSQL createUser upsert notice: ${err.message}`);
+                }
+            }
+            mockDb.saveToDisk();
+            return existing;
+        }
         const newUser = {
             id: `usr_${Date.now()}`,
             name: userData.name.trim(),
-            email: userData.email.trim().toLowerCase(),
-            phone: userData.phone.trim(),
+            email: cleanEmail,
+            phone: cleanPhone,
             passwordHash: userData.passwordHash || 'otp_social_verified',
             role: userData.role || UserRole.USER,
             createdAt: new Date().toISOString(),
@@ -124,13 +198,8 @@ let AuthService = AuthService_1 = class AuthService {
                 this.logger.warn(`PostgreSQL createUser notice: ${err.message}`);
             }
         }
-        const idx = mockDb.users.findIndex((u) => u.email === newUser.email || u.phone === newUser.phone);
-        if (idx >= 0) {
-            mockDb.users[idx] = newUser;
-        }
-        else {
-            mockDb.users.push(newUser);
-        }
+        mockDb.users.push(newUser);
+        mockDb.saveToDisk();
         return newUser;
     }
     async saveRefreshToken(userId, token) {
@@ -350,11 +419,24 @@ let AuthService = AuthService_1 = class AuthService {
         }
         if (user) {
             user.name = trimmedName;
+            if (trimmedEmail && (!user.email || user.email.endsWith('@seedhaproperties.com'))) {
+                user.email = trimmedEmail;
+            }
+            if (trimmedPhone && (!user.phone || user.phone.startsWith('+91 98490 '))) {
+                user.phone = trimmedPhone;
+            }
+            const inMem = mockDb.users.find((u) => u.id === user.id);
+            if (inMem) {
+                inMem.name = user.name;
+                inMem.email = user.email;
+                inMem.phone = user.phone;
+            }
+            mockDb.saveToDisk();
             if (this.prisma?.isConnected) {
                 try {
                     await this.prisma.user.update({
                         where: { id: user.id },
-                        data: { name: trimmedName },
+                        data: { name: user.name, email: user.email, phone: user.phone },
                     });
                     this.logger.log(`Updated user ${user.id} name to "${trimmedName}" in PostgreSQL`);
                 }

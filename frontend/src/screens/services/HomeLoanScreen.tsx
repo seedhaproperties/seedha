@@ -1449,7 +1449,7 @@ export default function HomeLoanScreen() {
     } else if (step === 'results') {
       setStep('income');
     } else if (step === 'lenders') {
-      setStep('results');
+      setStep('apply');
     } else if (step === 'apply') {
       setStep('lenders');
     } else {
@@ -1773,19 +1773,6 @@ export default function HomeLoanScreen() {
               />
             </View>
 
-            {/* Down Payment Field */}
-            <View style={styles.formFieldBlock}>
-              <Text style={styles.fieldLabelText}>Down Payment (₹)</Text>
-              <TextInput
-                style={styles.fieldInputBox}
-                placeholder="20,00,000"
-                placeholderTextColor="#94A3B8"
-                keyboardType="numeric"
-                value={form.downPayment}
-                onChangeText={(text) => setForm((f) => ({ ...f, downPayment: text }))}
-              />
-            </View>
-
             {/* Preferred Tenure Pills */}
             <View style={styles.formFieldBlock}>
               <Text style={styles.fieldLabelText}>Preferred Tenure</Text>
@@ -1864,29 +1851,7 @@ export default function HomeLoanScreen() {
 
         {step === 'lenders' && (
           <View style={styles.formContainer}>
-            <Text style={styles.formSectionHeader}>Compare Loan Offers</Text>
-            <Text style={{ fontSize: 13, color: '#64748B', marginBottom: 14 }}>
-              Comparing bank offers for {formatIndianCurrency(loanAmount)} over {tenureYears} years
-            </Text>
-
-            {comparisonHighlights && (
-              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
-                {comparisonHighlights.lowestInterestRate && (
-                  <View style={{ backgroundColor: '#F0FDF4', borderColor: '#BBF7D0', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 }}>
-                    <Text style={{ fontSize: 11, color: '#15803D', fontWeight: '500' }}>
-                      Lowest Rate: {typeof comparisonHighlights.lowestInterestRate === 'string' ? comparisonHighlights.lowestInterestRate : comparisonHighlights.lowestInterestRate.formattedRate}
-                    </Text>
-                  </View>
-                )}
-                {comparisonHighlights.lowestMonthlyEmi && (
-                  <View style={{ backgroundColor: '#EFF6FF', borderColor: '#BFDBFE', borderWidth: 1, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 }}>
-                    <Text style={{ fontSize: 11, color: '#1D4ED8', fontWeight: '500' }}>
-                      Lowest EMI: {typeof comparisonHighlights.lowestMonthlyEmi === 'string' ? comparisonHighlights.lowestMonthlyEmi : comparisonHighlights.lowestMonthlyEmi.formattedEmi}
-                    </Text>
-                  </View>
-                )}
-              </View>
-            )}
+            <Text style={styles.formSectionHeader}>Select a Bank</Text>
 
             {offersLoading ? (
               <View style={{ paddingVertical: 36, alignItems: 'center' }}>
@@ -1905,69 +1870,44 @@ export default function HomeLoanScreen() {
                   const isSelected = selectedBankOffer?.bankName === name || form.selectedBank === name;
 
                   return (
-                    <View key={name} style={[styles.lenderFigmaCard, isSelected && { borderColor: '#0284C7', borderWidth: 1.5 }]}>
-                      {/* Top Row: Icon + Name/Badge on Left, Rate/Per Annum on Right */}
+                    <TouchableOpacity
+                      key={name}
+                      onPress={() => {
+                        setSelectedBankOffer(l);
+                        setForm((f) => ({ ...f, selectedBank: name }));
+                        setStep('apply');
+                      }}
+                      activeOpacity={0.85}
+                      style={[styles.lenderFigmaCard, isSelected && { borderColor: '#0284C7', borderWidth: 1.5 }]}
+                    >
+                      {/* Top Row: Icon + Name on Left, Selection Circle on Right */}
                       <View style={styles.lenderHeaderRow}>
-                        <View style={styles.lenderBrandCol}>
+                        <View style={[styles.lenderBrandCol, { flex: 1 }]}>
                           <View style={[styles.lenderIconContainer, { backgroundColor: iconBg }]}>
                             {renderLenderIcon(iconType, iconColor)}
                           </View>
-                          <View style={styles.lenderNameContainer}>
-                            <Text style={styles.lenderBrandName}>{name}</Text>
-                            {l.badge && (
-                              <View style={styles.lenderBadge}>
-                                <Text style={styles.lenderBadgeText}>{l.badge}</Text>
-                              </View>
-                            )}
+                          <View style={[styles.lenderNameContainer, { flex: 1 }]}>
+                            <Text style={styles.lenderBrandName} numberOfLines={1}>{name}</Text>
                           </View>
                         </View>
 
-                        <View style={styles.lenderRateCol}>
-                          <Text style={styles.lenderRateText}>{rate}</Text>
-                          <Text style={styles.lenderPerAnnumText}>per annum</Text>
-                        </View>
-                      </View>
-
-                      {/* Processing fee & rate validity */}
-                      {l.processingFee && (
-                        <View style={{ paddingHorizontal: 12, paddingVertical: 4 }}>
-                          <Text style={{ fontSize: 11, color: '#64748B' }}>
-                            Processing Fee: <Text style={{ color: '#0F172A', fontWeight: '500' }}>{l.processingFee}</Text>
-                          </Text>
-                          {l.rateValidUntil && (
-                            <Text style={{ fontSize: 10, color: '#94A3B8', marginTop: 2 }}>
-                              Rate valid until: {l.rateValidUntil} • Last verified: {l.lastUpdatedDate || 'Recent'}
-                            </Text>
-                          )}
-                        </View>
-                      )}
-
-                      {/* Bottom Row: EMI + Max Loan on Left, Apply Button on Right */}
-                      <View style={styles.lenderBottomRow}>
-                        <View style={styles.lenderStatsRow}>
-                          <View style={styles.lenderStatBlock}>
-                            <Text style={styles.lenderStatLabel}>EMI</Text>
-                            <Text style={styles.lenderStatValue}>{emi}</Text>
-                          </View>
-                          <View style={styles.lenderStatBlock}>
-                            <Text style={styles.lenderStatLabel}>Max Loan</Text>
-                            <Text style={styles.lenderStatValue}>{l.maxLoan}</Text>
-                          </View>
-                        </View>
-
-                        <TouchableOpacity
-                          onPress={() => {
-                            setSelectedBankOffer(l);
-                            setForm((f) => ({ ...f, selectedBank: name }));
-                            setStep('apply');
+                        <View
+                          style={{
+                            width: 22,
+                            height: 22,
+                            borderRadius: 11,
+                            borderWidth: 2,
+                            borderColor: isSelected ? '#0284C7' : '#CBD5E1',
+                            backgroundColor: isSelected ? '#0284C7' : 'transparent',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            marginLeft: 8,
                           }}
-                          style={[styles.lenderApplyButton, isSelected && { backgroundColor: '#0284C7' }]}
-                          activeOpacity={0.85}
                         >
-                          <Text style={styles.lenderApplyText}>Apply</Text>
-                        </TouchableOpacity>
+                          {isSelected && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#FFFFFF' }} />}
+                        </View>
                       </View>
-                    </View>
+                    </TouchableOpacity>
                   );
                 })}
               </View>
@@ -2058,7 +1998,7 @@ export default function HomeLoanScreen() {
               setLoading(true);
               setTimeout(() => {
                 setLoading(false);
-                setStep('results');
+                setStep('apply');
               }, 600);
             } else if (step === 'results') {
               setStep('lenders');

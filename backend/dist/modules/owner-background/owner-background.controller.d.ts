@@ -46,7 +46,7 @@ export declare class OwnerBackgroundController {
         city: string;
         ownerName: string;
         ownerPhone: string;
-        status: "COMPLETED" | "SUBMITTED" | "REJECTED" | "PAYMENT_PENDING" | "PAID" | "ADMIN_CHECKING" | "FIELD_WORK_ASSIGNED" | "DETAILS_COLLECTED" | "REPORT_GENERATED" | "SENT_DIGITALLY";
+        status: "SUBMITTED" | "REJECTED" | "COMPLETED" | "PAYMENT_PENDING" | "PAID" | "ADMIN_CHECKING" | "FIELD_WORK_ASSIGNED" | "DETAILS_COLLECTED" | "REPORT_GENERATED" | "SENT_DIGITALLY";
         verificationChecklist: {
             ownershipTitleDeed: string;
             encumbranceCertificateEC: string;
@@ -65,8 +65,8 @@ export declare class OwnerBackgroundController {
         city: string;
         userId: string | null;
         ownerPhone: string;
-        status: string;
         ownerName: string;
+        status: string;
         propertyAddress: string;
         paymentAmount: number;
         paymentTxnId: string | null;

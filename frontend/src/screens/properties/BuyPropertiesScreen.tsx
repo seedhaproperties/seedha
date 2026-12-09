@@ -330,6 +330,7 @@ export default function BuyPropertiesScreen() {
   const isHeaderCollapsedRef = useRef(false);
 
   const handleScroll = useCallback((event: any) => {
+    if (Platform.OS !== 'web') return;
     const y = event.nativeEvent.contentOffset.y;
     if (y > 40 && !isHeaderCollapsedRef.current) {
       isHeaderCollapsedRef.current = true;
@@ -561,13 +562,12 @@ export default function BuyPropertiesScreen() {
                       />
                     </TouchableOpacity>
 
-                    {/* Bottom-Right: Verified Badge (if verified) */}
-                    {item.verified && (
-                      <View style={styles.verifiedBadge}>
-                        <ShieldCheck size={11} color="#059669" strokeWidth={2.4} />
-                        <Text style={styles.verifiedText}>Verified</Text>
-                      </View>
-                    )}
+                    {/* Bottom-Right: Views Indicator */}
+                    <View style={styles.verifiedBadge}>
+                      <Text style={[styles.verifiedText, { color: '#475569' }]}>
+                        👁 {(item as any).views ?? (item as any).viewsCount ?? 0} Views
+                      </Text>
+                    </View>
                   </View>
 
                   {/* Card Content */}

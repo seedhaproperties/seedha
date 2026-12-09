@@ -17,6 +17,12 @@ export declare class PropertiesService {
     private readonly eventsGateway?;
     private readonly redisService?;
     private readonly logger;
+    private readonly viewCounts;
+    private readonly uniqueViewers;
+    incrementViews(id: string, userId?: string, anonymousId?: string): Promise<{
+        id: string;
+        views: any;
+    }>;
     constructor(prisma: PrismaService, cloudinaryService: CloudinaryService, eventsGateway?: EventsGateway | undefined, redisService?: RedisService | undefined);
     invalidatePropertyCache(): Promise<void>;
     findAll(query: QueryPropertyDto): Promise<any>;
@@ -57,52 +63,20 @@ export declare class PropertiesService {
         success: boolean;
         saved: boolean;
         propertyId: string;
-        error?: undefined;
+    }>;
+    getMySaved(userId?: string): Promise<any[]>;
+    getMyDrafts(userId?: string): any[];
+    saveMyDraft(userId: string | undefined, draft: any): {
+        success: boolean;
+        draft?: undefined;
     } | {
         success: boolean;
-        error: any;
-        saved?: undefined;
-        propertyId?: undefined;
-    }>;
-    getMySaved(userId?: string): Promise<{
-        verified: boolean;
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-        city: string;
-        pincode: string | null;
-        ownerPhone: string;
-        ownerId: string | null;
-        description: string;
-        title: string;
-        listingType: import("@prisma/client").$Enums.ListingType;
-        propertyType: string;
-        status: import("@prisma/client").$Enums.PropertyStatus;
-        price: number;
-        priceLabel: string;
-        location: string;
-        area: number;
-        bedrooms: number;
-        bathrooms: number;
-        furnishing: string;
-        parking: boolean;
-        deposit: number | null;
-        maintenance: number | null;
-        facing: string | null;
-        floor: string | null;
-        totalFloors: number | null;
-        images: string[];
-        amenities: string[];
-        featured: boolean;
-        latitude: number | null;
-        longitude: number | null;
-        ownerName: string;
-        rejectionReason: string | null;
-        fieldAgentName: string | null;
-        fieldNotes: string | null;
-        verifiedAt: Date | null;
-        publishedAt: Date | null;
-    }[]>;
+        draft: any;
+    };
+    deleteMyDraft(userId: string | undefined, draftId: string): {
+        success: boolean;
+        draftId: string;
+    };
     getLocationSuggestions(query: string): {
         fullLabel: string;
         locality: string;

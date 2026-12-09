@@ -80,6 +80,7 @@ export declare class HomeLoansService {
         }[];
     }>;
     getAllOffers(includeInactive?: boolean): Promise<BankLoanOfferRecord[] | {
+        isActive: boolean;
         id: string;
         createdAt: Date;
         updatedAt: Date;
@@ -101,7 +102,6 @@ export declare class HomeLoansService {
         iconType: string | null;
         iconBg: string | null;
         iconColor: string | null;
-        isActive: boolean;
         sortOrder: number;
     }[]>;
     createOffer(dto: CreateBankLoanOfferDto): Promise<{

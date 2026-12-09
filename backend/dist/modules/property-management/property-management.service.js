@@ -8,7 +8,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 var PropertyManagementService_1;
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException, Logger } from '@nestjs/common';
 import { mockDb } from '../../common/mock-db.js';
 import { SERVICEABLE_LOCALITIES } from '../../common/constants.js';
 import { PrismaService } from '../../database/prisma.service.js';
@@ -18,7 +18,41 @@ let PropertyManagementService = PropertyManagementService_1 = class PropertyMana
     constructor(prisma) {
         this.prisma = prisma;
     }
+    async hasTenantVisitingAccess(userId) {
+        const fee = 2499;
+        if (!userId)
+            return { paid: false, fee };
+        if (this.prisma?.isConnected) {
+            const tx = await this.prisma.paymentTransaction.findFirst({
+                where: {
+                    userId,
+                    purpose: 'tenant_visiting_guide',
+                    status: 'SUCCESS',
+                    amount: { gte: fee },
+                },
+                orderBy: { createdAt: 'desc' },
+            });
+            if (tx)
+                return { paid: true, fee, transaction: tx };
+        }
+        return { paid: false, fee };
+    }
     async submitRequest(dto, userId) {
+        const requestedList = Array.isArray(dto.serviceRequested)
+            ? dto.serviceRequested
+            : String(dto.serviceRequested || '')
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean);
+        if (requestedList.includes('tenant_visiting') && requestedList.length > 1) {
+            throw new BadRequestException('Tenant Visiting Guide cannot be combined with other services.');
+        }
+        if (requestedList.includes('tenant_visiting')) {
+            const access = await this.hasTenantVisitingAccess(userId);
+            if (!access.paid) {
+                throw new ForbiddenException('Payment of ₹2,499 is required for Tenant Visiting Guide.');
+            }
+        }
         const isServiceable = SERVICEABLE_LOCALITIES.some((loc) => loc.city.toLowerCase() === dto.city.toLowerCase() &&
             (loc.locality.toLowerCase().includes(dto.locality.toLowerCase()) ||
                 dto.locality.toLowerCase().includes(loc.locality.toLowerCase())));

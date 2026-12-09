@@ -32,7 +32,7 @@ export declare class FirebaseNotificationService implements OnModuleInit {
     }): {
         id: string;
         userId: string | undefined;
-        type: "message" | "visit" | "property" | "loan" | "verified";
+        type: "property" | "message" | "visit" | "loan" | "verified";
         title: string;
         body: string;
         time: string;
@@ -91,10 +91,10 @@ export declare class FirebaseNotificationService implements OnModuleInit {
     private sendMulticastToTokens;
     getDeviceTokensForUser(userId: string): Promise<{
         id: string;
+        token: string;
         createdAt: Date;
         updatedAt: Date;
         userId: string;
-        token: string;
         platform: string;
     }[]>;
     sendAnnouncement(title: string, body: string, data?: Record<string, string>): Promise<SendPushNotificationResult>;

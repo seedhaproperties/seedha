@@ -20,6 +20,9 @@ let PropertyManagementController = class PropertyManagementController {
     constructor(pmService) {
         this.pmService = pmService;
     }
+    checkTenantVisitingAccess(req) {
+        return this.pmService.hasTenantVisitingAccess(req.user?.sub);
+    }
     async submitRequest(dto, req) {
         return this.pmService.submitRequest(dto, req.user?.sub);
     }
@@ -30,6 +33,16 @@ let PropertyManagementController = class PropertyManagementController {
         return this.pmService.findOne(id);
     }
 };
+__decorate([
+    Get('tenant-visiting-access'),
+    UseGuards(JwtAuthGuard),
+    ApiBearerAuth(),
+    ApiOperation({ summary: 'Check if user has paid ₹2,499 for Tenant Visiting Guide' }),
+    __param(0, Request()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], PropertyManagementController.prototype, "checkTenantVisitingAccess", null);
 __decorate([
     Post('requests'),
     ApiOperation({ summary: 'Owner uploads flat details for Property Management (Diagram 1 Flow D)' }),

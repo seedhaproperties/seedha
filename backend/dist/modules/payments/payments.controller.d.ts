@@ -100,11 +100,11 @@ export declare class PaymentsController {
         customerPhone: string;
         property: {
             id: string;
-            city: string;
             title: string;
+            city: string;
+            images: string[];
             priceLabel: string;
             location: string;
-            images: string[];
         } | null;
     }[]>;
     getAllTransactions(): Promise<{
@@ -119,15 +119,15 @@ export declare class PaymentsController {
         customerPhone: string;
         createdAt: Date;
         user: {
+            name: string;
             id: string;
             email: string;
             phone: string;
-            name: string;
         } | null;
         property: {
             id: string;
-            city: string;
             title: string;
+            city: string;
             location: string;
         } | null;
     }[]>;

@@ -37,6 +37,37 @@ function calculateDistanceKm(lat1: number, lon1: number, lat2: number, lon2: num
 @Injectable()
 export class PropertiesService {
   private readonly logger = new Logger(PropertiesService.name);
+  private readonly viewCounts = new Map<string, number>();
+  private readonly uniqueViewers = new Map<string, Set<string>>();
+
+  async incrementViews(id: string, userId?: string, anonymousId?: string) {
+    const mockProp = mockDb.properties.find((p) => p.id === id) as any;
+    const current = this.viewCounts.get(id) ?? mockProp?.views ?? 0;
+
+    // Do not count the property owner's own views
+    if (userId && mockProp?.ownerId === userId) {
+      return { id, views: current };
+    }
+
+    const viewerKey = userId ? `user:${userId}` : `anon:${anonymousId || 'guest'}`;
+    let viewers = this.uniqueViewers.get(id);
+    if (!viewers) {
+      viewers = new Set<string>();
+      this.uniqueViewers.set(id, viewers);
+    }
+
+    if (viewers.has(viewerKey)) {
+      return { id, views: current };
+    }
+
+    viewers.add(viewerKey);
+    const next = current + 1;
+    this.viewCounts.set(id, next);
+    if (mockProp) {
+      mockProp.views = next;
+    }
+    return { id, views: next };
+  }
 
   constructor(
     private readonly prisma: PrismaService,
@@ -695,48 +726,110 @@ export class PropertiesService {
   async toggleSave(propertyId: string, userId?: string) {
     const targetUserId = userId || 'user_guest_default';
 
-    try {
-      const existing = await this.prisma.savedProperty.findFirst({
-        where: {
-          userId: targetUserId,
-          propertyId,
-        },
-      });
+    // Always keep mockDb.savedPropertiesByUser in sync so static/non-DB property IDs also persist
+    const current = mockDb.savedPropertiesByUser[targetUserId] || [];
+    const wasInMock = current.includes(propertyId);
 
-      if (existing) {
-        await this.prisma.savedProperty.delete({ where: { id: existing.id } });
-        this.logger.log(`❤️ Unliked property ${propertyId} for user ${targetUserId}`);
-        return { success: true, saved: false, propertyId };
-      } else {
-        await this.prisma.savedProperty.create({
-          data: {
+    if (this.prisma?.isConnected) {
+      try {
+        const existing = await this.prisma.savedProperty.findFirst({
+          where: {
             userId: targetUserId,
             propertyId,
           },
         });
-        this.logger.log(`💖 Liked/Saved property ${propertyId} for user ${targetUserId}`);
-        return { success: true, saved: true, propertyId };
+
+        if (existing) {
+          await this.prisma.savedProperty.delete({ where: { id: existing.id } });
+          mockDb.savedPropertiesByUser[targetUserId] = current.filter((id) => id !== propertyId);
+          mockDb.saveToDisk();
+          this.logger.log(`❤️ Unliked property ${propertyId} for user ${targetUserId}`);
+          return { success: true, saved: false, propertyId };
+        } else {
+          await this.prisma.savedProperty.create({
+            data: {
+              userId: targetUserId,
+              propertyId,
+            },
+          });
+          if (!wasInMock) {
+            mockDb.savedPropertiesByUser[targetUserId] = [propertyId, ...current];
+            mockDb.saveToDisk();
+          }
+          this.logger.log(`💖 Liked/Saved property ${propertyId} for user ${targetUserId}`);
+          return { success: true, saved: true, propertyId };
+        }
+      } catch (err: any) {
+        this.logger.warn(`Prisma toggleSave fallback to mockDb: ${err?.message || err}`);
       }
-    } catch (err: any) {
-      this.logger.error(`Toggle save error: ${err.message}`);
-      return { success: false, error: err.message };
     }
+
+    const updated = wasInMock
+      ? current.filter((id) => id !== propertyId)
+      : [propertyId, ...current];
+    mockDb.savedPropertiesByUser[targetUserId] = updated;
+    mockDb.saveToDisk();
+    return { success: true, saved: !wasInMock, propertyId };
   }
 
   async getMySaved(userId?: string) {
     const targetUserId = userId || 'user_guest_default';
-    try {
-      const list = await this.prisma.savedProperty.findMany({
-        where: { userId: targetUserId },
-        include: {
-          property: true,
-        },
-        orderBy: { createdAt: 'desc' },
-      });
-      return list.map((item) => item.property);
-    } catch {
-      return [];
+    const mergedMap = new Map<string, any>();
+
+    if (this.prisma?.isConnected) {
+      try {
+        const list = await this.prisma.savedProperty.findMany({
+          where: { userId: targetUserId },
+          include: {
+            property: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        });
+        for (const item of list) {
+          if (item.property?.id) {
+            mergedMap.set(String(item.property.id), item.property);
+          }
+        }
+      } catch {
+        // Fallback to mockDb below
+      }
     }
+
+    const savedIds = mockDb.savedPropertiesByUser[targetUserId] || [];
+    for (const id of savedIds) {
+      const idStr = String(id);
+      if (!mergedMap.has(idStr)) {
+        const found = mockDb.properties.find((p) => String(p.id) === idStr);
+        mergedMap.set(idStr, found || { id: idStr });
+      }
+    }
+
+    return Array.from(mergedMap.values());
+  }
+
+  getMyDrafts(userId?: string) {
+    const targetUserId = userId || 'user_guest_default';
+    return mockDb.propertyDraftsByUser[targetUserId] || [];
+  }
+
+  saveMyDraft(userId: string | undefined, draft: any) {
+    const targetUserId = userId || 'user_guest_default';
+    if (!draft || !draft.id) {
+      return { success: false };
+    }
+    const existing = mockDb.propertyDraftsByUser[targetUserId] || [];
+    const filtered = existing.filter((d: any) => d.id !== draft.id);
+    mockDb.propertyDraftsByUser[targetUserId] = [draft, ...filtered];
+    mockDb.saveToDisk();
+    return { success: true, draft };
+  }
+
+  deleteMyDraft(userId: string | undefined, draftId: string) {
+    const targetUserId = userId || 'user_guest_default';
+    const existing = mockDb.propertyDraftsByUser[targetUserId] || [];
+    mockDb.propertyDraftsByUser[targetUserId] = existing.filter((d: any) => d.id !== draftId);
+    mockDb.saveToDisk();
+    return { success: true, draftId };
   }
 
   getLocationSuggestions(query: string) {

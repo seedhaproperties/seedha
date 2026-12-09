@@ -3,6 +3,30 @@ import { SubmitPropertyManagementDto } from './property-management.dto.js';
 export declare class PropertyManagementController {
     private readonly pmService;
     constructor(pmService: PropertyManagementService);
+    checkTenantVisitingAccess(req: any): Promise<{
+        paid: boolean;
+        fee: number;
+        transaction?: undefined;
+    } | {
+        paid: boolean;
+        fee: number;
+        transaction: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            userId: string | null;
+            propertyId: string | null;
+            amount: number;
+            purpose: string;
+            gateway: string;
+            gatewayTxnId: string;
+            paymentStatus: string;
+            customerName: string;
+            customerPhone: string;
+            customerEmail: string | null;
+            metadata: string | null;
+        };
+    }>;
     submitRequest(dto: SubmitPropertyManagementDto, req: any): Promise<{
         message: string;
         request: import("../../common/mock-db.js").PropertyManagementRecord;
@@ -14,10 +38,10 @@ export declare class PropertyManagementController {
         city: string;
         ownerPhone: string;
         ownerId: string | null;
-        status: string;
         ownerName: string;
-        contactNotes: string | null;
         ownerEmail: string | null;
+        status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
         locality: string;
@@ -34,10 +58,10 @@ export declare class PropertyManagementController {
         city: string;
         ownerPhone: string;
         ownerId: string | null;
-        status: string;
         ownerName: string;
-        contactNotes: string | null;
         ownerEmail: string | null;
+        status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
         locality: string;

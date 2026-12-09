@@ -9,8 +9,11 @@ import {
   TextInput,
   ActivityIndicator,
   Alert,
+  Platform,
+  Pressable,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { ChevronLeft, X, ShieldCheck } from 'lucide-react-native';
 import { colors } from '../theme/colors';
 import { api } from '../services/api';
 
@@ -53,6 +56,8 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
 
   const handleCloseModal = () => {
+    setLoading(false);
+    setLoadingStage('');
     if (activeOrderId) {
       api.payments
         .cancel({
@@ -64,7 +69,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
           customerPhone: customerPhone || '+91 98765 43210',
           failureReason: 'User cancelled payment checkout',
         })
-        .catch(() => {});
+        .catch(() => { });
       setActiveOrderId(null);
     }
     onClose();
@@ -78,8 +83,8 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
       selectedMethod === 'upi'
         ? `UPI (${selectedUpiApp.toUpperCase()})`
         : selectedMethod === 'card'
-        ? 'Credit/Debit Card'
-        : `NetBanking (${selectedBank})`;
+          ? 'Credit/Debit Card'
+          : `NetBanking (${selectedBank})`;
 
     try {
       // 1. Create order on backend (uses configured RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET)
@@ -99,14 +104,90 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
         setLoadingStage(`Connecting Razorpay (${orderRes?.mode === 'live' ? 'Live' : 'Test'} Mode)...`);
       }
 
-      // 2. Gateway processing stage
+      // 2. Open Razorpay Checkout on Web
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        setLoadingStage('Opening Razorpay Checkout...');
+        const loadRazorpay = () =>
+          new Promise<boolean>((resolve) => {
+            if ((window as any).Razorpay) return resolve(true);
+            const script = document.createElement('script');
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.body.appendChild(script);
+          });
+
+        const loaded = await loadRazorpay();
+        if (!loaded || !(window as any).Razorpay) {
+          throw new Error('Unable to load Razorpay checkout. Please try again.');
+        }
+
+        const verifyRes = await new Promise<any>((resolve, reject) => {
+          const rzp = new (window as any).Razorpay({
+            key: rzpKey || 'rzp_test_SxzMjTrOVruY37',
+            amount: Math.round(Number(amount) * 100),
+            currency: 'INR',
+            name: 'Seedha Properties',
+            description: purpose,
+            ...(currentOrderId && !currentOrderId.startsWith('order_mock') && !currentOrderId.startsWith('ORD_')
+              ? { order_id: currentOrderId }
+              : {}),
+            prefill: {
+              name: customerName || '',
+              contact: customerPhone || '',
+            },
+            theme: { color: '#000000' },
+            handler: async (response: any) => {
+              try {
+                const res = await api.payments.verify({
+                  orderId: response.razorpay_order_id || currentOrderId,
+                  paymentTxnId: response.razorpay_payment_id,
+                  signature: response.razorpay_signature,
+                  gateway: 'RAZORPAY',
+                  gatewayMethod: gatewayName,
+                  amount,
+                  purpose,
+                  propertyId,
+                  customerName: customerName || 'Verified Customer',
+                  customerPhone: customerPhone || '+91 98765 43210',
+                  status: 'SUCCESS',
+                });
+                resolve(res);
+              } catch (err) {
+                reject(err);
+              }
+            },
+            modal: {
+              ondismiss: async () => {
+                reject(new Error('Payment was cancelled.'));
+              },
+            },
+          });
+          rzp.on('payment.failed', (resp: any) => {
+            reject(new Error(resp?.error?.description || 'Payment failed. Please try again.'));
+          });
+          rzp.open();
+        });
+
+        setActiveOrderId(null);
+        setLoading(false);
+        onSuccess({
+          transactionId: verifyRes?.transaction?.referenceId || verifyRes?.paymentTxnId || currentOrderId,
+          amount,
+          purpose,
+          gateway: 'RAZORPAY',
+        });
+        onClose();
+        return;
+      }
+
+      // Fallback for non-web
       setLoadingStage('Authorizing Payment via Bank Gateway...');
       await new Promise((r) => setTimeout(r, 1200));
 
       setLoadingStage('Finalizing Verification & Escrow Confirmation...');
       await new Promise((r) => setTimeout(r, 800));
 
-      // 3. Verify & Record in PostgreSQL database
       const generatedTxnId = `TXN_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
 
       const verifyRes = await api.payments.verify({
@@ -146,7 +227,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
             status: 'FAILED',
             failureReason: err?.message || 'Payment authorization failed',
           })
-          .catch(() => {});
+          .catch(() => { });
       }
       setLoading(false);
       Alert.alert('Payment Error', err.message || 'Payment verification failed. Please try again.');
@@ -154,17 +235,37 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={handleCloseModal}>
-      <View style={styles.overlay}>
-        <View style={styles.sheetContainer}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent={true}
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={handleCloseModal}
+    >
+      <Pressable style={styles.overlay} onPress={handleCloseModal}>
+        <Pressable style={styles.sheetContainer} onPress={(e) => e.stopPropagation()}>
           {/* Header */}
           <View style={styles.header}>
+            <TouchableOpacity
+              onPress={handleCloseModal}
+              style={[styles.closeBtn, { marginRight: 10 }]}
+              activeOpacity={0.7}
+              accessibilityLabel="Back"
+            >
+              <ChevronLeft size={20} color="#0F172A" strokeWidth={2.4} />
+            </TouchableOpacity>
             <View style={{ flex: 1 }}>
               <Text style={styles.headerSubtitle}>SECURE PAYMENT GATEWAY</Text>
-              <Text style={styles.headerTitle}>{purpose}</Text>
+              <Text style={styles.headerTitle} numberOfLines={1}>{purpose}</Text>
             </View>
-            <TouchableOpacity onPress={handleCloseModal} style={styles.closeBtn}>
-              <MaterialCommunityIcons name="close" size={22} color={colors.textSecondary} />
+            <TouchableOpacity
+              onPress={handleCloseModal}
+              style={styles.closeBtn}
+              activeOpacity={0.7}
+              accessibilityLabel="Close"
+            >
+              <X size={20} color="#475569" strokeWidth={2.4} />
             </TouchableOpacity>
           </View>
 
@@ -175,7 +276,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
               <Text style={styles.amountValue}>₹{Number(amount || 0).toLocaleString('en-IN')}</Text>
             </View>
             <View style={styles.shieldBadge}>
-              <MaterialCommunityIcons name="shield-check" size={20} color="#16A34A" />
+              <ShieldCheck size={18} color="#16A34A" strokeWidth={2.2} />
               <Text style={styles.shieldText}>256-bit Encrypted</Text>
             </View>
           </View>
@@ -377,18 +478,23 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
               )}
             </TouchableOpacity>
           </ScrollView>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
 
       {/* Sub-modal: Terms & Conditions Page */}
-      <Modal visible={showTermsModal} animationType="fade" transparent={true}>
+      <Modal
+        visible={showTermsModal}
+        animationType="fade"
+        transparent={true}
+        onRequestClose={() => setShowTermsModal(false)}
+      >
         <View style={styles.termsOverlay}>
           <View style={styles.termsCard}>
             <View style={styles.termsHeader}>
-              <MaterialCommunityIcons name="shield-check" size={26} color="#16A34A" />
+              <ShieldCheck size={24} color="#16A34A" strokeWidth={2.2} />
               <Text style={styles.termsHeaderTitle}>Payment Terms & 100% Refund Policy</Text>
               <TouchableOpacity onPress={() => setShowTermsModal(false)}>
-                <MaterialCommunityIcons name="close" size={22} color={colors.textSecondary} />
+                <X size={20} color="#475569" strokeWidth={2.4} />
               </TouchableOpacity>
             </View>
 

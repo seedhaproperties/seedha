@@ -5,6 +5,30 @@ export declare class PropertyManagementService {
     private readonly prisma;
     private readonly logger;
     constructor(prisma: PrismaService);
+    hasTenantVisitingAccess(userId?: string): Promise<{
+        paid: boolean;
+        fee: number;
+        transaction?: undefined;
+    } | {
+        paid: boolean;
+        fee: number;
+        transaction: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            userId: string | null;
+            propertyId: string | null;
+            amount: number;
+            purpose: string;
+            gateway: string;
+            gatewayTxnId: string;
+            paymentStatus: string;
+            customerName: string;
+            customerPhone: string;
+            customerEmail: string | null;
+            metadata: string | null;
+        };
+    }>;
     submitRequest(dto: SubmitPropertyManagementDto, userId?: string): Promise<{
         message: string;
         request: PropertyManagementRecord;
@@ -16,10 +40,10 @@ export declare class PropertyManagementService {
         city: string;
         ownerPhone: string;
         ownerId: string | null;
-        status: string;
         ownerName: string;
-        contactNotes: string | null;
         ownerEmail: string | null;
+        status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
         locality: string;
@@ -36,10 +60,10 @@ export declare class PropertyManagementService {
         city: string;
         ownerPhone: string;
         ownerId: string | null;
-        status: string;
         ownerName: string;
-        contactNotes: string | null;
         ownerEmail: string | null;
+        status: string;
+        contactNotes: string | null;
         flatDetails: string;
         address: string;
         locality: string;

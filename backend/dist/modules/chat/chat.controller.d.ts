@@ -51,12 +51,12 @@ export declare class ChatController {
         isUnlocked: boolean;
         property: {
             id: string;
+            title: string;
             city: string;
             ownerPhone: string;
-            title: string;
+            images: string[];
             priceLabel: string;
             location: string;
-            images: string[];
             ownerName: string;
         } | null;
         messages: {

@@ -20,6 +20,19 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 export class PropertiesController {
   constructor(private readonly propertiesService: PropertiesService) { }
 
+  private extractUserId(req: any): string {
+    if (req.user?.sub) return req.user.sub;
+    const authHeader = req.headers?.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.split(' ')[1];
+        const decoded: any = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString('utf8'));
+        if (decoded?.sub || decoded?.id) return decoded.sub || decoded.id;
+      } catch { }
+    }
+    return req.headers?.['x-user-id'] || 'user_guest_default';
+  }
+
   @Get('suggestions')
   @ApiOperation({ summary: 'Get location suggestions including city, locality, and pincode' })
   async getSuggestions(@Query('query') query: string) {
@@ -29,8 +42,29 @@ export class PropertiesController {
   @Get('my/saved')
   @ApiOperation({ summary: 'Get all saved/liked properties for the user' })
   async getMySaved(@Request() req: any) {
-    const userId = req.user?.sub || req.headers?.['x-user-id'] || 'user_guest_default';
+    const userId = this.extractUserId(req);
     return this.propertiesService.getMySaved(userId);
+  }
+
+  @Get('my/drafts')
+  @ApiOperation({ summary: 'Get saved property drafts for the user' })
+  async getMyDrafts(@Request() req: any) {
+    const userId = this.extractUserId(req);
+    return this.propertiesService.getMyDrafts(userId);
+  }
+
+  @Post('my/drafts')
+  @ApiOperation({ summary: 'Save or update a property draft for the user' })
+  async saveMyDraft(@Request() req: any, @Body() draft: any) {
+    const userId = this.extractUserId(req);
+    return this.propertiesService.saveMyDraft(userId, draft);
+  }
+
+  @Delete('my/drafts/:draftId')
+  @ApiOperation({ summary: 'Delete a saved property draft for the user' })
+  async deleteMyDraft(@Request() req: any, @Param('draftId') draftId: string) {
+    const userId = this.extractUserId(req);
+    return this.propertiesService.deleteMyDraft(userId, draftId);
   }
 
   @Get()
@@ -99,6 +133,12 @@ export class PropertiesController {
     return this.propertiesService.deletePropertyImage(id, targetPublicId);
   }
 
+  @Post(':id/view')
+  @ApiOperation({ summary: 'Increment unique property view count' })
+  async recordView(@Param('id') id: string, @Body() body: { viewerId?: string }, @Request() req: any) {
+    return this.propertiesService.incrementViews(id, req.user?.sub, body?.viewerId || req.ip);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'View property details' })
   async findOne(@Param('id') id: string) {
@@ -116,7 +156,7 @@ export class PropertiesController {
   @Post(':id/toggle-save')
   @ApiOperation({ summary: 'Toggle like/save status for a property' })
   async toggleSave(@Param('id') id: string, @Request() req: any) {
-    const userId = req.user?.sub || req.headers?.['x-user-id'] || 'user_guest_default';
+    const userId = this.extractUserId(req);
     return this.propertiesService.toggleSave(id, userId);
   }
 

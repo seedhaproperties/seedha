@@ -3,6 +3,7 @@ import { CreatePropertyDto, QueryPropertyDto, UploadPropertyImageDto } from './p
 export declare class PropertiesController {
     private readonly propertiesService;
     constructor(propertiesService: PropertiesService);
+    private extractUserId;
     getSuggestions(query: string): Promise<{
         fullLabel: string;
         locality: string;
@@ -11,45 +12,19 @@ export declare class PropertiesController {
         lat: number;
         lng: number;
     }[]>;
-    getMySaved(req: any): Promise<{
-        verified: boolean;
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-        city: string;
-        pincode: string | null;
-        ownerPhone: string;
-        ownerId: string | null;
-        description: string;
-        title: string;
-        listingType: import("@prisma/client").$Enums.ListingType;
-        propertyType: string;
-        status: import("@prisma/client").$Enums.PropertyStatus;
-        price: number;
-        priceLabel: string;
-        location: string;
-        area: number;
-        bedrooms: number;
-        bathrooms: number;
-        furnishing: string;
-        parking: boolean;
-        deposit: number | null;
-        maintenance: number | null;
-        facing: string | null;
-        floor: string | null;
-        totalFloors: number | null;
-        images: string[];
-        amenities: string[];
-        featured: boolean;
-        latitude: number | null;
-        longitude: number | null;
-        ownerName: string;
-        rejectionReason: string | null;
-        fieldAgentName: string | null;
-        fieldNotes: string | null;
-        verifiedAt: Date | null;
-        publishedAt: Date | null;
-    }[]>;
+    getMySaved(req: any): Promise<any[]>;
+    getMyDrafts(req: any): Promise<any[]>;
+    saveMyDraft(req: any, draft: any): Promise<{
+        success: boolean;
+        draft?: undefined;
+    } | {
+        success: boolean;
+        draft: any;
+    }>;
+    deleteMyDraft(req: any, draftId: string): Promise<{
+        success: boolean;
+        draftId: string;
+    }>;
     findAll(query: QueryPropertyDto, userId?: string, ownerOnly?: string): Promise<any>;
     getMyProperties(req: any, queryUserId?: string): Promise<{
         total: number;
@@ -78,6 +53,12 @@ export declare class PropertiesController {
         message: string;
         property: any;
     }>;
+    recordView(id: string, body: {
+        viewerId?: string;
+    }, req: any): Promise<{
+        id: string;
+        views: any;
+    }>;
     findOne(id: string): Promise<any>;
     getOwnerDetails(id: string): Promise<{
         propertyId: any;
@@ -91,12 +72,6 @@ export declare class PropertiesController {
         success: boolean;
         saved: boolean;
         propertyId: string;
-        error?: undefined;
-    } | {
-        success: boolean;
-        error: any;
-        saved?: undefined;
-        propertyId?: undefined;
     }>;
     create(dto: CreatePropertyDto, req: any): Promise<import("../../common/mock-db.js").PropertyRecord>;
     remove(id: string, req: any): Promise<{

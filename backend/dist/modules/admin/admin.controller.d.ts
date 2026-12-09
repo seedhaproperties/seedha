@@ -146,6 +146,7 @@ export declare class AdminController {
         request: import("../../common/mock-db.js").HomeLoanRecord;
     }>;
     getLoanOffers(includeInactive?: string): Promise<import("../../common/mock-db.js").BankLoanOfferRecord[] | {
+        isActive: boolean;
         id: string;
         createdAt: Date;
         updatedAt: Date;
@@ -167,7 +168,6 @@ export declare class AdminController {
         iconType: string | null;
         iconBg: string | null;
         iconColor: string | null;
-        isActive: boolean;
         sortOrder: number;
     }[]>;
     createLoanOffer(dto: any): Promise<{

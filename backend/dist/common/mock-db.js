@@ -43,6 +43,12 @@ class InMemoryStore {
                     if (data.readNotificationIds && typeof data.readNotificationIds === 'object') {
                         this.readNotificationIds = data.readNotificationIds;
                     }
+                    if (data.savedPropertiesByUser && typeof data.savedPropertiesByUser === 'object') {
+                        this.savedPropertiesByUser = data.savedPropertiesByUser;
+                    }
+                    if (data.propertyDraftsByUser && typeof data.propertyDraftsByUser === 'object') {
+                        this.propertyDraftsByUser = data.propertyDraftsByUser;
+                    }
                     break;
                 }
             }
@@ -65,6 +71,8 @@ class InMemoryStore {
                 chatUnlocks: this.chatUnlocks,
                 notifications: this.notifications,
                 readNotificationIds: this.readNotificationIds,
+                savedPropertiesByUser: this.savedPropertiesByUser,
+                propertyDraftsByUser: this.propertyDraftsByUser,
             };
             const jsonStr = JSON.stringify(data, null, 2);
             for (const p of this.getPersistPaths()) {
@@ -124,6 +132,8 @@ class InMemoryStore {
             initials: 'PS',
         },
     ];
+    savedPropertiesByUser = {};
+    propertyDraftsByUser = {};
     users = [
         {
             id: 'usr_admin',
