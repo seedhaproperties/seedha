@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Platform, Animated, Easing } from 'react-native';
+import { View, StyleSheet, Platform, Animated, Easing, BackHandler, Alert } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp, BYPASS_AUTH_FOR_DEV } from './context/AppContext';
@@ -169,11 +169,34 @@ function ScreenRouter() {
 }
 
 function MainAppShell() {
-  const { currentScreen, push, user } = useApp();
+  const { currentScreen, pop, push, user } = useApp();
   const isDarkScreen =
     currentScreen.name === 'splash' ||
     currentScreen.name === 'onboarding' ||
     currentScreen.name === 'chat';
+
+  // Global Android hardware Back button & gesture Back handling
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const onBackPress = () => {
+      if (currentScreen.name !== 'home' && currentScreen.name !== 'landing') {
+        pop();
+        return true;
+      }
+      Alert.alert(
+        'Exit App',
+        'Are you sure you want to exit?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Exit', style: 'destructive', onPress: () => BackHandler.exitApp() },
+        ],
+        { cancelable: true }
+      );
+      return true;
+    };
+    const sub = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+    return () => sub.remove();
+  }, [currentScreen.name, pop]);
 
   // Ensure crisp input styling on web without default browser focus rings inside custom containers
   React.useEffect(() => {
@@ -239,7 +262,7 @@ function MainAppShell() {
         styles.safeArea,
         isDarkScreen && { backgroundColor: '#0A0A14' },
       ]}
-      edges={currentScreen.name === 'splash' ? [] : ['top', 'left', 'right']}
+      edges={currentScreen.name === 'splash' ? [] : ['top', 'bottom', 'left', 'right']}
     >
       <StatusBar style={isDarkScreen ? 'light' : 'dark'} />
       <ScreenRouter />

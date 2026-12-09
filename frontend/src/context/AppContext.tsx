@@ -729,6 +729,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const loadAdminRequests = useCallback(async () => {
+    if (user?.role !== 'ADMIN') return;
     try {
       const data = await api.admin.getAllRequests();
       if (Array.isArray(data)) {

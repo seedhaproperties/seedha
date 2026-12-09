@@ -315,6 +315,7 @@ export default function RentHomesScreen() {
   const isHeaderCollapsedRef = useRef(false);
 
   const handleScroll = useCallback((event: any) => {
+    if (Platform.OS !== 'web') return;
     const y = event.nativeEvent.contentOffset.y;
     if (y > 40 && !isHeaderCollapsedRef.current) {
       isHeaderCollapsedRef.current = true;

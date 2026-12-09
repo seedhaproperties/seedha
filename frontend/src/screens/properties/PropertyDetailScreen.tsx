@@ -46,6 +46,7 @@ import {
 import { Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../context/AppContext';
+import { api } from '../../services/api';
 import { PaymentGatewayModal } from '../../components/PaymentGatewayModal';
 import { properties } from '../../data/properties';
 import type { Property } from '../../types';
@@ -72,6 +73,25 @@ export default function PropertyDetailScreen() {
   const propertyParam = currentScreen?.params?.property as Property | undefined;
   const propertyId = (currentScreen?.params?.id || currentScreen?.params?.propertyId) as string | undefined;
   const property = propertyParam || properties.find((p) => p.id === propertyId) || properties[0];
+  const [viewsCount, setViewsCount] = useState<number>(
+    (property as any)?.views ?? (property as any)?.viewsCount ?? 0
+  );
+
+  React.useEffect(() => {
+    if (!property?.id) return;
+    let mounted = true;
+    api.properties
+      .recordView(property.id, user?.id)
+      .then((res: any) => {
+        if (mounted && typeof res?.views === 'number') {
+          setViewsCount(res.views);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [property?.id, user?.id]);
 
   // Detect the exact flow (pg, commercial, buy, rent, flatmates)
   const explicitFlow = currentScreen?.params?.flow as string | undefined;
@@ -368,12 +388,11 @@ export default function PropertyDetailScreen() {
           <View style={styles.titleSection}>
             <View style={styles.titleRow}>
               <Text style={styles.propertyTitle}>{property.title}</Text>
-              {property.verified && (
-                <View style={styles.verifiedBadge}>
-                  <ShieldCheck size={12} color="#059669" strokeWidth={2.4} />
-                  <Text style={styles.verifiedBadgeText}>Verified</Text>
-                </View>
-              )}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F1F5F9', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
+                <Text style={{ fontSize: 12, color: '#475569', fontWeight: '500' }}>
+                  👁 {viewsCount} Views
+                </Text>
+              </View>
             </View>
 
             <View style={styles.locationRow}>

@@ -65,7 +65,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
           customerPhone: customerPhone || '+91 98765 43210',
           failureReason: 'User cancelled payment checkout',
         })
-        .catch(() => {});
+        .catch(() => { });
       setActiveOrderId(null);
     }
     onClose();
@@ -79,8 +79,8 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
       selectedMethod === 'upi'
         ? `UPI (${selectedUpiApp.toUpperCase()})`
         : selectedMethod === 'card'
-        ? 'Credit/Debit Card'
-        : `NetBanking (${selectedBank})`;
+          ? 'Credit/Debit Card'
+          : `NetBanking (${selectedBank})`;
 
     try {
       // 1. Create order on backend (uses configured RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET)
@@ -120,8 +120,8 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
 
         const verifyRes = await new Promise<any>((resolve, reject) => {
           const rzp = new (window as any).Razorpay({
-            key: rzpKey,
-            amount: amount * 100,
+            key: rzpKey || 'rzp_test_SxzMjTrOVruY37',
+            amount: Math.round(Number(amount) * 100),
             currency: 'INR',
             name: 'Seedha Properties',
             description: purpose,
@@ -223,7 +223,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
             status: 'FAILED',
             failureReason: err?.message || 'Payment authorization failed',
           })
-          .catch(() => {});
+          .catch(() => { });
       }
       setLoading(false);
       Alert.alert('Payment Error', err.message || 'Payment verification failed. Please try again.');

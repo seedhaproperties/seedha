@@ -16,12 +16,8 @@ export default function BottomNav() {
     { key: 'profile', label: 'Profile', Icon: User },
   ];
 
-  // Dynamic bottom safe-area inset calculation:
-  // - Android 3-button navigation bar: insets.bottom is ~48dp
-  // - Android gesture navigation bar: insets.bottom is ~16-24dp
-  // - iOS home-indicator: insets.bottom is ~34dp
-  // - Desktop/Web or hardware-button devices: insets.bottom is 0dp, so fallback to comfortable base padding (8dp)
-  const bottomInset = Math.max(insets.bottom, Platform.OS === 'ios' ? 12 : 8);
+  // Bottom safe-area inset is handled globally by the root SafeAreaView in App.tsx
+  const bottomInset = Platform.OS === 'ios' ? 12 : 8;
 
   return (
     <View style={[styles.container, { paddingBottom: bottomInset }]}>

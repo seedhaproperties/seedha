@@ -99,6 +99,12 @@ export class PropertiesController {
     return this.propertiesService.deletePropertyImage(id, targetPublicId);
   }
 
+  @Post(':id/view')
+  @ApiOperation({ summary: 'Increment unique property view count' })
+  async recordView(@Param('id') id: string, @Body() body: { viewerId?: string }, @Request() req: any) {
+    return this.propertiesService.incrementViews(id, req.user?.sub, body?.viewerId || req.ip);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'View property details' })
   async findOne(@Param('id') id: string) {

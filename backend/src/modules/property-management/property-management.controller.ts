@@ -9,6 +9,14 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 export class PropertyManagementController {
   constructor(private readonly pmService: PropertyManagementService) {}
 
+  @Get('tenant-visiting-access')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Check if user has paid ₹2,499 for Tenant Visiting Guide' })
+  checkTenantVisitingAccess(@Request() req: any) {
+    return this.pmService.hasTenantVisitingAccess(req.user?.sub);
+  }
+
   @Post('requests')
   @ApiOperation({ summary: 'Owner uploads flat details for Property Management (Diagram 1 Flow D)' })
   @ApiResponse({ status: 201, description: 'Direct to Admin for review and location check' })

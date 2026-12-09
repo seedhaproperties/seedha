@@ -99,29 +99,37 @@ export default function LandingScreen() {
       >
         {/* Hero Banner Card */}
         <TouchableOpacity
-          style={styles.heroCard}
+          style={[styles.heroCard, { overflow: 'hidden', position: 'relative', minHeight: 200, justifyContent: 'flex-end', padding: 20 }]}
           onPress={() => openScreen(currentHero.target, 'Explore Properties')}
           activeOpacity={0.92}
         >
-          <View style={styles.heroInner}>
-            <View style={styles.heroTextCol}>
-              <Text style={styles.heroTitle}>{currentHero.title}</Text>
-              <Text style={styles.heroSubtitle}>{currentHero.subtitle}</Text>
-            </View>
-            <Image
-              source={{ uri: currentHero.img }}
-              style={styles.heroImage}
-              resizeMode="cover"
-            />
+          <Image
+            source={{ uri: currentHero.img }}
+            style={StyleSheet.absoluteFill}
+            resizeMode="cover"
+          />
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              { backgroundColor: 'rgba(10, 10, 20, 0.38)' },
+            ]}
+          />
+          <View style={{ zIndex: 2, marginBottom: 14 }}>
+            <Text style={[styles.heroTitle, { color: '#FFFFFF' }]}>{currentHero.title}</Text>
+            <Text style={[styles.heroSubtitle, { color: 'rgba(255, 255, 255, 0.88)' }]}>{currentHero.subtitle}</Text>
           </View>
 
           {/* Carousel Dots */}
-          <View style={styles.dotsRow}>
+          <View style={[styles.dotsRow, { zIndex: 2, marginTop: 0 }]}>
             {HERO_SLIDES.map((_, idx) => (
               <TouchableOpacity
                 key={idx}
                 onPress={() => setActiveSlide(idx)}
-                style={[styles.dot, activeSlide === idx && styles.dotActive]}
+                style={[
+                  styles.dot,
+                  { backgroundColor: 'rgba(255,255,255,0.4)' },
+                  activeSlide === idx && [styles.dotActive, { backgroundColor: '#FFFFFF' }],
+                ]}
                 activeOpacity={0.8}
               />
             ))}

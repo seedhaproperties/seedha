@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#0A0A14',
     width: '100%',
     height: '100%',
-    ...(Platform.OS === 'web' ? { minWidth: '100vw' as any, minHeight: '100vh' as any } : {}),
+    ...(Platform.OS === 'web' ? { minHeight: '100vh' as any } : {}),
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',

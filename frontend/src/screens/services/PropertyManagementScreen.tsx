@@ -33,6 +33,7 @@ import {
 } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
+import { PaymentGatewayModal } from '../../components/PaymentGatewayModal';
 import colors from '../../theme/colors';
 
 export default function PropertyManagementScreen() {
@@ -57,6 +58,7 @@ export default function PropertyManagementScreen() {
   const [stateName, setStateName] = useState('Karnataka');
   const [photos, setPhotos] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [showTenantVisitingPayment, setShowTenantVisitingPayment] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [submittedRequest, setSubmittedRequest] = useState<any | null>(null);
   const fileInputRef = useRef<any>(null);
@@ -395,6 +397,19 @@ export default function PropertyManagementScreen() {
               <Text style={styles.pmFeatureTitle}>Inspections & Vacancy</Text>
               <Text style={styles.pmFeatureSubtitle}>
                 Periodic audits, damage reports,tenant sourcing
+              </Text>
+            </View>
+          </View>
+
+          {/* Card 5: Tenant Visiting */}
+          <View style={styles.pmFeatureCard}>
+            <View style={styles.pmFeatureIconBox}>
+              <Users size={20} color="#111827" strokeWidth={2} />
+            </View>
+            <View style={styles.pmFeatureTextCol}>
+              <Text style={styles.pmFeatureTitle}>Tenant Visiting</Text>
+              <Text style={styles.pmFeatureSubtitle}>
+                Scheduled property visits and tenant coordination
               </Text>
             </View>
           </View>
@@ -785,7 +800,21 @@ export default function PropertyManagementScreen() {
     );
   }
 
+  const isTenantVisitingSelected = selectedServices.includes('tenant_visiting');
+  const hasOtherServicesSelected = selectedServices.some((s) => s !== 'tenant_visiting');
+
   const toggleService = (id: string) => {
+    if (id === 'tenant_visiting') {
+      if (selectedServices.includes('tenant_visiting')) {
+        setSelectedServices([]);
+      } else {
+        setSelectedServices(['tenant_visiting']);
+      }
+      return;
+    }
+    if (selectedServices.includes('tenant_visiting')) {
+      return;
+    }
     if (selectedServices.includes(id)) {
       setSelectedServices(selectedServices.filter((s) => s !== id));
     } else {
@@ -986,19 +1015,79 @@ export default function PropertyManagementScreen() {
             strokeWidth={selectedServices.includes('vacancy') ? 2.2 : 1.5}
           />
         </TouchableOpacity>
+
+        {/* 6. Tenant Visiting Guide */}
+        <TouchableOpacity
+          style={[
+            styles.serviceChoiceCard,
+            selectedServices.includes('tenant_visiting') && styles.serviceChoiceCardActive,
+          ]}
+          onPress={() => toggleService('tenant_visiting')}
+          activeOpacity={0.85}
+        >
+          <View
+            style={[
+              styles.serviceChoiceIconBox,
+              selectedServices.includes('tenant_visiting') && styles.serviceChoiceIconBoxActive,
+            ]}
+          >
+            <Users
+              size={20}
+              color={selectedServices.includes('tenant_visiting') ? '#FFFFFF' : '#111827'}
+              strokeWidth={2}
+            />
+          </View>
+          <View style={styles.serviceChoiceTextCol}>
+            <Text style={styles.serviceChoiceTitle}>Tenant Visiting Guide</Text>
+            <Text style={styles.serviceChoiceSubtitle}>
+              Scheduled property visits & tenant coordination
+            </Text>
+          </View>
+          <CheckCircle2
+            size={20}
+            color={selectedServices.includes('tenant_visiting') ? '#111827' : '#E5E7EB'}
+            strokeWidth={selectedServices.includes('tenant_visiting') ? 2.2 : 1.5}
+          />
+        </TouchableOpacity>
       </ScrollView>
 
       {/* Sticky Bottom Bar */}
       <View style={styles.pmStickyBottomBar}>
         <TouchableOpacity
           style={styles.formContinueBtn}
-          onPress={() => setViewMode('reviewRequest')}
+          onPress={async () => {
+            if (selectedServices.includes('tenant_visiting')) {
+              try {
+                const access = await api.propertyManagement.checkTenantVisitingAccess();
+                if (access?.paid) {
+                  setViewMode('reviewRequest');
+                  return;
+                }
+              } catch {}
+              setShowTenantVisitingPayment(true);
+              return;
+            }
+            setViewMode('reviewRequest');
+          }}
           activeOpacity={0.88}
         >
           <Text style={styles.formContinueBtnText}>Continue</Text>
           <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.2} />
         </TouchableOpacity>
       </View>
+
+      <PaymentGatewayModal
+        visible={showTenantVisitingPayment}
+        onClose={() => setShowTenantVisitingPayment(false)}
+        amount={2499}
+        purpose="tenant_visiting_guide"
+        customerName={ownerName}
+        customerPhone={ownerPhone}
+        onSuccess={() => {
+          setShowTenantVisitingPayment(false);
+          setViewMode('reviewRequest');
+        }}
+      />
     </SafeAreaView>
   );
 }
