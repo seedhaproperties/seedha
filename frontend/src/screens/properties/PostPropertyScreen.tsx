@@ -13,6 +13,7 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import {
@@ -278,7 +279,8 @@ const POPULAR_LOCATIONS = [
 ];
 
 export default function PostPropertyScreen() {
-  const { pop, push, addAdminRequest, user, isAuthenticated, requireAuth, updateUserProfile } = useApp();
+  const { pop, push, currentScreen, addAdminRequest, user, isAuthenticated, requireAuth, updateUserProfile } = useApp();
+  const incomingDraft = currentScreen?.params?.draft as any;
 
   // Authentication Guard: Ensure user is logged in before posting property
   React.useEffect(() => {
@@ -287,8 +289,9 @@ export default function PostPropertyScreen() {
     }
   }, [isAuthenticated, requireAuth]);
 
-  const [mode, setMode] = useState<PostMode>('sheet');
-  const [step, setStep] = useState<Step>(1);
+  const [mode, setMode] = useState<PostMode>(incomingDraft?.mode || 'sheet');
+  const [step, setStep] = useState<Step>(incomingDraft?.step || 1);
+  const [activeDraftId, setActiveDraftId] = useState<string | null>(incomingDraft?.id || null);
   const [showPostPaymentModal, setShowPostPaymentModal] = useState(false);
   const formScrollRef = React.useRef<any>(null);
 
@@ -593,7 +596,16 @@ export default function PostPropertyScreen() {
     setMapModalVisible(false);
   };
 
-  // Auto pre-fill owner contact details from authenticated user session
+  // Auto pre-fill owner contact details from authenticated user session, or hydrate from incoming draft
+  React.useEffect(() => {
+    if (incomingDraft?.form) {
+      setForm(f => ({ ...f, ...incomingDraft.form }));
+      if (incomingDraft.mode) setMode(incomingDraft.mode);
+      if (incomingDraft.step) setStep(incomingDraft.step);
+      if (incomingDraft.id) setActiveDraftId(incomingDraft.id);
+    }
+  }, [incomingDraft?.id]);
+
   React.useEffect(() => {
     if (user) {
       setForm((f) => ({
@@ -3765,26 +3777,46 @@ export default function PostPropertyScreen() {
             <TouchableOpacity
               style={styles.draftButton}
               activeOpacity={0.8}
-              onPress={() => {
+              onPress={async () => {
                 try {
-                  if (typeof window !== 'undefined' && window.localStorage) {
-                    const existingRaw = window.localStorage.getItem('seedha_property_drafts');
-                    const existing = existingRaw ? JSON.parse(existingRaw) : [];
-                    const draft = {
-                      id: `draft_${Date.now()}`,
-                      title: form.title?.trim() || form.propertyType || 'Untitled Property Draft',
-                      propertyType: form.propertyType || 'Property',
-                      listingType: (form as any).listingType || 'sell',
-                      locality: form.locality || form.city || 'Hyderabad',
-                      price: form.price || (form as any).rent || '',
-                      savedAt: new Date().toISOString(),
-                      form,
-                    };
-                    window.localStorage.setItem(
-                      'seedha_property_drafts',
-                      JSON.stringify([draft, ...existing])
-                    );
+                  const draftKey = user?.id || user?.phone
+                    ? `seedha_property_drafts_${user.id || user.phone}`
+                    : 'seedha_property_drafts';
+                  const readRaw = async (k: string) => {
+                    if (typeof window !== 'undefined' && window.localStorage) {
+                      return window.localStorage.getItem(k);
+                    }
+                    return await AsyncStorage.getItem(k);
+                  };
+                  const writeRaw = async (k: string, val: string) => {
+                    if (typeof window !== 'undefined' && window.localStorage) {
+                      window.localStorage.setItem(k, val);
+                    } else {
+                      await AsyncStorage.setItem(k, val);
+                    }
+                  };
+                  const existingRaw = (await readRaw(draftKey)) || (await readRaw('seedha_property_drafts'));
+                  const existing: any[] = existingRaw ? JSON.parse(existingRaw) : [];
+                  const draftId = activeDraftId || `draft_${Date.now()}`;
+                  const draft = {
+                    id: draftId,
+                    title: form.title?.trim() || form.propertyType || 'Untitled Property Draft',
+                    propertyType: form.propertyType || 'Property',
+                    listingType: mode,
+                    mode,
+                    step,
+                    locality: form.locality || form.city || 'Hyderabad',
+                    price: form.price || (form as any).rent || '',
+                    savedAt: new Date().toISOString(),
+                    form,
+                  };
+                  const filtered = existing.filter((d) => d.id !== draftId);
+                  const nextDrafts = [draft, ...filtered];
+                  await writeRaw(draftKey, JSON.stringify(nextDrafts));
+                  if (draftKey !== 'seedha_property_drafts') {
+                    await writeRaw('seedha_property_drafts', JSON.stringify(nextDrafts));
                   }
+                  api.properties.saveDraft(draft).catch(() => {});
                 } catch {}
                 pop();
               }}

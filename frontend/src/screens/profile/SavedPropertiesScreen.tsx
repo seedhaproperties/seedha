@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -24,6 +24,7 @@ import {
 } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
+import { properties as staticProperties } from '../../data/properties';
 
 interface SavedItem {
   id: string;
@@ -94,13 +95,91 @@ const initialSavedProperties: SavedItem[] = [
 ];
 
 export default function SavedPropertiesScreen() {
-  const { pop, push, setTab, toggleSaved, user, updateUserProfile } = useApp();
+  const { pop, push, setTab, savedIds, toggleSaved, user, updateUserProfile } = useApp();
   const insets = useSafeAreaInsets();
 
-  const [properties, setProperties] = useState<SavedItem[]>(initialSavedProperties);
+  const [backendSavedMap, setBackendSavedMap] = useState<Record<string, any>>({});
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'buy' | 'rent' | 'commercial'>('all');
   const [isFilterModalVisible, setIsFilterModalVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    api.properties
+      .getMySaved()
+      .then((list) => {
+        if (!active || !Array.isArray(list)) return;
+        const map: Record<string, any> = {};
+        list.forEach((p: any) => {
+          if (p?.id) map[String(p.id)] = p;
+        });
+        setBackendSavedMap(map);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const properties = useMemo<SavedItem[]>(() => {
+    const items: SavedItem[] = [];
+    let idx = 0;
+    savedIds.forEach((id) => {
+      const raw =
+        backendSavedMap[id] ||
+        staticProperties.find((p) => String(p.id) === String(id)) ||
+        initialSavedProperties.find((p) => String(p.id) === String(id));
+      if (!raw || (!raw.title && !raw.price)) return;
+
+      const listingType = String(raw.listingType || raw.category || 'buy').toLowerCase();
+      const category: 'buy' | 'rent' | 'commercial' =
+        listingType === 'commercial'
+          ? 'commercial'
+          : listingType === 'rent' || listingType === 'pg'
+          ? 'rent'
+          : 'buy';
+      const badgeType: 'Buy' | 'Rent' | 'Commercial' =
+        category === 'commercial' ? 'Commercial' : category === 'rent' ? 'Rent' : 'Buy';
+      const badgeColor =
+        category === 'commercial' ? '#0D9488' : category === 'rent' ? '#2563EB' : '#1E293B';
+      const numericPrice =
+        typeof raw.numericPrice === 'number'
+          ? raw.numericPrice
+          : typeof raw.price === 'number'
+          ? raw.price
+          : parseInt(String(raw.price || '0').replace(/\D/g, ''), 10) || 0;
+      const priceLabel =
+        raw.priceLabel ||
+        (typeof raw.price === 'string' && raw.price.includes('₹')
+          ? raw.price
+          : `₹${numericPrice.toLocaleString('en-IN')}${category === 'rent' ? '/mo' : ''}`);
+      const locStr = String(raw.location || raw.city || 'Hyderabad');
+      const city: 'Vizag' | 'Hyderabad' = locStr.toLowerCase().includes('vizag')
+        ? 'Vizag'
+        : 'Hyderabad';
+
+      items.push({
+        id: String(raw.id),
+        title: raw.title || 'Saved Property',
+        price: priceLabel,
+        numericPrice,
+        location: locStr,
+        city,
+        category,
+        badgeType,
+        badgeColor,
+        bedrooms: Number(raw.bedrooms ?? 2),
+        area: typeof raw.area === 'string' ? raw.area : `${raw.area || 1200} sq.ft`,
+        verified: Boolean(raw.verified ?? true),
+        image:
+          raw.image ||
+          (Array.isArray(raw.images) && raw.images[0]) ||
+          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800',
+        savedTimestamp: Date.now() - idx++,
+      });
+    });
+    return items;
+  }, [savedIds, backendSavedMap]);
 
   // Filter States
   const [sortBy, setSortBy] = useState<'recent' | 'price_low' | 'price_high'>('recent');
@@ -114,8 +193,6 @@ export default function SavedPropertiesScreen() {
 
   const toggleHeart = async (id: string) => {
     const propertyToUnsave = properties.find((p) => p.id === id);
-    const updated = properties.filter((item) => item.id !== id);
-    setProperties(updated);
 
     if (propertyToUnsave) {
       setToastMessage(`Removed "${propertyToUnsave.title}" from saved`);
@@ -126,7 +203,7 @@ export default function SavedPropertiesScreen() {
       toggleSaved(id);
     }
 
-    const newSavedCount = updated.length;
+    const newSavedCount = Math.max(0, properties.length - (propertyToUnsave ? 1 : 0));
     if (updateUserProfile) {
       updateUserProfile({
         summary: {

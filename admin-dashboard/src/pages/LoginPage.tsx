@@ -6,7 +6,7 @@ import { API_BASE_URL } from '../services/api';
 
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('admin@seedhaproperties.com');
-  const [password, setPassword] = useState('Admin@123');
+  const [password, setPassword] = useState('admin123');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -38,7 +38,7 @@ export const LoginPage: React.FC = () => {
 
   const handleDemoFill = () => {
     setEmail('admin@seedhaproperties.com');
-    setPassword('Admin@123');
+    setPassword('admin123');
   };
 
   return (

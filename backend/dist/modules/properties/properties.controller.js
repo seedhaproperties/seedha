@@ -20,12 +20,39 @@ let PropertiesController = class PropertiesController {
     constructor(propertiesService) {
         this.propertiesService = propertiesService;
     }
+    extractUserId(req) {
+        if (req.user?.sub)
+            return req.user.sub;
+        const authHeader = req.headers?.authorization;
+        if (authHeader && authHeader.startsWith('Bearer ')) {
+            try {
+                const token = authHeader.split(' ')[1];
+                const decoded = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString('utf8'));
+                if (decoded?.sub || decoded?.id)
+                    return decoded.sub || decoded.id;
+            }
+            catch { }
+        }
+        return req.headers?.['x-user-id'] || 'user_guest_default';
+    }
     async getSuggestions(query) {
         return this.propertiesService.getLocationSuggestions(query || '');
     }
     async getMySaved(req) {
-        const userId = req.user?.sub || req.headers?.['x-user-id'] || 'user_guest_default';
+        const userId = this.extractUserId(req);
         return this.propertiesService.getMySaved(userId);
+    }
+    async getMyDrafts(req) {
+        const userId = this.extractUserId(req);
+        return this.propertiesService.getMyDrafts(userId);
+    }
+    async saveMyDraft(req, draft) {
+        const userId = this.extractUserId(req);
+        return this.propertiesService.saveMyDraft(userId, draft);
+    }
+    async deleteMyDraft(req, draftId) {
+        const userId = this.extractUserId(req);
+        return this.propertiesService.deleteMyDraft(userId, draftId);
     }
     async findAll(query, userId, ownerOnly) {
         if (ownerOnly === 'true') {
@@ -72,7 +99,7 @@ let PropertiesController = class PropertiesController {
         return this.propertiesService.getOwnerDetails(id);
     }
     async toggleSave(id, req) {
-        const userId = req.user?.sub || req.headers?.['x-user-id'] || 'user_guest_default';
+        const userId = this.extractUserId(req);
         return this.propertiesService.toggleSave(id, userId);
     }
     async create(dto, req) {
@@ -98,6 +125,32 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
 ], PropertiesController.prototype, "getMySaved", null);
+__decorate([
+    Get('my/drafts'),
+    ApiOperation({ summary: 'Get saved property drafts for the user' }),
+    __param(0, Request()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], PropertiesController.prototype, "getMyDrafts", null);
+__decorate([
+    Post('my/drafts'),
+    ApiOperation({ summary: 'Save or update a property draft for the user' }),
+    __param(0, Request()),
+    __param(1, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], PropertiesController.prototype, "saveMyDraft", null);
+__decorate([
+    Delete('my/drafts/:draftId'),
+    ApiOperation({ summary: 'Delete a saved property draft for the user' }),
+    __param(0, Request()),
+    __param(1, Param('draftId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", Promise)
+], PropertiesController.prototype, "deleteMyDraft", null);
 __decorate([
     Get(),
     ApiOperation({ summary: 'Search and filter published properties with distance and radius' }),

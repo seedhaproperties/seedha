@@ -279,6 +279,8 @@ declare class InMemoryStore {
     loadFromDisk(): void;
     saveToDisk(): void;
     teamMembers: TeamMemberRecord[];
+    savedPropertiesByUser: Record<string, string[]>;
+    propertyDraftsByUser: Record<string, any[]>;
     users: UserRecord[];
     constructor();
     properties: PropertyRecord[];

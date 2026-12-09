@@ -11,6 +11,7 @@ import {
   Platform,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ChevronLeft,
   MapPin,
@@ -27,22 +28,60 @@ import {
   X,
 } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
+import { api } from '../../services/api';
 
 export default function MyActivityScreen() {
-  const { pop, push, setTab } = useApp();
+  const { pop, push, setTab, user } = useApp();
 
   // Top segment: 'visits' | 'enquiries' | 'drafts'
   const [mainTab, setMainTab] = useState<'visits' | 'enquiries' | 'drafts'>('visits');
   const [savedDrafts, setSavedDrafts] = useState<any[]>([]);
 
+  const draftStorageKey = user?.id || user?.phone
+    ? `seedha_property_drafts_${user.id || user.phone}`
+    : 'seedha_property_drafts';
+
   useEffect(() => {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const raw = window.localStorage.getItem('seedha_property_drafts');
-        if (raw) setSavedDrafts(JSON.parse(raw));
-      }
-    } catch {}
-  }, []);
+    let active = true;
+    const loadDrafts = async () => {
+      let localList: any[] = [];
+      try {
+        let raw: string | null = null;
+        if (typeof window !== 'undefined' && window.localStorage) {
+          raw = window.localStorage.getItem(draftStorageKey) || window.localStorage.getItem('seedha_property_drafts');
+        } else {
+          raw = (await AsyncStorage.getItem(draftStorageKey)) || (await AsyncStorage.getItem('seedha_property_drafts'));
+        }
+        if (raw) {
+          localList = JSON.parse(raw);
+          if (active && Array.isArray(localList)) {
+            setSavedDrafts(localList);
+          }
+        }
+      } catch {}
+
+      try {
+        const remoteList = await api.properties.getMyDrafts();
+        if (active && Array.isArray(remoteList) && remoteList.length > 0) {
+          const map = new Map<string, any>();
+          remoteList.forEach((d: any) => { if (d?.id) map.set(d.id, d); });
+          localList.forEach((d: any) => { if (d?.id && !map.has(d.id)) map.set(d.id, d); });
+          const merged = Array.from(map.values());
+          setSavedDrafts(merged);
+          const json = JSON.stringify(merged);
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(draftStorageKey, json);
+          } else {
+            await AsyncStorage.setItem(draftStorageKey, json);
+          }
+        }
+      } catch {}
+    };
+    loadDrafts();
+    return () => {
+      active = false;
+    };
+  }, [draftStorageKey]);
 
   // Sub segment for visits: 'visiting' (I am visiting) | 'my_property' (Visiting my property)
   const [visitsSubTab, setVisitsSubTab] = useState<'visiting' | 'my_property'>('visiting');
@@ -307,8 +346,10 @@ export default function MyActivityScreen() {
               </View>
             ) : (
               savedDrafts.map((draft) => (
-                <View
+                <TouchableOpacity
                   key={draft.id}
+                  activeOpacity={0.85}
+                  onPress={() => push({ name: 'postProperty', params: { draft } })}
                   style={{
                     backgroundColor: '#FFFFFF',
                     borderRadius: 16,
@@ -322,32 +363,49 @@ export default function MyActivityScreen() {
                       {draft.title || 'Untitled Property Draft'}
                     </Text>
                     <View style={{ backgroundColor: '#F1F5F9', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 }}>
-                      <Text style={{ fontSize: 11, fontWeight: '500', color: '#475569' }}>Draft</Text>
+                      <Text style={{ fontSize: 11, fontWeight: '500', color: '#475569' }}>
+                        {draft.step ? `Step ${draft.step}` : 'Draft'}
+                      </Text>
                     </View>
                   </View>
                   <Text style={{ fontSize: 13, color: '#64748B', marginBottom: 10 }}>
-                    {draft.propertyType} • {draft.locality}
+                    {draft.propertyType || 'Property'} • {draft.locality || 'Hyderabad'}
+                    {draft.price ? ` • ₹${draft.price}` : ''}
                   </Text>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Text style={{ fontSize: 12, color: '#94A3B8' }}>
                       Saved {draft.savedAt ? new Date(draft.savedAt).toLocaleDateString() : 'recently'}
                     </Text>
-                    <TouchableOpacity
-                      onPress={() => {
-                        const updated = savedDrafts.filter((d) => d.id !== draft.id);
-                        setSavedDrafts(updated);
-                        try {
-                          if (typeof window !== 'undefined' && window.localStorage) {
-                            window.localStorage.setItem('seedha_property_drafts', JSON.stringify(updated));
-                          }
-                        } catch {}
-                      }}
-                      style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: '#FEE2E2' }}
-                    >
-                      <Text style={{ fontSize: 12, fontWeight: '500', color: '#DC2626' }}>Delete</Text>
-                    </TouchableOpacity>
+                    <View style={{ flexDirection: 'row', gap: 8 }}>
+                      <TouchableOpacity
+                        onPress={() => push({ name: 'postProperty', params: { draft } })}
+                        style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: '#0F172A' }}
+                      >
+                        <Text style={{ fontSize: 12, fontWeight: '500', color: '#FFFFFF' }}>Resume</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={async () => {
+                          const updated = savedDrafts.filter((d) => d.id !== draft.id);
+                          setSavedDrafts(updated);
+                          api.properties.deleteDraft(draft.id).catch(() => {});
+                          try {
+                            const json = JSON.stringify(updated);
+                            if (typeof window !== 'undefined' && window.localStorage) {
+                              window.localStorage.setItem(draftStorageKey, json);
+                              window.localStorage.setItem('seedha_property_drafts', json);
+                            } else {
+                              await AsyncStorage.setItem(draftStorageKey, json);
+                              await AsyncStorage.setItem('seedha_property_drafts', json);
+                            }
+                          } catch {}
+                        }}
+                        style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: '#FEE2E2' }}
+                      >
+                        <Text style={{ fontSize: 12, fontWeight: '500', color: '#DC2626' }}>Delete</Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
-                </View>
+                </TouchableOpacity>
               ))
             )}
           </View>

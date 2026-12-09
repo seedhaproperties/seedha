@@ -508,6 +508,16 @@ export const api = {
         method: 'POST',
       }),
     getMySaved: () => request<any[]>('/properties/my/saved'),
+    getMyDrafts: () => request<any[]>('/properties/my/drafts'),
+    saveDraft: (draft: any) =>
+      request<any>('/properties/my/drafts', {
+        method: 'POST',
+        body: JSON.stringify(draft),
+      }),
+    deleteDraft: (draftId: string) =>
+      request<any>(`/properties/my/drafts/${encodeURIComponent(draftId)}`, {
+        method: 'DELETE',
+      }),
     boostMyProperties: () => request<{ success: boolean; boostedCount: number }>('/properties/boost-my', { method: 'POST' }),
     getLocationSuggestions: (query: string) =>
       request<any[]>(`/properties/suggestions?query=${encodeURIComponent(query || '')}`),

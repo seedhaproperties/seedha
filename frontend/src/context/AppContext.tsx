@@ -260,7 +260,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
       } catch {}
     }
-    return new Set(['1', '3']);
+    return new Set();
   });
 
   const [paidPropertyIds, setPaidPropertyIds] = useState<Set<string>>(() => {
@@ -472,8 +472,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     // Load persisted saved properties from backend in background without blocking UI
     api.properties.getMySaved().then((savedList) => {
-      if (Array.isArray(savedList) && savedList.length > 0 && isMounted) {
-        const ids = savedList.map((p: any) => p.id);
+      if (Array.isArray(savedList) && isMounted) {
+        const ids = savedList.map((p: any) => String(p.id));
         setSavedIds(new Set(ids));
         setStorageItem('seedha_cache_saved_ids', JSON.stringify(ids));
       }
@@ -613,6 +613,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const next = new Set(s);
         next.has(id) ? next.delete(id) : next.add(id);
         const newCount = next.size;
+        setStorageItem('seedha_cache_saved_ids', JSON.stringify(Array.from(next)));
         setUser(prev => {
           if (!prev) return prev;
           const updated = {
@@ -676,9 +677,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setIsAuthenticated(false);
     setPendingAction(null);
     setAuthToken(null);
+    setSavedIds(new Set());
     setPaidPropertyIds(new Set());
     removeStorageItem('seedha_user');
     removeStorageItem('seedha_auth_token');
+    removeStorageItem('seedha_cache_saved_ids');
     removeStorageItem('seedha_cache_paid_properties');
     // Stay gracefully in Guest mode on Home screen
     setStack([{ name: 'home' }]);
@@ -859,6 +862,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         } catch {}
       });
     }
+
+    api.properties
+      .getMySaved()
+      .then((savedList) => {
+        if (!active || !Array.isArray(savedList)) return;
+        const ids = savedList.map((p: any) => String(p.id));
+        setSavedIds(new Set(ids));
+        setStorageItem('seedha_cache_saved_ids', JSON.stringify(ids));
+      })
+      .catch(() => {});
 
     api.payments
       .my()
