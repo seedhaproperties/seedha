@@ -37,6 +37,37 @@ function calculateDistanceKm(lat1: number, lon1: number, lat2: number, lon2: num
 @Injectable()
 export class PropertiesService {
   private readonly logger = new Logger(PropertiesService.name);
+  private readonly viewCounts = new Map<string, number>();
+  private readonly uniqueViewers = new Map<string, Set<string>>();
+
+  async incrementViews(id: string, userId?: string, anonymousId?: string) {
+    const mockProp = mockDb.properties.find((p) => p.id === id) as any;
+    const current = this.viewCounts.get(id) ?? mockProp?.views ?? 0;
+
+    // Do not count the property owner's own views
+    if (userId && mockProp?.ownerId === userId) {
+      return { id, views: current };
+    }
+
+    const viewerKey = userId ? `user:${userId}` : `anon:${anonymousId || 'guest'}`;
+    let viewers = this.uniqueViewers.get(id);
+    if (!viewers) {
+      viewers = new Set<string>();
+      this.uniqueViewers.set(id, viewers);
+    }
+
+    if (viewers.has(viewerKey)) {
+      return { id, views: current };
+    }
+
+    viewers.add(viewerKey);
+    const next = current + 1;
+    this.viewCounts.set(id, next);
+    if (mockProp) {
+      mockProp.views = next;
+    }
+    return { id, views: next };
+  }
 
   constructor(
     private readonly prisma: PrismaService,
@@ -759,5 +790,30 @@ export class PropertiesService {
       ...item,
       fullLabel: `${item.locality}, ${item.city} - ${item.pincode}`,
     }));
+  }
+
+  async boostUserProperties(userId?: string) {
+    if (!userId) {
+      return { success: false, boostedCount: 0 };
+    }
+    let boostedCount = 0;
+    for (const p of mockDb.properties) {
+      if (p.ownerId === userId) {
+        p.featured = true;
+        boostedCount += 1;
+      }
+    }
+    if (this.prisma?.isConnected) {
+      try {
+        const res = await this.prisma.property.updateMany({
+          where: { ownerId: userId },
+          data: { featured: true },
+        });
+        boostedCount = Math.max(boostedCount, res.count);
+      } catch (err: any) {
+        this.logger.warn(`Failed to boost properties in DB: ${err?.message || err}`);
+      }
+    }
+    return { success: true, boostedCount };
   }
 }

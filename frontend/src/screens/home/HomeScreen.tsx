@@ -28,7 +28,7 @@ import {
   Landmark,
   FileText,
   UserCheck,
-  CheckCircle2,
+  Eye,
   ArrowRight,
   User,
   Users,
@@ -771,12 +771,6 @@ export default function HomeScreen() {
               Top curated Hyderabad localities
             </Text>
           </View>
-          <TouchableOpacity
-            onPress={() => handleProtectedNavigate({ name: 'search' }, 'Search Localities')}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.viewAllText}>View all &gt;</Text>
-          </TouchableOpacity>
         </View>
 
         <ScrollView
@@ -880,7 +874,12 @@ export default function HomeScreen() {
                     {prop.title}
                   </Text>
                   {prop.verified && (
-                    <CheckCircle2 size={16} color="#055808" strokeWidth={2.4} />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <Eye size={14} color="#64748B" strokeWidth={2} />
+                      <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '500' }}>
+                        {(prop as any).views ?? (prop as any).viewsCount ?? 0}
+                      </Text>
+                    </View>
                   )}
                 </View>
 
@@ -984,7 +983,12 @@ export default function HomeScreen() {
                     {prop.title}
                   </Text>
                   {prop.verified && (
-                    <CheckCircle2 size={18} color="#055808" strokeWidth={2.4} />
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                      <Eye size={14} color="#64748B" strokeWidth={2} />
+                      <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '500' }}>
+                        {(prop as any).views ?? (prop as any).viewsCount ?? 0}
+                      </Text>
+                    </View>
                   )}
                 </View>
 
@@ -1013,7 +1017,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F8FAFC',
   },
   scrollContent: {
     paddingBottom: 40,

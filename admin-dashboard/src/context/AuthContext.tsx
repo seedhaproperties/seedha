@@ -73,7 +73,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       // Attempt backend authentication
       const res = await apiClient.post('/auth/login', {
-        email,
+        identifier: email,
         password: password || 'Admin@123',
       });
 
@@ -90,6 +90,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(loggedUser);
         localStorage.setItem('seedha_admin_token', receivedToken);
         localStorage.setItem('seedha_admin_user', JSON.stringify(loggedUser));
+        const receivedRefreshToken = res.data.refresh_token || res.data.refreshToken;
+        if (receivedRefreshToken) {
+          localStorage.setItem('seedha_admin_refresh_token', receivedRefreshToken);
+        }
         return;
       }
     } catch {
@@ -115,6 +119,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     setToken(null);
     localStorage.removeItem('seedha_admin_token');
+    localStorage.removeItem('seedha_admin_refresh_token');
     localStorage.removeItem('seedha_admin_user');
   };
 

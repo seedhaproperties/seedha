@@ -163,6 +163,15 @@
       "passwordHash": "hash",
       "role": "USER",
       "createdAt": "2026-12-03T07:12:18.629Z"
+    },
+    {
+      "id": "usr_1796358502684",
+      "name": "User 8568",
+      "email": "user_8568@seedhaproperties.com",
+      "phone": "+918247818568",
+      "passwordHash": "otp_social_verified",
+      "role": "USER",
+      "createdAt": "2026-12-04T04:28:22.684Z"
     }
   ],
   "properties": [
@@ -526,7 +535,7 @@
       "ownerName": "Murali Realtime Tester",
       "ownerPhone": "9876543210",
       "ownerEmail": "realtime@seedhaproperties.com",
-      "views": 0,
+      "views": 1,
       "leads": 0,
       "details": {},
       "createdAt": "2026-11-23T10:42:33.779Z",
@@ -2643,9 +2652,57 @@
       "updatedAt": "2026-11-21T03:46:37.204Z"
     }
   ],
-  "siteVisits": [],
+  "siteVisits": [
+    {
+      "id": "visit-1796458470624",
+      "propertyId": "prop-1795273176800",
+      "userId": "usr_1795407989051",
+      "userName": "Saripilli Murali",
+      "userPhone": "+91 98490 17684",
+      "date": "Wednesday, 9 December 2026",
+      "timeSlot": "2:00 PM",
+      "status": "CONFIRMED",
+      "notes": "Visit scheduled for Cloudinary Test Villa in Jubilee Hills",
+      "createdAt": "2026-12-05T08:14:30.624Z",
+      "updatedAt": "2026-12-05T08:14:30.624Z"
+    }
+  ],
   "propertyManagementRequests": [],
   "homeLoanRequests": [
+    {
+      "id": "loan-1796784164819",
+      "userName": "Verified Applicant",
+      "userPhone": "+919876543210",
+      "userEmail": "applicant@seedhaproperties.com",
+      "loanType": "Home Purchase Loan",
+      "propertyCost": 7000000,
+      "loanAmount": 5000000,
+      "tenureYears": 20,
+      "monthlyIncome": 85000,
+      "existingEmi": 0,
+      "calculatedEmi": 43391,
+      "selectedBank": "State Bank of India (SBI)",
+      "status": "REQUESTED",
+      "createdAt": "2026-12-09T02:42:44.819Z",
+      "updatedAt": "2026-12-09T02:42:44.820Z"
+    },
+    {
+      "id": "loan-1796783586475",
+      "userName": "Verified Applicant",
+      "userPhone": "+919876543210",
+      "userEmail": "applicant@seedhaproperties.com",
+      "loanType": "Home Purchase Loan",
+      "propertyCost": 7000000,
+      "loanAmount": 5000000,
+      "tenureYears": 20,
+      "monthlyIncome": 85000,
+      "existingEmi": 0,
+      "calculatedEmi": 43391,
+      "selectedBank": "SBI Home Loans",
+      "status": "REQUESTED",
+      "createdAt": "2026-12-09T02:33:06.475Z",
+      "updatedAt": "2026-12-09T02:33:06.475Z"
+    },
     {
       "id": "loan-1795445388229",
       "userName": "Sneha Rao",
@@ -2826,9 +2883,148 @@
       ],
       "createdAt": "2026-12-03T07:17:52.775Z",
       "updatedAt": "2026-12-03T07:17:52.775Z"
+    },
+    {
+      "id": "conv_1796363234936_njir6",
+      "propertyId": "prop-1795273176800",
+      "userId": "usr_1796358502684",
+      "ownerName": "Test Owner",
+      "ownerPhone": "+919988776655",
+      "propertyTitle": "Cloudinary Test Villa",
+      "isUnlocked": false,
+      "messages": [
+        {
+          "id": "msg_1796363234940_ua66",
+          "conversationId": "conv_1796363234936_njir6",
+          "senderId": "usr_1796358502684",
+          "senderName": "User 8568",
+          "senderType": "USER",
+          "text": "HHII",
+          "imageUrl": null,
+          "isPaymentPrompt": false,
+          "paymentAmount": null,
+          "paymentStatus": null,
+          "paymentTxnId": null,
+          "createdAt": "2026-12-04T05:47:14.940Z"
+        },
+        {
+          "id": "msg_1796363234961_xh86",
+          "conversationId": "conv_1796363234936_njir6",
+          "senderId": "owner_conv_1796363234936_njir6",
+          "senderName": "Test Owner",
+          "senderType": "OWNER",
+          "text": "Hello! Glad to connect with you regarding the property. How can I help you today?",
+          "isPaymentPrompt": false,
+          "paymentAmount": null,
+          "paymentStatus": null,
+          "createdAt": "2026-12-04T05:47:15.161Z"
+        }
+      ],
+      "createdAt": "2026-12-04T05:47:14.936Z",
+      "updatedAt": "2026-12-04T05:47:14.962Z"
     }
   ],
   "chatUnlocks": [],
-  "notifications": [],
+  "notifications": [
+    {
+      "id": "notif_1796458470624_dkut",
+      "userId": "usr_1795407989051",
+      "type": "visit",
+      "title": "Site Visit Confirmed! 🏡",
+      "body": "Your visit for \"Cloudinary Test Villa\" on Wednesday, 9 December 2026 (2:00 PM) has been confirmed!",
+      "time": "Just now",
+      "unread": true,
+      "screen": "bookVisit",
+      "params": {
+        "propertyId": "prop-1795273176800",
+        "visitId": "visit-1796458470624"
+      },
+      "createdAt": "2026-12-05T08:14:30.624Z"
+    },
+    {
+      "id": "notif_1796458466858_zegm",
+      "userId": "usr_1795407989051",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹471 for Book a Visit (₹399 + ₹72 GST) was successful. Txn: TXN_1796458466836_8697",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "TXN_1796458466836_8697"
+      },
+      "createdAt": "2026-12-05T08:14:26.858Z"
+    },
+    {
+      "id": "notif_1796362434089_mo4k",
+      "userId": "usr_1796358502684",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹353 for Owner Details (₹299 + ₹54 Taxes) was successful. Txn: TXN_1796362434051_2000",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "TXN_1796362434051_2000"
+      },
+      "createdAt": "2026-12-04T05:33:54.089Z"
+    },
+    {
+      "id": "notif_1796362423239_1pyo",
+      "userId": "usr_1796358502684",
+      "type": "loan",
+      "title": "Payment Failed ❌",
+      "body": "Payment of ₹353 could not be processed: setOwnerDetailsPaid is not defined",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "FAIL_1796362423101"
+      },
+      "createdAt": "2026-12-04T05:33:43.239Z"
+    },
+    {
+      "id": "notif_1796362422851_0agb",
+      "userId": "usr_1796358502684",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹353 for Owner Details (₹299 + ₹54 Taxes) was successful. Txn: TXN_1796362422758_5404",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "TXN_1796362422758_5404"
+      },
+      "createdAt": "2026-12-04T05:33:42.851Z"
+    },
+    {
+      "id": "notif_1796362419250_g2h5",
+      "userId": "usr_1796358502684",
+      "type": "loan",
+      "title": "Payment Failed ❌",
+      "body": "Payment of ₹353 could not be processed: setOwnerDetailsPaid is not defined",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "FAIL_1796362419071"
+      },
+      "createdAt": "2026-12-04T05:33:39.250Z"
+    },
+    {
+      "id": "notif_1796362418494_p2tj",
+      "userId": "usr_1796358502684",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹353 for Owner Details (₹299 + ₹54 Taxes) was successful. Txn: TXN_1796362417932_1627",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "TXN_1796362417932_1627"
+      },
+      "createdAt": "2026-12-04T05:33:38.493Z"
+    }
+  ],
   "readNotificationIds": {}
 }

@@ -13,23 +13,15 @@ export declare class PropertiesController {
     }[]>;
     getMySaved(req: any): Promise<{
         id: string;
-        description: string;
         title: string;
-        verified: boolean;
-        createdAt: Date;
-        updatedAt: Date;
-        city: string;
-        pincode: string | null;
-        ownerPhone: string;
-        ownerId: string | null;
-        images: string[];
+        description: string;
         listingType: import("@prisma/client").$Enums.ListingType;
         propertyType: string;
+        status: import("@prisma/client").$Enums.PropertyStatus;
         price: number;
         priceLabel: string;
         location: string;
-        latitude: number | null;
-        longitude: number | null;
+        city: string;
         area: number;
         bedrooms: number;
         bathrooms: number;
@@ -37,18 +29,26 @@ export declare class PropertiesController {
         parking: boolean;
         deposit: number | null;
         maintenance: number | null;
-        amenities: string[];
-        ownerName: string;
         facing: string | null;
         floor: string | null;
         totalFloors: number | null;
-        status: import("@prisma/client").$Enums.PropertyStatus;
+        images: string[];
+        amenities: string[];
+        verified: boolean;
         featured: boolean;
+        latitude: number | null;
+        longitude: number | null;
+        pincode: string | null;
+        ownerId: string | null;
+        ownerName: string;
+        ownerPhone: string;
         rejectionReason: string | null;
         fieldAgentName: string | null;
         fieldNotes: string | null;
         verifiedAt: Date | null;
         publishedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
     }[]>;
     findAll(query: QueryPropertyDto, userId?: string, ownerOnly?: string): Promise<any>;
     getMyProperties(req: any, queryUserId?: string): Promise<{
@@ -69,10 +69,20 @@ export declare class PropertiesController {
         bytes: number | undefined;
         message: string;
     }>;
+    boostMyProperties(req: any): Promise<{
+        success: boolean;
+        boostedCount: number;
+    }>;
     deletePropertyImage(id: string, publicId?: string, bodyPublicId?: string): Promise<{
         success: boolean;
         message: string;
         property: any;
+    }>;
+    recordView(id: string, body: {
+        viewerId?: string;
+    }, req: any): Promise<{
+        id: string;
+        views: any;
     }>;
     findOne(id: string): Promise<any>;
     getOwnerDetails(id: string): Promise<{

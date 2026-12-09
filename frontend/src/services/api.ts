@@ -462,6 +462,11 @@ export const api = {
     },
     getAll: (params?: any) => api.properties.list(params),
     get: (id: string) => request<any>(`/properties/${id}`),
+    recordView: (id: string, viewerId?: string) =>
+      request<{ id: string; views: number }>(`/properties/${id}/view`, {
+        method: 'POST',
+        body: JSON.stringify({ viewerId }),
+      }),
     getOwner: (id: string) => request<any>(`/properties/${id}/owner`),
     getMyProperties: async (userId?: string) => {
       const q = userId ? `?userId=${encodeURIComponent(userId)}` : '';
@@ -503,6 +508,7 @@ export const api = {
         method: 'POST',
       }),
     getMySaved: () => request<any[]>('/properties/my/saved'),
+    boostMyProperties: () => request<{ success: boolean; boostedCount: number }>('/properties/boost-my', { method: 'POST' }),
     getLocationSuggestions: (query: string) =>
       request<any[]>(`/properties/suggestions?query=${encodeURIComponent(query || '')}`),
   },
@@ -695,6 +701,8 @@ export const api = {
 
   // ── Property Management (Flow D) ──
   propertyManagement: {
+    checkTenantVisitingAccess: () =>
+      request<{ paid: boolean; fee: number }>('/property-management/tenant-visiting-access'),
     submit: (payload: {
       ownerName: string;
       ownerPhone: string;

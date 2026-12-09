@@ -48,6 +48,31 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
     eventsGateway;
     redisService;
     logger = new Logger(PropertiesService_1.name);
+    viewCounts = new Map();
+    uniqueViewers = new Map();
+    async incrementViews(id, userId, anonymousId) {
+        const mockProp = mockDb.properties.find((p) => p.id === id);
+        const current = this.viewCounts.get(id) ?? mockProp?.views ?? 0;
+        if (userId && mockProp?.ownerId === userId) {
+            return { id, views: current };
+        }
+        const viewerKey = userId ? `user:${userId}` : `anon:${anonymousId || 'guest'}`;
+        let viewers = this.uniqueViewers.get(id);
+        if (!viewers) {
+            viewers = new Set();
+            this.uniqueViewers.set(id, viewers);
+        }
+        if (viewers.has(viewerKey)) {
+            return { id, views: current };
+        }
+        viewers.add(viewerKey);
+        const next = current + 1;
+        this.viewCounts.set(id, next);
+        if (mockProp) {
+            mockProp.views = next;
+        }
+        return { id, views: next };
+    }
     constructor(prisma, cloudinaryService, eventsGateway, redisService) {
         this.prisma = prisma;
         this.cloudinaryService = cloudinaryService;
@@ -675,6 +700,31 @@ let PropertiesService = PropertiesService_1 = class PropertiesService {
             ...item,
             fullLabel: `${item.locality}, ${item.city} - ${item.pincode}`,
         }));
+    }
+    async boostUserProperties(userId) {
+        if (!userId) {
+            return { success: false, boostedCount: 0 };
+        }
+        let boostedCount = 0;
+        for (const p of mockDb.properties) {
+            if (p.ownerId === userId) {
+                p.featured = true;
+                boostedCount += 1;
+            }
+        }
+        if (this.prisma?.isConnected) {
+            try {
+                const res = await this.prisma.property.updateMany({
+                    where: { ownerId: userId },
+                    data: { featured: true },
+                });
+                boostedCount = Math.max(boostedCount, res.count);
+            }
+            catch (err) {
+                this.logger.warn(`Failed to boost properties in DB: ${err?.message || err}`);
+            }
+        }
+        return { success: true, boostedCount };
     }
 };
 PropertiesService = PropertiesService_1 = __decorate([

@@ -121,7 +121,7 @@ const QUICK_REPLIES = [
 
 export default function ChatScreen() {
   const insets = useSafeAreaInsets();
-  const { currentScreen, pop, push, user } = useApp();
+  const { currentScreen, pop, push, user, isPropertyPaid, markPropertyPaid } = useApp();
   const chatUserId = user?.id || getOrCreateGuestChatId();
   const property = (currentScreen.params?.property as Property) || properties[0];
   const flatmateParam = currentScreen.params?.flatmate as
@@ -197,7 +197,10 @@ export default function ChatScreen() {
 
   const [messages, setMessages] = useState<Message[]>(initialChatMessages);
   const [inputText, setInputText] = useState('');
-  const [isChatUnlocked, setIsChatUnlocked] = useState(false);
+  const hasPaidForProperty = isPropertyPaid(property?.id);
+  const [isChatUnlocked, setIsChatUnlocked] = useState(() =>
+    Boolean(currentScreen.params?.isUnlocked || hasPaidForProperty)
+  );
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
   const [paymentData, setPaymentData] = useState<{ amount: number; purpose: string; propertyId?: string }>({
     amount: 99,
@@ -251,7 +254,7 @@ export default function ChatScreen() {
   // Check if chat is already unlocked for this property
   useEffect(() => {
     let isMounted = true;
-    if (currentScreen.params?.isUnlocked) {
+    if (currentScreen.params?.isUnlocked || hasPaidForProperty) {
       setIsChatUnlocked(true);
       return;
     }
@@ -270,7 +273,7 @@ export default function ChatScreen() {
     return () => {
       isMounted = false;
     };
-  }, [property?.id, chatUserId, currentScreen.params?.isUnlocked]);
+  }, [property?.id, chatUserId, currentScreen.params?.isUnlocked, hasPaidForProperty]);
 
   // Load chat conversation from backend, join Socket.IO room, and sync updates
   useEffect(() => {
@@ -596,6 +599,9 @@ export default function ChatScreen() {
     // ── 1. If this was a Chat Unlock payment ──
     if (activePromptId === 'chat-unlock' || txn.purpose.includes('Unlock') || txn.amount === 99) {
       setIsChatUnlocked(true);
+      if (property?.id) {
+        markPropertyPaid(property.id);
+      }
 
       const tempUnlockId = `unlock_${Date.now()}`;
       const unlockNotice: Message = {

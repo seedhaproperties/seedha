@@ -220,7 +220,7 @@ export default function PropertyListingScreen() {
             {filtered.map(p =>
               p && p.id ? (
                 <View key={p.id} style={styles.gridCol}>
-                  <PropertyCard property={p} compact />
+                  <PropertyCard property={p} />
                 </View>
               ) : null
             )}
@@ -374,12 +374,11 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   gridWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
+    flexDirection: 'column',
+    gap: 14,
   },
   gridCol: {
-    width: '48%',
+    width: '100%',
   },
   listWrap: {
     gap: 10,

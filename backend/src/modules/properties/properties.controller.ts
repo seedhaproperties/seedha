@@ -75,6 +75,14 @@ export class PropertiesController {
     return this.propertiesService.uploadImage(dto);
   }
 
+  @Post('boost-my')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Mark all properties owned by the authenticated user as featured/boosted' })
+  async boostMyProperties(@Request() req: any) {
+    return this.propertiesService.boostUserProperties(req.user?.sub);
+  }
+
   @Delete(':id/images')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -89,6 +97,12 @@ export class PropertiesController {
       throw new BadRequestException('publicId must be provided in query or body');
     }
     return this.propertiesService.deletePropertyImage(id, targetPublicId);
+  }
+
+  @Post(':id/view')
+  @ApiOperation({ summary: 'Increment unique property view count' })
+  async recordView(@Param('id') id: string, @Body() body: { viewerId?: string }, @Request() req: any) {
+    return this.propertiesService.incrementViews(id, req.user?.sub, body?.viewerId || req.ip);
   }
 
   @Get(':id')

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException, Logger } from '@nestjs/common';
 import { mockDb, PropertyManagementRecord } from '../../common/mock-db.js';
 import { SubmitPropertyManagementDto } from './property-management.dto.js';
 import { SERVICEABLE_LOCALITIES } from '../../common/constants.js';
@@ -10,7 +10,40 @@ export class PropertyManagementService {
 
   constructor(private readonly prisma: PrismaService) {}
 
+  async hasTenantVisitingAccess(userId?: string) {
+    const fee = 2499;
+    if (!userId) return { paid: false, fee };
+    if (this.prisma?.isConnected) {
+      const tx = await this.prisma.paymentTransaction.findFirst({
+        where: {
+          userId,
+          purpose: 'tenant_visiting_guide',
+          status: 'SUCCESS',
+          amount: { gte: fee },
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+      if (tx) return { paid: true, fee, transaction: tx };
+    }
+    return { paid: false, fee };
+  }
+
   async submitRequest(dto: SubmitPropertyManagementDto, userId?: string) {
+    const requestedList = Array.isArray(dto.serviceRequested)
+      ? dto.serviceRequested
+      : String(dto.serviceRequested || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+    if (requestedList.includes('tenant_visiting') && requestedList.length > 1) {
+      throw new BadRequestException('Tenant Visiting Guide cannot be combined with other services.');
+    }
+    if (requestedList.includes('tenant_visiting')) {
+      const access = await this.hasTenantVisitingAccess(userId);
+      if (!access.paid) {
+        throw new ForbiddenException('Payment of ₹2,499 is required for Tenant Visiting Guide.');
+      }
+    }
     // Check if location matches serviceability
     const isServiceable = SERVICEABLE_LOCALITIES.some(
       (loc) =>

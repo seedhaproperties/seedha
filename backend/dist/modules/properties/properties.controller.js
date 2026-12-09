@@ -52,12 +52,18 @@ let PropertiesController = class PropertiesController {
     async uploadImage(dto) {
         return this.propertiesService.uploadImage(dto);
     }
+    async boostMyProperties(req) {
+        return this.propertiesService.boostUserProperties(req.user?.sub);
+    }
     async deletePropertyImage(id, publicId, bodyPublicId) {
         const targetPublicId = publicId || bodyPublicId;
         if (!targetPublicId) {
             throw new BadRequestException('publicId must be provided in query or body');
         }
         return this.propertiesService.deletePropertyImage(id, targetPublicId);
+    }
+    async recordView(id, body, req) {
+        return this.propertiesService.incrementViews(id, req.user?.sub, body?.viewerId || req.ip);
     }
     async findOne(id) {
         return this.propertiesService.findOne(id);
@@ -131,6 +137,16 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], PropertiesController.prototype, "uploadImage", null);
 __decorate([
+    Post('boost-my'),
+    UseGuards(JwtAuthGuard),
+    ApiBearerAuth(),
+    ApiOperation({ summary: 'Mark all properties owned by the authenticated user as featured/boosted' }),
+    __param(0, Request()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], PropertiesController.prototype, "boostMyProperties", null);
+__decorate([
     Delete(':id/images'),
     UseGuards(JwtAuthGuard),
     ApiBearerAuth(),
@@ -142,6 +158,16 @@ __decorate([
     __metadata("design:paramtypes", [String, String, String]),
     __metadata("design:returntype", Promise)
 ], PropertiesController.prototype, "deletePropertyImage", null);
+__decorate([
+    Post(':id/view'),
+    ApiOperation({ summary: 'Increment unique property view count' }),
+    __param(0, Param('id')),
+    __param(1, Body()),
+    __param(2, Request()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], PropertiesController.prototype, "recordView", null);
 __decorate([
     Get(':id'),
     ApiOperation({ summary: 'View property details' }),

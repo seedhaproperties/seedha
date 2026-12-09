@@ -99,7 +99,7 @@ export default function OwnerVerificationScreen() {
   const insets = useSafeAreaInsets();
   const [checkingAccess, setCheckingAccess] = useState(true);
   const [hasPaidAccess, setHasPaidAccess] = useState(false);
-  const [gateFee, setGateFee] = useState(499);
+  const [gateFee, setGateFee] = useState(1179);
   const [isPayingGate, setIsPayingGate] = useState(false);
   const [gateError, setGateError] = useState<string | null>(null);
 
@@ -108,7 +108,7 @@ export default function OwnerVerificationScreen() {
     api.ownerBackground.checkAccess()
       .then((res) => {
         if (!mounted) return;
-        setGateFee(res?.fee || 499);
+        setGateFee(res?.fee || 1179);
         setHasPaidAccess(Boolean(res?.paid));
       })
       .catch(() => {
@@ -458,15 +458,25 @@ export default function OwnerVerificationScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
               <ShieldCheck size={22} color="#0F172A" />
               <Text style={{ fontSize: 16, fontWeight: '500', color: '#0F172A' }}>
-                Verify Owner Application
+                Verify Owner Application (3 Properties)
               </Text>
             </View>
             <Text style={{ fontSize: 13, color: '#64748B', lineHeight: 20, marginBottom: 14 }}>
-              Complete the one-time verification payment to unlock and submit your Verify Owner application. We verify ownership records, legal clearances, and property details.
+              Complete the one-time verification payment for up to 3 properties to unlock and submit your Verify Owner application. We verify ownership records, legal clearances, and property details.
             </Text>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
-              <Text style={{ fontSize: 14, color: '#475569' }}>Applicable Fee (incl. GST)</Text>
-              <Text style={{ fontSize: 18, fontWeight: '500', color: '#0F172A' }}>₹{gateFee}</Text>
+            <View style={{ gap: 6, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ fontSize: 13, color: '#64748B' }}>3 Properties Verification Plan</Text>
+                <Text style={{ fontSize: 13, fontWeight: '500', color: '#334155' }}>₹999</Text>
+              </View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ fontSize: 13, color: '#64748B' }}>GST (18%)</Text>
+                <Text style={{ fontSize: 13, fontWeight: '500', color: '#334155' }}>₹180</Text>
+              </View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
+                <Text style={{ fontSize: 14, color: '#475569', fontWeight: '500' }}>Applicable Fee (incl. GST)</Text>
+                <Text style={{ fontSize: 18, fontWeight: '600', color: '#0F172A' }}>₹{gateFee}</Text>
+              </View>
             </View>
           </View>
 

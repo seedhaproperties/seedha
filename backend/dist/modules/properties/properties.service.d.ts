@@ -17,6 +17,12 @@ export declare class PropertiesService {
     private readonly eventsGateway?;
     private readonly redisService?;
     private readonly logger;
+    private readonly viewCounts;
+    private readonly uniqueViewers;
+    incrementViews(id: string, userId?: string, anonymousId?: string): Promise<{
+        id: string;
+        views: any;
+    }>;
     constructor(prisma: PrismaService, cloudinaryService: CloudinaryService, eventsGateway?: EventsGateway | undefined, redisService?: RedisService | undefined);
     invalidatePropertyCache(): Promise<void>;
     findAll(query: QueryPropertyDto): Promise<any>;
@@ -66,23 +72,15 @@ export declare class PropertiesService {
     }>;
     getMySaved(userId?: string): Promise<{
         id: string;
-        description: string;
         title: string;
-        verified: boolean;
-        createdAt: Date;
-        updatedAt: Date;
-        city: string;
-        pincode: string | null;
-        ownerPhone: string;
-        ownerId: string | null;
-        images: string[];
+        description: string;
         listingType: import("@prisma/client").$Enums.ListingType;
         propertyType: string;
+        status: import("@prisma/client").$Enums.PropertyStatus;
         price: number;
         priceLabel: string;
         location: string;
-        latitude: number | null;
-        longitude: number | null;
+        city: string;
         area: number;
         bedrooms: number;
         bathrooms: number;
@@ -90,18 +88,26 @@ export declare class PropertiesService {
         parking: boolean;
         deposit: number | null;
         maintenance: number | null;
-        amenities: string[];
-        ownerName: string;
         facing: string | null;
         floor: string | null;
         totalFloors: number | null;
-        status: import("@prisma/client").$Enums.PropertyStatus;
+        images: string[];
+        amenities: string[];
+        verified: boolean;
         featured: boolean;
+        latitude: number | null;
+        longitude: number | null;
+        pincode: string | null;
+        ownerId: string | null;
+        ownerName: string;
+        ownerPhone: string;
         rejectionReason: string | null;
         fieldAgentName: string | null;
         fieldNotes: string | null;
         verifiedAt: Date | null;
         publishedAt: Date | null;
+        createdAt: Date;
+        updatedAt: Date;
     }[]>;
     getLocationSuggestions(query: string): {
         fullLabel: string;
@@ -111,4 +117,8 @@ export declare class PropertiesService {
         lat: number;
         lng: number;
     }[];
+    boostUserProperties(userId?: string): Promise<{
+        success: boolean;
+        boostedCount: number;
+    }>;
 }

@@ -18,7 +18,7 @@ let OwnerBackgroundService = OwnerBackgroundService_1 = class OwnerBackgroundSer
         this.prisma = prisma;
     }
     async hasPaidAccess(userId) {
-        const fee = 499;
+        const fee = 1179;
         if (!userId) {
             return { paid: false, fee, transaction: null };
         }
@@ -40,7 +40,7 @@ let OwnerBackgroundService = OwnerBackgroundService_1 = class OwnerBackgroundSer
     async createRequest(dto, userId) {
         const access = await this.hasPaidAccess(userId);
         if (!access.paid) {
-            throw new ForbiddenException('Payment of ₹499 is required before submitting Owner Verification.');
+            throw new ForbiddenException('Payment of ₹999 + GST (₹1,179) for 3 properties is required before submitting Owner Verification.');
         }
         const generatedId = `bg-${Date.now()}`;
         const newRecord = {
