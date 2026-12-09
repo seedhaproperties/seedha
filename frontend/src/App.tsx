@@ -4,6 +4,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp, BYPASS_AUTH_FOR_DEV } from './context/AppContext';
 import { BottomNav } from './components';
+import fcmService from './services/fcmService';
 import {
   SplashScreen,
   LandingScreen,
@@ -231,9 +232,6 @@ function MainAppShell() {
       unsubscribe();
     };
   }, [user?.id]);
-  const { currentScreen } = useApp();
-  const isDarkScreen = currentScreen.name === 'splash' || currentScreen.name === 'onboarding';
-
   return (
     <SafeAreaView
       style={[
