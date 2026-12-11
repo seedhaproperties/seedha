@@ -9,6 +9,9 @@ import {
   TextInput,
   StyleSheet,
   Platform,
+  Linking,
+  Alert,
+  Modal,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -95,6 +98,107 @@ export default function MyActivityScreen() {
   // Inline reply text state for enquiry on my property
   const [replyText, setReplyText] = useState('');
   const [repliedEnquiry, setRepliedEnquiry] = useState<string | null>(null);
+
+  type VisitCardItem = {
+    id: string;
+    propertyId: string;
+    title: string;
+    location: string;
+    dateTime: string;
+    agent: string;
+    image: string;
+    status: 'upcoming' | 'completed' | 'cancelled';
+  };
+
+  const [visitingItems, setVisitingItems] = useState<VisitCardItem[]>([
+    {
+      id: 'v-1',
+      propertyId: '1',
+      title: '3 BHK Apartment',
+      location: 'Madhurawada, Vizag',
+      dateTime: 'Sat, 14 Nov · 11:00 AM',
+      agent: 'Ravi Kumar',
+      image: 'https://images.unsplash.com/photo-1542718610-a1d656d1884c?w=200&h=200&fit=crop&auto=format',
+      status: 'upcoming',
+    },
+    {
+      id: 'v-2',
+      propertyId: '2',
+      title: '2 BHK Independent House',
+      location: 'Gajuwaka, Vizag',
+      dateTime: 'Mon, 16 Nov · 4:30 PM',
+      agent: 'Sneha Reddy',
+      image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=200&h=200&fit=crop&auto=format',
+      status: 'upcoming',
+    },
+    {
+      id: 'v-3',
+      propertyId: 'PROP-01',
+      title: '3 BHK Flat',
+      location: 'Kondapur, Hyderabad',
+      dateTime: 'Sun, 1 Nov · 10:00 AM',
+      agent: 'Imran Shaik',
+      image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=200&h=200&fit=crop&auto=format',
+      status: 'completed',
+    },
+    {
+      id: 'v-4',
+      propertyId: '3',
+      title: 'Premium Office Space',
+      location: 'HITEC City, Hyderabad',
+      dateTime: 'Fri, 23 Oct · 6:00 PM',
+      agent: 'Anil Varma',
+      image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=200&h=200&fit=crop&auto=format',
+      status: 'cancelled',
+    },
+  ]);
+
+  const [rescheduleTarget, setRescheduleTarget] = useState<VisitCardItem | null>(null);
+  const [rescheduleDate, setRescheduleDate] = useState('Tomorrow');
+  const [rescheduleTime, setRescheduleTime] = useState('11:00 AM');
+
+  const handleDirections = (visit: VisitCardItem) => {
+    const query = encodeURIComponent(`${visit.title}, ${visit.location}`);
+    const webUrl = `https://www.google.com/maps/search/?api=1&query=${query}`;
+    const mapUrl = Platform.select({
+      ios: `maps:0,0?q=${query}`,
+      android: `geo:0,0?q=${query}`,
+      default: webUrl,
+    });
+    Linking.openURL(mapUrl || webUrl).catch(() => {
+      Linking.openURL(webUrl).catch(() => {});
+    });
+  };
+
+  const handleCancelVisit = (visit: VisitCardItem) => {
+    const doCancel = () => {
+      setVisitingItems((prev) =>
+        prev.map((v) => (v.id === visit.id ? { ...v, status: 'cancelled' } : v))
+      );
+    };
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm(`Cancel your visit for "${visit.title}"?`)) {
+        doCancel();
+      }
+      return;
+    }
+    Alert.alert('Cancel Visit', `Cancel your visit for "${visit.title}"?`, [
+      { text: 'No', style: 'cancel' },
+      { text: 'Yes, Cancel', style: 'destructive', onPress: doCancel },
+    ]);
+  };
+
+  const handleConfirmReschedule = () => {
+    if (!rescheduleTarget) return;
+    setVisitingItems((prev) =>
+      prev.map((v) =>
+        v.id === rescheduleTarget.id
+          ? { ...v, dateTime: `${rescheduleDate} · ${rescheduleTime}`, status: 'upcoming' }
+          : v
+      )
+    );
+    setRescheduleTarget(null);
+  };
 
   // Mutual exclusion cooldown between rows to prevent any simultaneous trigger
   const lastPressRef = useRef<number>(0);
@@ -413,211 +517,96 @@ export default function MyActivityScreen() {
 
         {mainTab === 'visits' && visitsSubTab === 'visiting' && (
           <>
-            {/* Card 1: 3 BHK Apartment - Upcoming */}
-            {(visitsFilter === 'all' || visitsFilter === 'upcoming') && (
-              <View style={styles.activityCard}>
-                <View style={styles.cardHeaderRow}>
-                  <Image
-                    source={{
-                      uri: 'https://images.unsplash.com/photo-1542718610-a1d656d1884c?w=200&h=200&fit=crop&auto=format',
-                    }}
-                    style={styles.propertyThumb}
-                  />
-                  <View style={styles.cardHeaderInfo}>
-                    <View style={styles.titleStatusRow}>
-                      <Text style={styles.propertyTitle}>3 BHK Apartment</Text>
-                      <View style={styles.upcomingBadge}>
-                        <Clock size={11} color="#475569" strokeWidth={2} />
-                        <Text style={styles.upcomingBadgeText}>Upcoming</Text>
+            {visitingItems
+              .filter((v) => visitsFilter === 'all' || v.status === visitsFilter)
+              .map((visit) => (
+                <View key={visit.id} style={styles.activityCard}>
+                  <View style={styles.cardHeaderRow}>
+                    <Image source={{ uri: visit.image }} style={styles.propertyThumb} />
+                    <View style={styles.cardHeaderInfo}>
+                      <View style={styles.titleStatusRow}>
+                        <Text style={styles.propertyTitle} numberOfLines={1}>
+                          {visit.title}
+                        </Text>
+                        {visit.status === 'upcoming' && (
+                          <View style={styles.upcomingBadge}>
+                            <Clock size={11} color="#475569" strokeWidth={2} />
+                            <Text style={styles.upcomingBadgeText}>Upcoming</Text>
+                          </View>
+                        )}
+                        {visit.status === 'completed' && (
+                          <View style={styles.completedBadge}>
+                            <CheckCircle2 size={11} color="#10B981" strokeWidth={2.4} />
+                            <Text style={styles.completedBadgeText}>Completed</Text>
+                          </View>
+                        )}
+                        {visit.status === 'cancelled' && (
+                          <View style={styles.cancelledBadge}>
+                            <XCircle size={11} color="#EF4444" strokeWidth={2.4} />
+                            <Text style={styles.cancelledBadgeText}>Cancelled</Text>
+                          </View>
+                        )}
+                      </View>
+                      <View style={styles.locRow}>
+                        <MapPin size={11} color="#64748B" strokeWidth={2} />
+                        <Text style={styles.locText}>{visit.location}</Text>
+                      </View>
+                      <View style={styles.dateRow}>
+                        <Calendar size={11} color="#64748B" strokeWidth={2} />
+                        <Text style={styles.dateText}>{visit.dateTime}</Text>
                       </View>
                     </View>
-                    <View style={styles.locRow}>
-                      <MapPin size={11} color="#64748B" strokeWidth={2} />
-                      <Text style={styles.locText}>Madhurawada, Vizag</Text>
-                    </View>
-                    <View style={styles.dateRow}>
-                      <Calendar size={11} color="#64748B" strokeWidth={2} />
-                      <Text style={styles.dateText}>Sat, 14 Nov · 11:00 AM</Text>
-                    </View>
                   </View>
-                </View>
 
-                {/* Agent Banner */}
-                <View style={styles.agentBanner}>
-                  <User size={12} color="#64748B" strokeWidth={2} />
-                  <Text style={styles.agentText}>
-                    Agent: <Text style={styles.agentName}>Ravi Kumar</Text>
-                  </Text>
-                </View>
-
-                {/* Actions */}
-                <View style={styles.cardActionsRow}>
-                  <TouchableOpacity style={styles.actionBtnSecondary} activeOpacity={0.8}>
-                    <Navigation size={13} color="#1E293B" strokeWidth={2.2} />
-                    <Text style={styles.actionBtnSecondaryText}>Directions</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.actionBtnSecondary} activeOpacity={0.8}>
-                    <Text style={styles.actionBtnSecondaryText}>Reschedule</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.actionBtnDanger} activeOpacity={0.8}>
-                    <Text style={styles.actionBtnDangerText}>Cancel</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
-
-            {/* Card 2: 2 BHK Independent House - Upcoming */}
-            {(visitsFilter === 'all' || visitsFilter === 'upcoming') && (
-              <View style={styles.activityCard}>
-                <View style={styles.cardHeaderRow}>
-                  <Image
-                    source={{
-                      uri: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=200&h=200&fit=crop&auto=format',
-                    }}
-                    style={styles.propertyThumb}
-                  />
-                  <View style={styles.cardHeaderInfo}>
-                    <View style={styles.titleStatusRow}>
-                      <Text style={styles.propertyTitle}>2 BHK Independent H...</Text>
-                      <View style={styles.upcomingBadge}>
-                        <Clock size={11} color="#475569" strokeWidth={2} />
-                        <Text style={styles.upcomingBadgeText}>Upcoming</Text>
-                      </View>
-                    </View>
-                    <View style={styles.locRow}>
-                      <MapPin size={11} color="#64748B" strokeWidth={2} />
-                      <Text style={styles.locText}>Gajuwaka, Vizag</Text>
-                    </View>
-                    <View style={styles.dateRow}>
-                      <Calendar size={11} color="#64748B" strokeWidth={2} />
-                      <Text style={styles.dateText}>Mon, 16 Nov · 4:30 PM</Text>
-                    </View>
+                  <View style={styles.agentBanner}>
+                    <User size={12} color="#64748B" strokeWidth={2} />
+                    <Text style={styles.agentText}>
+                      Agent: <Text style={styles.agentName}>{visit.agent}</Text>
+                    </Text>
                   </View>
-                </View>
 
-                {/* Agent Banner */}
-                <View style={styles.agentBanner}>
-                  <User size={12} color="#64748B" strokeWidth={2} />
-                  <Text style={styles.agentText}>
-                    Agent: <Text style={styles.agentName}>Sneha Reddy</Text>
-                  </Text>
-                </View>
+                  {visit.status === 'upcoming' ? (
+                    <View style={styles.cardActionsRow}>
+                      <TouchableOpacity
+                        style={styles.actionBtnSecondary}
+                        activeOpacity={0.8}
+                        onPress={() => handleDirections(visit)}
+                      >
+                        <Navigation size={13} color="#1E293B" strokeWidth={2.2} />
+                        <Text style={styles.actionBtnSecondaryText}>Directions</Text>
+                      </TouchableOpacity>
 
-                {/* Actions */}
-                <View style={styles.cardActionsRow}>
-                  <TouchableOpacity style={styles.actionBtnSecondary} activeOpacity={0.8}>
-                    <Navigation size={13} color="#1E293B" strokeWidth={2.2} />
-                    <Text style={styles.actionBtnSecondaryText}>Directions</Text>
-                  </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.actionBtnSecondary}
+                        activeOpacity={0.8}
+                        onPress={() => {
+                          setRescheduleTarget(visit);
+                          setRescheduleDate('Tomorrow');
+                          setRescheduleTime('11:00 AM');
+                        }}
+                      >
+                        <Text style={styles.actionBtnSecondaryText}>Reschedule</Text>
+                      </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.actionBtnSecondary} activeOpacity={0.8}>
-                    <Text style={styles.actionBtnSecondaryText}>Reschedule</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity style={styles.actionBtnDanger} activeOpacity={0.8}>
-                    <Text style={styles.actionBtnDangerText}>Cancel</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
-
-            {/* Card 3: 3 BHK Flat - Completed */}
-            {(visitsFilter === 'all' || visitsFilter === 'completed') && (
-              <View style={styles.activityCard}>
-                <View style={styles.cardHeaderRow}>
-                  <Image
-                    source={{
-                      uri: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=200&h=200&fit=crop&auto=format',
-                    }}
-                    style={styles.propertyThumb}
-                  />
-                  <View style={styles.cardHeaderInfo}>
-                    <View style={styles.titleStatusRow}>
-                      <Text style={styles.propertyTitle}>3 BHK Flat</Text>
-                      <View style={styles.completedBadge}>
-                        <CheckCircle2 size={11} color="#10B981" strokeWidth={2.4} />
-                        <Text style={styles.completedBadgeText}>Completed</Text>
-                      </View>
+                      <TouchableOpacity
+                        style={styles.actionBtnDanger}
+                        activeOpacity={0.8}
+                        onPress={() => handleCancelVisit(visit)}
+                      >
+                        <Text style={styles.actionBtnDangerText}>Cancel</Text>
+                      </TouchableOpacity>
                     </View>
-                    <View style={styles.locRow}>
-                      <MapPin size={11} color="#64748B" strokeWidth={2} />
-                      <Text style={styles.locText}>Kondapur, Hyderabad</Text>
-                    </View>
-                    <View style={styles.dateRow}>
-                      <Calendar size={11} color="#64748B" strokeWidth={2} />
-                      <Text style={styles.dateText}>Sun, 1 Nov · 10:00 AM</Text>
-                    </View>
-                  </View>
+                  ) : (
+                    <TouchableOpacity
+                      style={styles.fullWidthActionBtn}
+                      onPress={() => push({ name: 'propertyDetail', params: { id: visit.propertyId } })}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={styles.fullWidthActionText}>View property</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
-
-                {/* Agent Banner */}
-                <View style={styles.agentBanner}>
-                  <User size={12} color="#64748B" strokeWidth={2} />
-                  <Text style={styles.agentText}>
-                    Agent: <Text style={styles.agentName}>Imran Shaik</Text>
-                  </Text>
-                </View>
-
-                {/* Single View Property Action */}
-                <TouchableOpacity
-                  style={styles.fullWidthActionBtn}
-                  onPress={() => push({ name: 'propertyDetail', params: { id: 'PROP-01' } })}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.fullWidthActionText}>View property</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {/* Card 4: Premium Office Space - Cancelled */}
-            {(visitsFilter === 'all' || visitsFilter === 'cancelled') && (
-              <View style={styles.activityCard}>
-                <View style={styles.cardHeaderRow}>
-                  <Image
-                    source={{
-                      uri: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=200&h=200&fit=crop&auto=format',
-                    }}
-                    style={styles.propertyThumb}
-                  />
-                  <View style={styles.cardHeaderInfo}>
-                    <View style={styles.titleStatusRow}>
-                      <Text style={styles.propertyTitle}>Premium Office Spa...</Text>
-                      <View style={styles.cancelledBadge}>
-                        <XCircle size={11} color="#EF4444" strokeWidth={2.4} />
-                        <Text style={styles.cancelledBadgeText}>Cancelled</Text>
-                      </View>
-                    </View>
-                    <View style={styles.locRow}>
-                      <MapPin size={11} color="#64748B" strokeWidth={2} />
-                      <Text style={styles.locText}>HITEC City, Hyderabad</Text>
-                    </View>
-                    <View style={styles.dateRow}>
-                      <Calendar size={11} color="#64748B" strokeWidth={2} />
-                      <Text style={styles.dateText}>Fri, 23 Oct · 6:00 PM</Text>
-                    </View>
-                  </View>
-                </View>
-
-                {/* Agent Banner */}
-                <View style={styles.agentBanner}>
-                  <User size={12} color="#64748B" strokeWidth={2} />
-                  <Text style={styles.agentText}>
-                    Agent: <Text style={styles.agentName}>Anil Varma</Text>
-                  </Text>
-                </View>
-
-                {/* Single View Property Action */}
-                <TouchableOpacity
-                  style={styles.fullWidthActionBtn}
-                  onPress={() => push({ name: 'propertyDetail', params: { id: 'PROP-COMM' } })}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.fullWidthActionText}>View property</Text>
-                </TouchableOpacity>
-              </View>
-            )}
+              ))}
           </>
         )}
 
@@ -991,6 +980,80 @@ export default function MyActivityScreen() {
           </>
         )}
       </ScrollView>
+
+      {/* Reschedule Modal */}
+      <Modal
+        visible={Boolean(rescheduleTarget)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setRescheduleTarget(null)}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.5)', justifyContent: 'center', padding: 20 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, padding: 18 }}>
+            <Text style={{ fontSize: 16, fontWeight: '600', color: '#0F172A', marginBottom: 4 }}>
+              Reschedule Visit
+            </Text>
+            <Text style={{ fontSize: 13, color: '#64748B', marginBottom: 14 }}>
+              {rescheduleTarget?.title} · {rescheduleTarget?.location}
+            </Text>
+
+            <Text style={{ fontSize: 12, fontWeight: '500', color: '#475569', marginBottom: 8 }}>Select Day</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+              {['Tomorrow', 'This Sat', 'This Sun', 'Next Mon'].map((d) => (
+                <TouchableOpacity
+                  key={d}
+                  onPress={() => setRescheduleDate(d)}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 7,
+                    borderRadius: 10,
+                    backgroundColor: rescheduleDate === d ? '#0F172A' : '#F1F5F9',
+                  }}
+                >
+                  <Text style={{ fontSize: 12, fontWeight: '500', color: rescheduleDate === d ? '#FFFFFF' : '#334155' }}>
+                    {d}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={{ fontSize: 12, fontWeight: '500', color: '#475569', marginBottom: 8 }}>Select Time</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
+              {['10:00 AM', '11:00 AM', '2:00 PM', '4:30 PM', '6:00 PM'].map((t) => (
+                <TouchableOpacity
+                  key={t}
+                  onPress={() => setRescheduleTime(t)}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 7,
+                    borderRadius: 10,
+                    backgroundColor: rescheduleTime === t ? '#0F172A' : '#F1F5F9',
+                  }}
+                >
+                  <Text style={{ fontSize: 12, fontWeight: '500', color: rescheduleTime === t ? '#FFFFFF' : '#334155' }}>
+                    {t}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TouchableOpacity
+                onPress={() => setRescheduleTarget(null)}
+                style={{ flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: '#F1F5F9', alignItems: 'center' }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: '500', color: '#475569' }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={handleConfirmReschedule}
+                style={{ flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: '#0F172A', alignItems: 'center' }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: '500', color: '#FFFFFF' }}>Confirm</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
