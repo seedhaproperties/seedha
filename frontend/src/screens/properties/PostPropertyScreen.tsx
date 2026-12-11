@@ -281,6 +281,11 @@ const POPULAR_LOCATIONS = [
 export default function PostPropertyScreen() {
   const { pop, push, currentScreen, addAdminRequest, user, isAuthenticated, requireAuth, updateUserProfile } = useApp();
   const incomingDraft = currentScreen?.params?.draft as any;
+  const resolveDraftMode = (d: any): PostMode => {
+    const candidate = d?.mode && d.mode !== 'sheet' ? d.mode : d?.listingType;
+    if (candidate && candidate !== 'sheet') return candidate as PostMode;
+    return 'sell';
+  };
 
   // Authentication Guard: Ensure user is logged in before posting property
   React.useEffect(() => {
@@ -289,8 +294,8 @@ export default function PostPropertyScreen() {
     }
   }, [isAuthenticated, requireAuth]);
 
-  const [mode, setMode] = useState<PostMode>(incomingDraft?.mode || 'sheet');
-  const [step, setStep] = useState<Step>(incomingDraft?.step || 1);
+  const [mode, setMode] = useState<PostMode>(incomingDraft ? resolveDraftMode(incomingDraft) : 'sheet');
+  const [step, setStep] = useState<Step>(incomingDraft?.step ? (Number(incomingDraft.step) as Step) : 1);
   const [activeDraftId, setActiveDraftId] = useState<string | null>(incomingDraft?.id || null);
   const [showPostPaymentModal, setShowPostPaymentModal] = useState(false);
   const formScrollRef = React.useRef<any>(null);
@@ -598,10 +603,12 @@ export default function PostPropertyScreen() {
 
   // Auto pre-fill owner contact details from authenticated user session, or hydrate from incoming draft
   React.useEffect(() => {
-    if (incomingDraft?.form) {
-      setForm(f => ({ ...f, ...incomingDraft.form }));
-      if (incomingDraft.mode) setMode(incomingDraft.mode);
-      if (incomingDraft.step) setStep(incomingDraft.step);
+    if (incomingDraft) {
+      if (incomingDraft.form) {
+        setForm(f => ({ ...f, ...incomingDraft.form }));
+      }
+      setMode(resolveDraftMode(incomingDraft));
+      setStep((Number(incomingDraft.step) || 1) as Step);
       if (incomingDraft.id) setActiveDraftId(incomingDraft.id);
     }
   }, [incomingDraft?.id]);
@@ -3812,9 +3819,25 @@ export default function PostPropertyScreen() {
                   };
                   const filtered = existing.filter((d) => d.id !== draftId);
                   const nextDrafts = [draft, ...filtered];
-                  await writeRaw(draftKey, JSON.stringify(nextDrafts));
-                  if (draftKey !== 'seedha_property_drafts') {
-                    await writeRaw('seedha_property_drafts', JSON.stringify(nextDrafts));
+                  try {
+                    await writeRaw(draftKey, JSON.stringify(nextDrafts));
+                    if (draftKey !== 'seedha_property_drafts') {
+                      await writeRaw('seedha_property_drafts', JSON.stringify(nextDrafts));
+                    }
+                  } catch {
+                    // Fallback without large base64 photos if storage quota is exceeded
+                    const compactDraft = {
+                      ...draft,
+                      form: {
+                        ...form,
+                        photos: (form.photos || []).filter((p: string) => !String(p).startsWith('data:')),
+                      },
+                    };
+                    const compactList = [compactDraft, ...filtered];
+                    await writeRaw(draftKey, JSON.stringify(compactList));
+                    if (draftKey !== 'seedha_property_drafts') {
+                      await writeRaw('seedha_property_drafts', JSON.stringify(compactList));
+                    }
                   }
                   api.properties.saveDraft(draft).catch(() => {});
                 } catch {}
@@ -4113,6 +4136,7 @@ export default function PostPropertyScreen() {
 const styles = StyleSheet.create({
   safeContainer: {
     flex: 1,
+    minHeight: 0,
     backgroundColor: '#ECEEF5',
   },
   sheetScroll: {
@@ -4262,6 +4286,8 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+    minHeight: 0,
+    overflow: 'hidden',
     backgroundColor: '#ECEEF5',
   },
   formHeader: {
@@ -4311,6 +4337,7 @@ const styles = StyleSheet.create({
   },
   formScroll: {
     flex: 1,
+    minHeight: 0,
   },
   formScrollContent: {
     paddingHorizontal: 16,
@@ -4471,6 +4498,7 @@ const styles = StyleSheet.create({
   },
   twoColRow: {
     flexDirection: 'row',
+    alignItems: 'flex-end',
     gap: 12,
     marginTop: 14,
   },
@@ -4971,6 +4999,7 @@ const styles = StyleSheet.create({
   },
   footerRow: {
     flexDirection: 'row',
+    flexShrink: 0,
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: Platform.OS === 'ios' ? 24 : 16,

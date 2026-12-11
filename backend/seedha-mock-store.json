@@ -2667,7 +2667,23 @@
       "updatedAt": "2026-12-05T08:14:30.624Z"
     }
   ],
-  "propertyManagementRequests": [],
+  "propertyManagementRequests": [
+    {
+      "id": "pm-1796967265386",
+      "ownerName": "User 8568",
+      "ownerPhone": "+918247818568",
+      "flatDetails": "Apartment in Bangalore",
+      "address": "Indiranagar, Bangalore, Karnataka - 560038",
+      "city": "Bangalore",
+      "locality": "Indiranagar",
+      "serviceRequested": "Full Property Care (Apartment)",
+      "photos": [],
+      "status": "SUBMITTED",
+      "locationMatched": false,
+      "createdAt": "2026-12-11T05:34:25.386Z",
+      "updatedAt": "2026-12-11T05:34:25.386Z"
+    }
+  ],
   "homeLoanRequests": [
     {
       "id": "loan-1796784164819",
@@ -2927,6 +2943,21 @@
   "chatUnlocks": [],
   "notifications": [
     {
+      "id": "notif_1796967450816_82yu",
+      "userId": "usr_1796358502684",
+      "type": "loan",
+      "title": "Payment Cancelled",
+      "body": "Your payment of ₹707 for Get More Views & Rentals (₹599 + ₹108 GST) was cancelled.",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "txn_sp_1796967450647_370vz",
+        "status": "CANCELLED"
+      },
+      "createdAt": "2026-12-11T05:37:30.816Z"
+    },
+    {
       "id": "notif_1796458470624_dkut",
       "userId": "usr_1795407989051",
       "type": "visit",
@@ -3026,5 +3057,7 @@
       "createdAt": "2026-12-04T05:33:38.493Z"
     }
   ],
-  "readNotificationIds": {}
+  "readNotificationIds": {},
+  "savedPropertiesByUser": {},
+  "propertyDraftsByUser": {}
 }

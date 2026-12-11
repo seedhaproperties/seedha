@@ -12,8 +12,18 @@ import {
   Platform,
   Pressable,
 } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { ChevronLeft, X, ShieldCheck } from 'lucide-react-native';
+import {
+  ChevronLeft,
+  X,
+  ShieldCheck,
+  Smartphone,
+  CreditCard,
+  Landmark,
+  Wallet,
+  AtSign,
+  CheckCircle2,
+  Lock,
+} from 'lucide-react-native';
 import { colors } from '../theme/colors';
 import { api } from '../services/api';
 
@@ -287,10 +297,10 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
               style={[styles.tabItem, selectedMethod === 'upi' && styles.tabItemActive]}
               onPress={() => setSelectedMethod('upi')}
             >
-              <MaterialCommunityIcons
-                name="cellphone-wireless"
+              <Smartphone
                 size={18}
                 color={selectedMethod === 'upi' ? colors.primary : colors.textMuted}
+                strokeWidth={2}
               />
               <Text style={[styles.tabText, selectedMethod === 'upi' && styles.tabTextActive]}>UPI</Text>
             </TouchableOpacity>
@@ -299,10 +309,10 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
               style={[styles.tabItem, selectedMethod === 'card' && styles.tabItemActive]}
               onPress={() => setSelectedMethod('card')}
             >
-              <MaterialCommunityIcons
-                name="credit-card-outline"
+              <CreditCard
                 size={18}
                 color={selectedMethod === 'card' ? colors.primary : colors.textMuted}
+                strokeWidth={2}
               />
               <Text style={[styles.tabText, selectedMethod === 'card' && styles.tabTextActive]}>Cards</Text>
             </TouchableOpacity>
@@ -311,10 +321,10 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
               style={[styles.tabItem, selectedMethod === 'netbanking' && styles.tabItemActive]}
               onPress={() => setSelectedMethod('netbanking')}
             >
-              <MaterialCommunityIcons
-                name="bank"
+              <Landmark
                 size={18}
                 color={selectedMethod === 'netbanking' ? colors.primary : colors.textMuted}
+                strokeWidth={2}
               />
               <Text style={[styles.tabText, selectedMethod === 'netbanking' && styles.tabTextActive]}>NetBanking</Text>
             </TouchableOpacity>
@@ -327,28 +337,28 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                 <Text style={styles.sectionLabel}>Select UPI App</Text>
                 <View style={styles.upiGrid}>
                   {[
-                    { id: 'phonepe', name: 'PhonePe', icon: 'alpha-p-circle' },
-                    { id: 'gpay', name: 'Google Pay', icon: 'google' },
-                    { id: 'paytm', name: 'Paytm', icon: 'wallet-outline' },
-                    { id: 'custom', name: 'UPI ID', icon: 'at' },
-                  ].map((app) => (
+                    { id: 'phonepe', name: 'PhonePe', Icon: Smartphone },
+                    { id: 'gpay', name: 'Google Pay', Icon: Wallet },
+                    { id: 'paytm', name: 'Paytm', Icon: Wallet },
+                    { id: 'custom', name: 'UPI ID', Icon: AtSign },
+                  ].map(({ id, name, Icon }) => (
                     <TouchableOpacity
-                      key={app.id}
-                      style={[styles.upiButton, selectedUpiApp === app.id && styles.upiButtonActive]}
-                      onPress={() => setSelectedUpiApp(app.id as any)}
+                      key={id}
+                      style={[styles.upiButton, selectedUpiApp === id && styles.upiButtonActive]}
+                      onPress={() => setSelectedUpiApp(id as any)}
                     >
-                      <MaterialCommunityIcons
-                        name={app.icon as any}
-                        size={24}
-                        color={selectedUpiApp === app.id ? colors.primary : colors.textSecondary}
+                      <Icon
+                        size={22}
+                        color={selectedUpiApp === id ? colors.primary : colors.textSecondary}
+                        strokeWidth={2}
                       />
                       <Text
                         style={[
                           styles.upiButtonText,
-                          selectedUpiApp === app.id && styles.upiButtonTextActive,
+                          selectedUpiApp === id && styles.upiButtonTextActive,
                         ]}
                       >
-                        {app.name}
+                        {name}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -427,10 +437,10 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                       style={[styles.bankRow, selectedBank === bank && styles.bankRowActive]}
                       onPress={() => setSelectedBank(bank)}
                     >
-                      <MaterialCommunityIcons
-                        name="bank-outline"
-                        size={20}
+                      <Landmark
+                        size={18}
                         color={selectedBank === bank ? colors.primary : colors.textSecondary}
+                        strokeWidth={2}
                       />
                       <Text
                         style={[
@@ -441,7 +451,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
                         {bank}
                       </Text>
                       {selectedBank === bank && (
-                        <MaterialCommunityIcons name="check-circle" size={18} color={colors.primary} />
+                        <CheckCircle2 size={18} color={colors.primary} strokeWidth={2.2} />
                       )}
                     </TouchableOpacity>
                   )
@@ -454,7 +464,7 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
               style={styles.termsRow}
               onPress={() => setShowTermsModal(true)}
             >
-              <MaterialCommunityIcons name="shield-lock-outline" size={16} color={colors.textSecondary} />
+              <Lock size={15} color={colors.textSecondary} strokeWidth={2} />
               <Text style={styles.termsText}>
                 Seedha Properties Guarantee: <Text style={styles.termsLink}>100% Refund & Terms</Text>
               </Text>

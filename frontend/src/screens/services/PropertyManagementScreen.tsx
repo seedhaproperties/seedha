@@ -133,7 +133,7 @@ export default function PropertyManagementScreen() {
           if (typeof window !== 'undefined' && window.URL && window.URL.createObjectURL) {
             return window.URL.createObjectURL(file);
           }
-        } catch {}
+        } catch { }
         return '';
       }).filter(Boolean);
 
@@ -260,7 +260,7 @@ export default function PropertyManagementScreen() {
     }
   };
 
-    // ─────────────────────────────────────────────────────────────
+  // ─────────────────────────────────────────────────────────────
   // SUCCESS / SUBMITTED SCREEN matching media_1794719970441_57f8587c.png
   // ─────────────────────────────────────────────────────────────
   if (submittedRequest) {
@@ -435,280 +435,280 @@ export default function PropertyManagementScreen() {
   // ─────────────────────────────────────────────────────────────
   if (viewMode === 'propertyDetails') {
     return (
-    <SafeAreaView style={styles.container}>
-      {/* Top Header */}
-      <View style={styles.pmCustomHeader}>
-        <TouchableOpacity
-          onPress={() => setViewMode('overview')}
-          style={styles.pmBackCircleBtn}
-          activeOpacity={0.8}
+      <SafeAreaView style={styles.container}>
+        {/* Top Header */}
+        <View style={styles.pmCustomHeader}>
+          <TouchableOpacity
+            onPress={() => setViewMode('overview')}
+            style={styles.pmBackCircleBtn}
+            activeOpacity={0.8}
+          >
+            <ChevronLeft size={22} color="#111827" strokeWidth={2.2} />
+          </TouchableOpacity>
+          <View style={styles.pmHeaderTitleCol}>
+            <Text style={styles.pmCustomHeaderTitle}>Property Management</Text>
+            <Text style={styles.pmCustomHeaderSubtitle}>Reliable care for your property</Text>
+          </View>
+        </View>
+
+        <ScrollView
+          style={styles.pmScrollArea}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
+          showsVerticalScrollIndicator={false}
         >
-          <ChevronLeft size={22} color="#111827" strokeWidth={2.2} />
-        </TouchableOpacity>
-        <View style={styles.pmHeaderTitleCol}>
-          <Text style={styles.pmCustomHeaderTitle}>Property Management</Text>
-          <Text style={styles.pmCustomHeaderSubtitle}>Reliable care for your property</Text>
-        </View>
-      </View>
+          {/* Main Heading */}
+          <Text style={styles.formMainHeading}>Tell us about your property</Text>
+          <Text style={styles.formSubNotice}>
+            This helps us prepare the right management plan.
+          </Text>
 
-      <ScrollView
-        style={styles.pmScrollArea}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Main Heading */}
-        <Text style={styles.formMainHeading}>Tell us about your property</Text>
-        <Text style={styles.formSubNotice}>
-          This helps us prepare the right management plan.
-        </Text>
-
-        {/* Property Type Grid (2x2) */}
-        <Text style={styles.fieldSectionLabel}>Property type</Text>
-        <View style={styles.propertyTypeGrid}>
-          {/* 1. Apartment */}
-          <TouchableOpacity
-            style={[
-              styles.typeSelectCard,
-              selectedPropertyType === 'Apartment' && styles.typeSelectCardActive,
-            ]}
-            onPress={() => setSelectedPropertyType('Apartment')}
-            activeOpacity={0.8}
-          >
-            <House
-              size={18}
-              color={selectedPropertyType === 'Apartment' ? '#111827' : '#4B5563'}
-              strokeWidth={2}
-            />
-            <Text
+          {/* Property Type Grid (2x2) */}
+          <Text style={styles.fieldSectionLabel}>Property type</Text>
+          <View style={styles.propertyTypeGrid}>
+            {/* 1. Apartment */}
+            <TouchableOpacity
               style={[
-                styles.typeSelectCardText,
-                selectedPropertyType === 'Apartment' && styles.typeSelectCardTextActive,
+                styles.typeSelectCard,
+                selectedPropertyType === 'Apartment' && styles.typeSelectCardActive,
               ]}
+              onPress={() => setSelectedPropertyType('Apartment')}
+              activeOpacity={0.8}
             >
-              Apartment
+              <House
+                size={18}
+                color={selectedPropertyType === 'Apartment' ? '#111827' : '#4B5563'}
+                strokeWidth={2}
+              />
+              <Text
+                style={[
+                  styles.typeSelectCardText,
+                  selectedPropertyType === 'Apartment' && styles.typeSelectCardTextActive,
+                ]}
+              >
+                Apartment
+              </Text>
+            </TouchableOpacity>
+
+            {/* 2. Villa */}
+            <TouchableOpacity
+              style={[
+                styles.typeSelectCard,
+                selectedPropertyType === 'Villa' && styles.typeSelectCardActive,
+              ]}
+              onPress={() => setSelectedPropertyType('Villa')}
+              activeOpacity={0.8}
+            >
+              <House
+                size={18}
+                color={selectedPropertyType === 'Villa' ? '#111827' : '#4B5563'}
+                strokeWidth={2}
+              />
+              <Text
+                style={[
+                  styles.typeSelectCardText,
+                  selectedPropertyType === 'Villa' && styles.typeSelectCardTextActive,
+                ]}
+              >
+                Villa
+              </Text>
+            </TouchableOpacity>
+
+            {/* 3. Independent House */}
+            <TouchableOpacity
+              style={[
+                styles.typeSelectCard,
+                selectedPropertyType === 'Independent House' && styles.typeSelectCardActive,
+              ]}
+              onPress={() => setSelectedPropertyType('Independent House')}
+              activeOpacity={0.8}
+            >
+              <House
+                size={18}
+                color={selectedPropertyType === 'Independent House' ? '#111827' : '#4B5563'}
+                strokeWidth={2}
+              />
+              <Text
+                style={[
+                  styles.typeSelectCardText,
+                  selectedPropertyType === 'Independent House' && styles.typeSelectCardTextActive,
+                ]}
+              >
+                Independent House
+              </Text>
+            </TouchableOpacity>
+
+            {/* 4. Commercial */}
+            <TouchableOpacity
+              style={[
+                styles.typeSelectCard,
+                selectedPropertyType === 'Commercial' && styles.typeSelectCardActive,
+              ]}
+              onPress={() => setSelectedPropertyType('Commercial')}
+              activeOpacity={0.8}
+            >
+              <Building
+                size={18}
+                color={selectedPropertyType === 'Commercial' ? '#111827' : '#4B5563'}
+                strokeWidth={2}
+              />
+              <Text
+                style={[
+                  styles.typeSelectCardText,
+                  selectedPropertyType === 'Commercial' && styles.typeSelectCardTextActive,
+                ]}
+              >
+                Commercial
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Property Locality */}
+          <Text style={styles.fieldSectionLabel}>Property Locality</Text>
+          <TextInput
+            style={styles.whiteInputBox}
+            placeholder="Area or locality"
+            placeholderTextColor="#9CA3AF"
+            value={locality}
+            onChangeText={setLocality}
+          />
+
+          {/* Pincode & City Row */}
+          <View style={styles.rowTwoCols}>
+            <View style={styles.colHalfLeft}>
+              <Text style={styles.fieldSectionLabel}>Pincode</Text>
+              <TextInput
+                style={styles.whiteInputBox}
+                placeholder="6 digits"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="numeric"
+                maxLength={6}
+                value={pincode}
+                onChangeText={setPincode}
+              />
+            </View>
+            <View style={styles.colHalfRight}>
+              <Text style={styles.fieldSectionLabel}>City</Text>
+              <TextInput
+                style={styles.whiteInputBox}
+                placeholder="City"
+                placeholderTextColor="#9CA3AF"
+                value={city}
+                onChangeText={setCity}
+              />
+            </View>
+          </View>
+
+          {/* State */}
+          <Text style={styles.fieldSectionLabel}>State</Text>
+          <TextInput
+            style={styles.whiteInputBox}
+            placeholder="State"
+            placeholderTextColor="#9CA3AF"
+            value={stateName}
+            onChangeText={setStateName}
+          />
+
+          {/* Property Photos */}
+          <View style={styles.photosHeaderRow}>
+            <View>
+              <Text style={styles.fieldSectionLabelNoMargin}>Property Photos</Text>
+              <Text style={styles.photosSubHelpText}>
+                Upload high-res interior & exterior images
+              </Text>
+            </View>
+            <View style={styles.photosCountBadge}>
+              <Text style={styles.photosCountBadgeText}>{photos.length}/10 added</Text>
+            </View>
+          </View>
+
+          {/* Upload Dashed Container */}
+          <TouchableOpacity
+            style={styles.uploadPhotosDashedContainer}
+            onPress={handleUploadPhoto}
+            activeOpacity={0.78}
+            disabled={isUploadingPhoto}
+          >
+            {Platform.OS === 'web' && (
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                  opacity: 0,
+                  cursor: 'pointer',
+                  zIndex: 10,
+                }}
+                onChange={handleFileInputChange}
+              />
+            )}
+            {isUploadingPhoto ? (
+              <ActivityIndicator size="small" color="#111827" />
+            ) : (
+              <View style={styles.uploadPlusCircleBtn}>
+                <Plus size={22} color="#111827" strokeWidth={2.4} />
+              </View>
+            )}
+            <Text style={styles.uploadPhotosBtnTitle}>
+              {isUploadingPhoto ? 'Uploading photos...' : 'Tap to upload photos'}
             </Text>
           </TouchableOpacity>
 
-          {/* 2. Villa */}
-          <TouchableOpacity
-            style={[
-              styles.typeSelectCard,
-              selectedPropertyType === 'Villa' && styles.typeSelectCardActive,
-            ]}
-            onPress={() => setSelectedPropertyType('Villa')}
-            activeOpacity={0.8}
-          >
-            <House
-              size={18}
-              color={selectedPropertyType === 'Villa' ? '#111827' : '#4B5563'}
-              strokeWidth={2}
-            />
-            <Text
-              style={[
-                styles.typeSelectCardText,
-                selectedPropertyType === 'Villa' && styles.typeSelectCardTextActive,
-              ]}
-            >
-              Villa
-            </Text>
-          </TouchableOpacity>
-
-          {/* 3. Independent House */}
-          <TouchableOpacity
-            style={[
-              styles.typeSelectCard,
-              selectedPropertyType === 'Independent House' && styles.typeSelectCardActive,
-            ]}
-            onPress={() => setSelectedPropertyType('Independent House')}
-            activeOpacity={0.8}
-          >
-            <House
-              size={18}
-              color={selectedPropertyType === 'Independent House' ? '#111827' : '#4B5563'}
-              strokeWidth={2}
-            />
-            <Text
-              style={[
-                styles.typeSelectCardText,
-                selectedPropertyType === 'Independent House' && styles.typeSelectCardTextActive,
-              ]}
-            >
-              Independent House
-            </Text>
-          </TouchableOpacity>
-
-          {/* 4. Commercial */}
-          <TouchableOpacity
-            style={[
-              styles.typeSelectCard,
-              selectedPropertyType === 'Commercial' && styles.typeSelectCardActive,
-            ]}
-            onPress={() => setSelectedPropertyType('Commercial')}
-            activeOpacity={0.8}
-          >
-            <Building
-              size={18}
-              color={selectedPropertyType === 'Commercial' ? '#111827' : '#4B5563'}
-              strokeWidth={2}
-            />
-            <Text
-              style={[
-                styles.typeSelectCardText,
-                selectedPropertyType === 'Commercial' && styles.typeSelectCardTextActive,
-              ]}
-            >
-              Commercial
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Property Locality */}
-        <Text style={styles.fieldSectionLabel}>Property Locality</Text>
-        <TextInput
-          style={styles.whiteInputBox}
-          placeholder="Area or locality"
-          placeholderTextColor="#9CA3AF"
-          value={locality}
-          onChangeText={setLocality}
-        />
-
-        {/* Pincode & City Row */}
-        <View style={styles.rowTwoCols}>
-          <View style={styles.colHalfLeft}>
-            <Text style={styles.fieldSectionLabel}>Pincode</Text>
-            <TextInput
-              style={styles.whiteInputBox}
-              placeholder="6 digits"
-              placeholderTextColor="#9CA3AF"
-              keyboardType="numeric"
-              maxLength={6}
-              value={pincode}
-              onChangeText={setPincode}
-            />
-          </View>
-          <View style={styles.colHalfRight}>
-            <Text style={styles.fieldSectionLabel}>City</Text>
-            <TextInput
-              style={styles.whiteInputBox}
-              placeholder="City"
-              placeholderTextColor="#9CA3AF"
-              value={city}
-              onChangeText={setCity}
-            />
-          </View>
-        </View>
-
-        {/* State */}
-        <Text style={styles.fieldSectionLabel}>State</Text>
-        <TextInput
-          style={styles.whiteInputBox}
-          placeholder="State"
-          placeholderTextColor="#9CA3AF"
-          value={stateName}
-          onChangeText={setStateName}
-        />
-
-        {/* Property Photos */}
-        <View style={styles.photosHeaderRow}>
-          <View>
-            <Text style={styles.fieldSectionLabelNoMargin}>Property Photos</Text>
-            <Text style={styles.photosSubHelpText}>
-              Upload high-res interior & exterior images
-            </Text>
-          </View>
-          <View style={styles.photosCountBadge}>
-            <Text style={styles.photosCountBadgeText}>{photos.length}/10 added</Text>
-          </View>
-        </View>
-
-        {/* Upload Dashed Container */}
-        <TouchableOpacity
-          style={styles.uploadPhotosDashedContainer}
-          onPress={handleUploadPhoto}
-          activeOpacity={0.78}
-          disabled={isUploadingPhoto}
-        >
-          {Platform.OS === 'web' && (
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: '100%',
-                height: '100%',
-                opacity: 0,
-                cursor: 'pointer',
-                zIndex: 10,
-              }}
-              onChange={handleFileInputChange}
-            />
-          )}
-          {isUploadingPhoto ? (
-            <ActivityIndicator size="small" color="#111827" />
-          ) : (
-            <View style={styles.uploadPlusCircleBtn}>
-              <Plus size={22} color="#111827" strokeWidth={2.4} />
+          {/* Uploaded Thumbnails Preview */}
+          {photos.length > 0 && (
+            <View style={styles.uploadedPhotosThumbRow}>
+              {photos.map((uri, idx) => (
+                <View key={idx} style={styles.uploadedThumbWrap}>
+                  {Platform.OS === 'web' ? (
+                    <img
+                      src={uri}
+                      alt={`Property photo ${idx + 1}`}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        display: 'block',
+                        borderRadius: 12,
+                      }}
+                    />
+                  ) : (
+                    <RNImage source={{ uri }} style={styles.uploadedThumbImg} resizeMode="cover" />
+                  )}
+                  <TouchableOpacity
+                    style={styles.uploadedThumbDeleteBtn}
+                    onPress={() => handleRemovePhoto(idx)}
+                    activeOpacity={0.8}
+                  >
+                    <X size={12} color="#FFFFFF" strokeWidth={3} />
+                  </TouchableOpacity>
+                  {idx === 0 && (
+                    <View style={styles.photoCoverBadgeSmall}>
+                      <Text style={styles.photoCoverBadgeSmallText}>Cover</Text>
+                    </View>
+                  )}
+                </View>
+              ))}
             </View>
           )}
-          <Text style={styles.uploadPhotosBtnTitle}>
-            {isUploadingPhoto ? 'Uploading photos...' : 'Tap to upload photos'}
-          </Text>
-        </TouchableOpacity>
+        </ScrollView>
 
-        {/* Uploaded Thumbnails Preview */}
-        {photos.length > 0 && (
-          <View style={styles.uploadedPhotosThumbRow}>
-            {photos.map((uri, idx) => (
-              <View key={idx} style={styles.uploadedThumbWrap}>
-                {Platform.OS === 'web' ? (
-                  <img
-                    src={uri}
-                    alt={`Property photo ${idx + 1}`}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      display: 'block',
-                      borderRadius: 12,
-                    }}
-                  />
-                ) : (
-                  <RNImage source={{ uri }} style={styles.uploadedThumbImg} resizeMode="cover" />
-                )}
-                <TouchableOpacity
-                  style={styles.uploadedThumbDeleteBtn}
-                  onPress={() => handleRemovePhoto(idx)}
-                  activeOpacity={0.8}
-                >
-                  <X size={12} color="#FFFFFF" strokeWidth={3} />
-                </TouchableOpacity>
-                {idx === 0 && (
-                  <View style={styles.photoCoverBadgeSmall}>
-                    <Text style={styles.photoCoverBadgeSmallText}>Cover</Text>
-                  </View>
-                )}
-              </View>
-            ))}
-          </View>
-        )}
-      </ScrollView>
-
-      {/* Sticky Bottom Bar */}
-      <View style={styles.pmStickyBottomBar}>
-        <TouchableOpacity
-          style={styles.formContinueBtn}
-          onPress={() => setViewMode('ownerDetails')}
-          activeOpacity={0.88}
-        >
-          <Text style={styles.formContinueBtnText}>Continue</Text>
-          <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.2} />
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+        {/* Sticky Bottom Bar */}
+        <View style={styles.pmStickyBottomBar}>
+          <TouchableOpacity
+            style={styles.formContinueBtn}
+            onPress={() => setViewMode('ownerDetails')}
+            activeOpacity={0.88}
+          >
+            <Text style={styles.formContinueBtnText}>Continue</Text>
+            <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.2} />
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
     );
   }
 
@@ -717,86 +717,86 @@ export default function PropertyManagementScreen() {
   // ─────────────────────────────────────────────────────────────
   if (viewMode === 'ownerDetails') {
     return (
-    <SafeAreaView style={styles.container}>
-      {/* Top Header */}
-      <View style={styles.pmCustomHeader}>
-        <TouchableOpacity
-          onPress={() => setViewMode('propertyDetails')}
-          style={styles.pmBackCircleBtn}
-          activeOpacity={0.8}
-        >
-          <ChevronLeft size={22} color="#111827" strokeWidth={2.2} />
-        </TouchableOpacity>
-        <View style={styles.pmHeaderTitleCol}>
-          <Text style={styles.pmCustomHeaderTitle}>Property Management</Text>
-          <Text style={styles.pmCustomHeaderSubtitle}>Reliable care for your property</Text>
+      <SafeAreaView style={styles.container}>
+        {/* Top Header */}
+        <View style={styles.pmCustomHeader}>
+          <TouchableOpacity
+            onPress={() => setViewMode('propertyDetails')}
+            style={styles.pmBackCircleBtn}
+            activeOpacity={0.8}
+          >
+            <ChevronLeft size={22} color="#111827" strokeWidth={2.2} />
+          </TouchableOpacity>
+          <View style={styles.pmHeaderTitleCol}>
+            <Text style={styles.pmCustomHeaderTitle}>Property Management</Text>
+            <Text style={styles.pmCustomHeaderSubtitle}>Reliable care for your property</Text>
+          </View>
         </View>
-      </View>
 
-      <ScrollView
-        style={styles.pmScrollArea}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Main Heading */}
-        <Text style={styles.formMainHeading}>Tell us about your details</Text>
-        <Text style={styles.formSubNotice}>This helps us to contact you</Text>
-
-        {/* 1. Full name */}
-        <Text style={styles.fieldSectionLabel}>Full name</Text>
-        <TextInput
-          style={styles.whiteInputBox}
-          placeholder="As per ID proof"
-          placeholderTextColor="#9CA3AF"
-          value={ownerName}
-          onChangeText={setOwnerName}
-        />
-
-        {/* 2. Phone number */}
-        <Text style={styles.fieldSectionLabel}>Phone number</Text>
-        <TextInput
-          style={styles.whiteInputBox}
-          placeholder="+91 10-digit number"
-          placeholderTextColor="#9CA3AF"
-          keyboardType="phone-pad"
-          maxLength={15}
-          value={ownerPhone}
-          onChangeText={setOwnerPhone}
-        />
-
-        {/* 3. Email address */}
-        <Text style={styles.fieldSectionLabel}>Email address</Text>
-        <TextInput
-          style={styles.whiteInputBox}
-          placeholder="name@email.com"
-          placeholderTextColor="#9CA3AF"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          value={ownerEmail}
-          onChangeText={setOwnerEmail}
-        />
-
-        {/* Yellow Notice Banner */}
-        <View style={styles.ownerNoticeYellowBanner}>
-          <Clock size={16} color="#92400E" strokeWidth={2} style={{ marginTop: 2 }} />
-          <Text style={styles.ownerNoticeYellowText}>
-            Agreement updates will be sent to this phone number and email.
-          </Text>
-        </View>
-      </ScrollView>
-
-      {/* Sticky Bottom Bar */}
-      <View style={styles.pmStickyBottomBar}>
-        <TouchableOpacity
-          style={styles.formContinueBtn}
-          onPress={() => setViewMode('chooseSupport')}
-          activeOpacity={0.88}
+        <ScrollView
+          style={styles.pmScrollArea}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
+          showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.formContinueBtnText}>Continue</Text>
-          <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.2} />
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+          {/* Main Heading */}
+          <Text style={styles.formMainHeading}>Tell us about your details</Text>
+          <Text style={styles.formSubNotice}>This helps us to contact you</Text>
+
+          {/* 1. Full name */}
+          <Text style={styles.fieldSectionLabel}>Full name</Text>
+          <TextInput
+            style={styles.whiteInputBox}
+            placeholder="As per ID proof"
+            placeholderTextColor="#9CA3AF"
+            value={ownerName}
+            onChangeText={setOwnerName}
+          />
+
+          {/* 2. Phone number */}
+          <Text style={styles.fieldSectionLabel}>Phone number</Text>
+          <TextInput
+            style={styles.whiteInputBox}
+            placeholder="+91 10-digit number"
+            placeholderTextColor="#9CA3AF"
+            keyboardType="phone-pad"
+            maxLength={15}
+            value={ownerPhone}
+            onChangeText={setOwnerPhone}
+          />
+
+          {/* 3. Email address */}
+          <Text style={styles.fieldSectionLabel}>Email address</Text>
+          <TextInput
+            style={styles.whiteInputBox}
+            placeholder="name@email.com"
+            placeholderTextColor="#9CA3AF"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            value={ownerEmail}
+            onChangeText={setOwnerEmail}
+          />
+
+          {/* Yellow Notice Banner */}
+          <View style={styles.ownerNoticeYellowBanner}>
+            <Clock size={16} color="#92400E" strokeWidth={2} style={{ marginTop: 2 }} />
+            <Text style={styles.ownerNoticeYellowText}>
+              Agreement updates will be sent to this phone number and email.
+            </Text>
+          </View>
+        </ScrollView>
+
+        {/* Sticky Bottom Bar */}
+        <View style={styles.pmStickyBottomBar}>
+          <TouchableOpacity
+            style={styles.formContinueBtn}
+            onPress={() => setViewMode('chooseSupport')}
+            activeOpacity={0.88}
+          >
+            <Text style={styles.formContinueBtnText}>Continue</Text>
+            <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.2} />
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
     );
   }
 
@@ -804,17 +804,6 @@ export default function PropertyManagementScreen() {
   const hasOtherServicesSelected = selectedServices.some((s) => s !== 'tenant_visiting');
 
   const toggleService = (id: string) => {
-    if (id === 'tenant_visiting') {
-      if (selectedServices.includes('tenant_visiting')) {
-        setSelectedServices([]);
-      } else {
-        setSelectedServices(['tenant_visiting']);
-      }
-      return;
-    }
-    if (selectedServices.includes('tenant_visiting')) {
-      return;
-    }
     if (selectedServices.includes(id)) {
       setSelectedServices(selectedServices.filter((s) => s !== id));
     } else {
@@ -827,270 +816,270 @@ export default function PropertyManagementScreen() {
   // ─────────────────────────────────────────────────────────────
   if (viewMode === 'chooseSupport') {
     return (
-    <SafeAreaView style={styles.container}>
-      {/* Top Header */}
-      <View style={styles.pmCustomHeader}>
-        <TouchableOpacity
-          onPress={() => setViewMode('ownerDetails')}
-          style={styles.pmBackCircleBtn}
-          activeOpacity={0.8}
-        >
-          <ChevronLeft size={22} color="#111827" strokeWidth={2.2} />
-        </TouchableOpacity>
-        <View style={styles.pmHeaderTitleCol}>
-          <Text style={styles.pmCustomHeaderTitle}>Property Management</Text>
-          <Text style={styles.pmCustomHeaderSubtitle}>Reliable care for your property</Text>
+      <SafeAreaView style={styles.container}>
+        {/* Top Header */}
+        <View style={styles.pmCustomHeader}>
+          <TouchableOpacity
+            onPress={() => setViewMode('ownerDetails')}
+            style={styles.pmBackCircleBtn}
+            activeOpacity={0.8}
+          >
+            <ChevronLeft size={22} color="#111827" strokeWidth={2.2} />
+          </TouchableOpacity>
+          <View style={styles.pmHeaderTitleCol}>
+            <Text style={styles.pmCustomHeaderTitle}>Property Management</Text>
+            <Text style={styles.pmCustomHeaderSubtitle}>Reliable care for your property</Text>
+          </View>
         </View>
-      </View>
 
-      <ScrollView
-        style={styles.pmScrollArea}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Main Heading */}
-        <Text style={styles.formMainHeading}>Choose your support</Text>
-        <Text style={styles.formSubNotice}>
-          Select only the services your property needs.
-        </Text>
-
-        {/* 1. Tenant Management */}
-        <TouchableOpacity
-          style={[
-            styles.serviceChoiceCard,
-            selectedServices.includes('tenant_mgmt') && styles.serviceChoiceCardActive,
-          ]}
-          onPress={() => toggleService('tenant_mgmt')}
-          activeOpacity={0.85}
+        <ScrollView
+          style={styles.pmScrollArea}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120 }}
+          showsVerticalScrollIndicator={false}
         >
-          <View
-            style={[
-              styles.serviceChoiceIconBox,
-              selectedServices.includes('tenant_mgmt') && styles.serviceChoiceIconBoxActive,
-            ]}
-          >
-            <Users
-              size={20}
-              color={selectedServices.includes('tenant_mgmt') ? '#FFFFFF' : '#111827'}
-              strokeWidth={2}
-            />
-          </View>
-          <View style={styles.serviceChoiceTextCol}>
-            <Text style={styles.serviceChoiceTitle}>Tenant Management</Text>
-            <Text style={styles.serviceChoiceSubtitle}>Screening, move-in and support</Text>
-          </View>
-          <CheckCircle2
-            size={20}
-            color={selectedServices.includes('tenant_mgmt') ? '#111827' : '#E5E7EB'}
-            strokeWidth={selectedServices.includes('tenant_mgmt') ? 2.2 : 1.5}
-          />
-        </TouchableOpacity>
+          {/* Main Heading */}
+          <Text style={styles.formMainHeading}>Choose your support</Text>
+          <Text style={styles.formSubNotice}>
+            Select only the services your property needs.
+          </Text>
 
-        {/* 2. Rent Collection */}
-        <TouchableOpacity
-          style={[
-            styles.serviceChoiceCard,
-            selectedServices.includes('rent_collection') && styles.serviceChoiceCardActive,
-          ]}
-          onPress={() => toggleService('rent_collection')}
-          activeOpacity={0.85}
-        >
-          <View
+          {/* 1. Tenant Management */}
+          <TouchableOpacity
             style={[
-              styles.serviceChoiceIconBox,
-              selectedServices.includes('rent_collection') && styles.serviceChoiceIconBoxActive,
+              styles.serviceChoiceCard,
+              selectedServices.includes('tenant_mgmt') && styles.serviceChoiceCardActive,
             ]}
+            onPress={() => toggleService('tenant_mgmt')}
+            activeOpacity={0.85}
           >
-            <IndianRupee
+            <View
+              style={[
+                styles.serviceChoiceIconBox,
+                selectedServices.includes('tenant_mgmt') && styles.serviceChoiceIconBoxActive,
+              ]}
+            >
+              <Users
+                size={20}
+                color={selectedServices.includes('tenant_mgmt') ? '#FFFFFF' : '#111827'}
+                strokeWidth={2}
+              />
+            </View>
+            <View style={styles.serviceChoiceTextCol}>
+              <Text style={styles.serviceChoiceTitle}>Tenant Management</Text>
+              <Text style={styles.serviceChoiceSubtitle}>Screening, move-in and support</Text>
+            </View>
+            <CheckCircle2
               size={20}
-              color={selectedServices.includes('rent_collection') ? '#FFFFFF' : '#111827'}
-              strokeWidth={2.2}
+              color={selectedServices.includes('tenant_mgmt') ? '#111827' : '#E5E7EB'}
+              strokeWidth={selectedServices.includes('tenant_mgmt') ? 2.2 : 1.5}
             />
-          </View>
-          <View style={styles.serviceChoiceTextCol}>
-            <Text style={styles.serviceChoiceTitle}>Rent Collection</Text>
-            <Text style={styles.serviceChoiceSubtitle}>On-time rent and statements</Text>
-          </View>
-          <CheckCircle2
-            size={20}
-            color={selectedServices.includes('rent_collection') ? '#111827' : '#E5E7EB'}
-            strokeWidth={selectedServices.includes('rent_collection') ? 2.2 : 1.5}
-          />
-        </TouchableOpacity>
+          </TouchableOpacity>
 
-        {/* 3. Maintenance */}
-        <TouchableOpacity
-          style={[
-            styles.serviceChoiceCard,
-            selectedServices.includes('maintenance') && styles.serviceChoiceCardActive,
-          ]}
-          onPress={() => toggleService('maintenance')}
-          activeOpacity={0.85}
-        >
-          <View
+          {/* 2. Rent Collection */}
+          <TouchableOpacity
             style={[
-              styles.serviceChoiceIconBox,
-              selectedServices.includes('maintenance') && styles.serviceChoiceIconBoxActive,
+              styles.serviceChoiceCard,
+              selectedServices.includes('rent_collection') && styles.serviceChoiceCardActive,
             ]}
+            onPress={() => toggleService('rent_collection')}
+            activeOpacity={0.85}
           >
-            <Wrench
+            <View
+              style={[
+                styles.serviceChoiceIconBox,
+                selectedServices.includes('rent_collection') && styles.serviceChoiceIconBoxActive,
+              ]}
+            >
+              <IndianRupee
+                size={20}
+                color={selectedServices.includes('rent_collection') ? '#FFFFFF' : '#111827'}
+                strokeWidth={2.2}
+              />
+            </View>
+            <View style={styles.serviceChoiceTextCol}>
+              <Text style={styles.serviceChoiceTitle}>Rent Collection</Text>
+              <Text style={styles.serviceChoiceSubtitle}>On-time rent and statements</Text>
+            </View>
+            <CheckCircle2
               size={20}
-              color={selectedServices.includes('maintenance') ? '#FFFFFF' : '#111827'}
-              strokeWidth={2}
+              color={selectedServices.includes('rent_collection') ? '#111827' : '#E5E7EB'}
+              strokeWidth={selectedServices.includes('rent_collection') ? 2.2 : 1.5}
             />
-          </View>
-          <View style={styles.serviceChoiceTextCol}>
-            <Text style={styles.serviceChoiceTitle}>Maintenance</Text>
-            <Text style={styles.serviceChoiceSubtitle}>Verified repair professionals</Text>
-          </View>
-          <CheckCircle2
-            size={20}
-            color={selectedServices.includes('maintenance') ? '#111827' : '#E5E7EB'}
-            strokeWidth={selectedServices.includes('maintenance') ? 2.2 : 1.5}
-          />
-        </TouchableOpacity>
+          </TouchableOpacity>
 
-        {/* 4. Property Inspections */}
-        <TouchableOpacity
-          style={[
-            styles.serviceChoiceCard,
-            selectedServices.includes('inspections') && styles.serviceChoiceCardActive,
-          ]}
-          onPress={() => toggleService('inspections')}
-          activeOpacity={0.85}
-        >
-          <View
+          {/* 3. Maintenance */}
+          <TouchableOpacity
             style={[
-              styles.serviceChoiceIconBox,
-              selectedServices.includes('inspections') && styles.serviceChoiceIconBoxActive,
+              styles.serviceChoiceCard,
+              selectedServices.includes('maintenance') && styles.serviceChoiceCardActive,
             ]}
+            onPress={() => toggleService('maintenance')}
+            activeOpacity={0.85}
           >
-            <ClipboardList
+            <View
+              style={[
+                styles.serviceChoiceIconBox,
+                selectedServices.includes('maintenance') && styles.serviceChoiceIconBoxActive,
+              ]}
+            >
+              <Wrench
+                size={20}
+                color={selectedServices.includes('maintenance') ? '#FFFFFF' : '#111827'}
+                strokeWidth={2}
+              />
+            </View>
+            <View style={styles.serviceChoiceTextCol}>
+              <Text style={styles.serviceChoiceTitle}>Maintenance</Text>
+              <Text style={styles.serviceChoiceSubtitle}>Verified repair professionals</Text>
+            </View>
+            <CheckCircle2
               size={20}
-              color={selectedServices.includes('inspections') ? '#FFFFFF' : '#111827'}
-              strokeWidth={2}
+              color={selectedServices.includes('maintenance') ? '#111827' : '#E5E7EB'}
+              strokeWidth={selectedServices.includes('maintenance') ? 2.2 : 1.5}
             />
-          </View>
-          <View style={styles.serviceChoiceTextCol}>
-            <Text style={styles.serviceChoiceTitle}>Property Inspections</Text>
-            <Text style={styles.serviceChoiceSubtitle}>Scheduled condition reports</Text>
-          </View>
-          <CheckCircle2
-            size={20}
-            color={selectedServices.includes('inspections') ? '#111827' : '#E5E7EB'}
-            strokeWidth={selectedServices.includes('inspections') ? 2.2 : 1.5}
-          />
-        </TouchableOpacity>
+          </TouchableOpacity>
 
-        {/* 5. Tenant & Vacancy Management */}
-        <TouchableOpacity
-          style={[
-            styles.serviceChoiceCard,
-            selectedServices.includes('vacancy') && styles.serviceChoiceCardActive,
-          ]}
-          onPress={() => toggleService('vacancy')}
-          activeOpacity={0.85}
-        >
-          <View
+          {/* 4. Property Inspections */}
+          <TouchableOpacity
             style={[
-              styles.serviceChoiceIconBox,
-              selectedServices.includes('vacancy') && styles.serviceChoiceIconBoxActive,
+              styles.serviceChoiceCard,
+              selectedServices.includes('inspections') && styles.serviceChoiceCardActive,
             ]}
+            onPress={() => toggleService('inspections')}
+            activeOpacity={0.85}
           >
-            <DoorOpen
+            <View
+              style={[
+                styles.serviceChoiceIconBox,
+                selectedServices.includes('inspections') && styles.serviceChoiceIconBoxActive,
+              ]}
+            >
+              <ClipboardList
+                size={20}
+                color={selectedServices.includes('inspections') ? '#FFFFFF' : '#111827'}
+                strokeWidth={2}
+              />
+            </View>
+            <View style={styles.serviceChoiceTextCol}>
+              <Text style={styles.serviceChoiceTitle}>Property Inspections</Text>
+              <Text style={styles.serviceChoiceSubtitle}>Scheduled condition reports</Text>
+            </View>
+            <CheckCircle2
               size={20}
-              color={selectedServices.includes('vacancy') ? '#FFFFFF' : '#111827'}
-              strokeWidth={2}
+              color={selectedServices.includes('inspections') ? '#111827' : '#E5E7EB'}
+              strokeWidth={selectedServices.includes('inspections') ? 2.2 : 1.5}
             />
-          </View>
-          <View style={styles.serviceChoiceTextCol}>
-            <Text style={styles.serviceChoiceTitle}>Tenant & Vacancy Management</Text>
-            <Text style={styles.serviceChoiceSubtitle}>
-              Occupancy tracking & vacancy marketing
-            </Text>
-          </View>
-          <CheckCircle2
-            size={20}
-            color={selectedServices.includes('vacancy') ? '#111827' : '#E5E7EB'}
-            strokeWidth={selectedServices.includes('vacancy') ? 2.2 : 1.5}
-          />
-        </TouchableOpacity>
+          </TouchableOpacity>
 
-        {/* 6. Tenant Visiting Guide */}
-        <TouchableOpacity
-          style={[
-            styles.serviceChoiceCard,
-            selectedServices.includes('tenant_visiting') && styles.serviceChoiceCardActive,
-          ]}
-          onPress={() => toggleService('tenant_visiting')}
-          activeOpacity={0.85}
-        >
-          <View
+          {/* 5. Tenant & Vacancy Management */}
+          <TouchableOpacity
             style={[
-              styles.serviceChoiceIconBox,
-              selectedServices.includes('tenant_visiting') && styles.serviceChoiceIconBoxActive,
+              styles.serviceChoiceCard,
+              selectedServices.includes('vacancy') && styles.serviceChoiceCardActive,
             ]}
+            onPress={() => toggleService('vacancy')}
+            activeOpacity={0.85}
           >
-            <Users
+            <View
+              style={[
+                styles.serviceChoiceIconBox,
+                selectedServices.includes('vacancy') && styles.serviceChoiceIconBoxActive,
+              ]}
+            >
+              <DoorOpen
+                size={20}
+                color={selectedServices.includes('vacancy') ? '#FFFFFF' : '#111827'}
+                strokeWidth={2}
+              />
+            </View>
+            <View style={styles.serviceChoiceTextCol}>
+              <Text style={styles.serviceChoiceTitle}>Tenant & Vacancy Management</Text>
+              <Text style={styles.serviceChoiceSubtitle}>
+                Occupancy tracking & vacancy marketing
+              </Text>
+            </View>
+            <CheckCircle2
               size={20}
-              color={selectedServices.includes('tenant_visiting') ? '#FFFFFF' : '#111827'}
-              strokeWidth={2}
+              color={selectedServices.includes('vacancy') ? '#111827' : '#E5E7EB'}
+              strokeWidth={selectedServices.includes('vacancy') ? 2.2 : 1.5}
             />
-          </View>
-          <View style={styles.serviceChoiceTextCol}>
-            <Text style={styles.serviceChoiceTitle}>Tenant Visiting Guide</Text>
-            <Text style={styles.serviceChoiceSubtitle}>
-              Scheduled property visits & tenant coordination
-            </Text>
-          </View>
-          <CheckCircle2
-            size={20}
-            color={selectedServices.includes('tenant_visiting') ? '#111827' : '#E5E7EB'}
-            strokeWidth={selectedServices.includes('tenant_visiting') ? 2.2 : 1.5}
-          />
-        </TouchableOpacity>
-      </ScrollView>
+          </TouchableOpacity>
 
-      {/* Sticky Bottom Bar */}
-      <View style={styles.pmStickyBottomBar}>
-        <TouchableOpacity
-          style={styles.formContinueBtn}
-          onPress={async () => {
-            if (selectedServices.includes('tenant_visiting')) {
-              try {
-                const access = await api.propertyManagement.checkTenantVisitingAccess();
-                if (access?.paid) {
-                  setViewMode('reviewRequest');
-                  return;
-                }
-              } catch {}
-              setShowTenantVisitingPayment(true);
-              return;
-            }
+          {/* 6. Tenant Visiting Guide */}
+          <TouchableOpacity
+            style={[
+              styles.serviceChoiceCard,
+              selectedServices.includes('tenant_visiting') && styles.serviceChoiceCardActive,
+            ]}
+            onPress={() => toggleService('tenant_visiting')}
+            activeOpacity={0.85}
+          >
+            <View
+              style={[
+                styles.serviceChoiceIconBox,
+                selectedServices.includes('tenant_visiting') && styles.serviceChoiceIconBoxActive,
+              ]}
+            >
+              <Users
+                size={20}
+                color={selectedServices.includes('tenant_visiting') ? '#FFFFFF' : '#111827'}
+                strokeWidth={2}
+              />
+            </View>
+            <View style={styles.serviceChoiceTextCol}>
+              <Text style={styles.serviceChoiceTitle}>Tenant Visiting Guide</Text>
+              <Text style={styles.serviceChoiceSubtitle}>
+                Scheduled property visits & tenant coordination
+              </Text>
+            </View>
+            <CheckCircle2
+              size={20}
+              color={selectedServices.includes('tenant_visiting') ? '#111827' : '#E5E7EB'}
+              strokeWidth={selectedServices.includes('tenant_visiting') ? 2.2 : 1.5}
+            />
+          </TouchableOpacity>
+        </ScrollView>
+
+        {/* Sticky Bottom Bar */}
+        <View style={styles.pmStickyBottomBar}>
+          <TouchableOpacity
+            style={styles.formContinueBtn}
+            onPress={async () => {
+              if (selectedServices.includes('tenant_visiting')) {
+                try {
+                  const access = await api.propertyManagement.checkTenantVisitingAccess();
+                  if (access?.paid) {
+                    setViewMode('reviewRequest');
+                    return;
+                  }
+                } catch { }
+                setShowTenantVisitingPayment(true);
+                return;
+              }
+              setViewMode('reviewRequest');
+            }}
+            activeOpacity={0.88}
+          >
+            <Text style={styles.formContinueBtnText}>Continue</Text>
+            <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.2} />
+          </TouchableOpacity>
+        </View>
+
+        <PaymentGatewayModal
+          visible={showTenantVisitingPayment}
+          onClose={() => setShowTenantVisitingPayment(false)}
+          amount={2499}
+          purpose="tenant_visiting_guide"
+          customerName={ownerName}
+          customerPhone={ownerPhone}
+          onSuccess={() => {
+            setShowTenantVisitingPayment(false);
             setViewMode('reviewRequest');
           }}
-          activeOpacity={0.88}
-        >
-          <Text style={styles.formContinueBtnText}>Continue</Text>
-          <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.2} />
-        </TouchableOpacity>
-      </View>
-
-      <PaymentGatewayModal
-        visible={showTenantVisitingPayment}
-        onClose={() => setShowTenantVisitingPayment(false)}
-        amount={2499}
-        purpose="tenant_visiting_guide"
-        customerName={ownerName}
-        customerPhone={ownerPhone}
-        onSuccess={() => {
-          setShowTenantVisitingPayment(false);
-          setViewMode('reviewRequest');
-        }}
-      />
-    </SafeAreaView>
-  );
-}
+        />
+      </SafeAreaView>
+    );
+  }
 
 
   // ─────────────────────────────────────────────────────────────

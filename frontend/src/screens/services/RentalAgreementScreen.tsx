@@ -339,7 +339,7 @@ export default function RentalAgreementScreen() {
 
   const handleProceedToPreview = () => {
     if (!ownerName.trim() || !tenantName.trim() || !propertyAddress.trim()) {
-      alert('Please fill in Owner, Tenant, and Property Address details.');
+      Alert.alert('Missing Details', 'Please fill in Owner, Tenant, and Property Address details.');
       return;
     }
     setStep('preview');
@@ -414,7 +414,7 @@ export default function RentalAgreementScreen() {
     setDownloadSuccess(true);
     setTimeout(() => {
       setDownloadSuccess(false);
-      alert('Rental Agreement PDF downloaded successfully with valid e-Stamp seal!');
+      Alert.alert('Download Complete', 'Rental Agreement PDF downloaded successfully with valid e-Stamp seal!');
     }, 1200);
   };
 
@@ -2559,7 +2559,7 @@ export default function RentalAgreementScreen() {
                                   <TouchableOpacity
                                     style={styles.payAddAddressBtn}
                                     onPress={() => {
-                                      alert('Enter address details in Parties step to deliver here.');
+                                      Alert.alert('Delivery Address', 'Enter address details in Parties step to deliver here.');
                                     }}
                                     activeOpacity={0.8}
                                   >
