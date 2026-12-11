@@ -64,12 +64,10 @@ export default function ProfileScreen() {
   const displayEmail = user?.email || (isAuthenticated ? '' : 'Browse properties, listings & more');
   const avatarUrl = user?.avatarUrl;
 
-  const savedCount = user?.summary?.savedCount !== undefined
-    ? user.summary.savedCount
-    : (savedIds ? savedIds.size : 3);
-  const activityCount = user?.summary?.activityCount !== undefined ? user.summary.activityCount : 14;
-  const propertiesCount = user?.summary?.propertiesCount !== undefined ? user.summary.propertiesCount : 5;
-  const servicesCount = user?.summary?.servicesCount !== undefined ? user.summary.servicesCount : 4;
+  const savedCount = savedIds ? savedIds.size : (user?.summary?.savedCount ?? 0);
+  const activityCount = user?.summary?.activityCount ?? 0;
+  const propertiesCount = user?.summary?.propertiesCount ?? 0;
+  const servicesCount = user?.summary?.servicesCount ?? 0;
 
   const [showCountsModal, setShowCountsModal] = useState(false);
   const [editSaved, setEditSaved] = useState(savedCount);

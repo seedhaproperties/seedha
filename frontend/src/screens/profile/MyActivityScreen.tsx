@@ -9,6 +9,9 @@ import {
   TextInput,
   StyleSheet,
   Platform,
+  Alert,
+  Linking,
+  Modal,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -40,6 +43,21 @@ export default function MyActivityScreen() {
   const draftStorageKey = user?.id || user?.phone
     ? `seedha_property_drafts_${user.id || user.phone}`
     : 'seedha_property_drafts';
+
+  const [directionsModal, setDirectionsModal] = useState<{ visible: boolean; title: string; address: string }>({
+    visible: false,
+    title: '',
+    address: '',
+  });
+  const [rescheduleModal, setRescheduleModal] = useState<{ visible: boolean; visitKey: 'v1' | 'v2'; title: string }>({
+    visible: false,
+    visitKey: 'v1',
+    title: '',
+  });
+  const [visit1Slot, setVisit1Slot] = useState('Sat, 14 Nov · 11:00 AM');
+  const [visit2Slot, setVisit2Slot] = useState('Mon, 16 Nov · 4:30 PM');
+  const [visit1Cancelled, setVisit1Cancelled] = useState(false);
+  const [visit2Cancelled, setVisit2Cancelled] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -345,9 +363,9 @@ export default function MyActivityScreen() {
                 </Text>
               </View>
             ) : (
-              savedDrafts.map((draft) => (
+              savedDrafts.map((draft, idx) => (
                 <TouchableOpacity
-                  key={draft.id}
+                  key={`${draft.id}-${idx}`}
                   activeOpacity={0.85}
                   onPress={() => push({ name: 'postProperty', params: { draft } })}
                   style={{
@@ -452,17 +470,41 @@ export default function MyActivityScreen() {
 
                 {/* Actions */}
                 <View style={styles.cardActionsRow}>
-                  <TouchableOpacity style={styles.actionBtnSecondary} activeOpacity={0.8}>
+                  <TouchableOpacity
+                    style={styles.actionBtnSecondary}
+                    activeOpacity={0.8}
+                    onPress={() =>
+                      setDirectionsModal({
+                        visible: true,
+                        title: '3 BHK Apartment',
+                        address: 'Madhurawada, Vizag',
+                      })
+                    }
+                  >
                     <Navigation size={13} color="#1E293B" strokeWidth={2.2} />
                     <Text style={styles.actionBtnSecondaryText}>Directions</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.actionBtnSecondary} activeOpacity={0.8}>
+                  <TouchableOpacity
+                    style={styles.actionBtnSecondary}
+                    activeOpacity={0.8}
+                    onPress={() =>
+                      setRescheduleModal({
+                        visible: true,
+                        visitKey: 'v1',
+                        title: '3 BHK Apartment',
+                      })
+                    }
+                  >
                     <Text style={styles.actionBtnSecondaryText}>Reschedule</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.actionBtnDanger} activeOpacity={0.8}>
-                    <Text style={styles.actionBtnDangerText}>Cancel</Text>
+                  <TouchableOpacity
+                    style={styles.actionBtnDanger}
+                    activeOpacity={0.8}
+                    onPress={() => setVisit1Cancelled(true)}
+                  >
+                    <Text style={styles.actionBtnDangerText}>{visit1Cancelled ? 'Cancelled' : 'Cancel'}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -507,17 +549,41 @@ export default function MyActivityScreen() {
 
                 {/* Actions */}
                 <View style={styles.cardActionsRow}>
-                  <TouchableOpacity style={styles.actionBtnSecondary} activeOpacity={0.8}>
+                  <TouchableOpacity
+                    style={styles.actionBtnSecondary}
+                    activeOpacity={0.8}
+                    onPress={() =>
+                      setDirectionsModal({
+                        visible: true,
+                        title: '2 BHK Independent House',
+                        address: 'Gajuwaka, Vizag',
+                      })
+                    }
+                  >
                     <Navigation size={13} color="#1E293B" strokeWidth={2.2} />
                     <Text style={styles.actionBtnSecondaryText}>Directions</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.actionBtnSecondary} activeOpacity={0.8}>
+                  <TouchableOpacity
+                    style={styles.actionBtnSecondary}
+                    activeOpacity={0.8}
+                    onPress={() =>
+                      setRescheduleModal({
+                        visible: true,
+                        visitKey: 'v2',
+                        title: '2 BHK Independent House',
+                      })
+                    }
+                  >
                     <Text style={styles.actionBtnSecondaryText}>Reschedule</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.actionBtnDanger} activeOpacity={0.8}>
-                    <Text style={styles.actionBtnDangerText}>Cancel</Text>
+                  <TouchableOpacity
+                    style={styles.actionBtnDanger}
+                    activeOpacity={0.8}
+                    onPress={() => setVisit2Cancelled(true)}
+                  >
+                    <Text style={styles.actionBtnDangerText}>{visit2Cancelled ? 'Cancelled' : 'Cancel'}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -991,6 +1057,66 @@ export default function MyActivityScreen() {
           </>
         )}
       </ScrollView>
+
+      {/* In-App Directions Modal */}
+      <Modal
+        visible={directionsModal.visible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setDirectionsModal((prev) => ({ ...prev, visible: false }))}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.5)', justifyContent: 'center', padding: 20 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 20 }}>
+            <Text style={{ fontSize: 17, fontWeight: '600', color: '#0F172A' }}>Property Directions</Text>
+            <Text style={{ fontSize: 14, fontWeight: '500', color: '#334155', marginTop: 8 }}>{directionsModal.title}</Text>
+            <Text style={{ fontSize: 13, color: '#64748B', marginTop: 4 }}>{directionsModal.address}</Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+              <TouchableOpacity
+                style={[styles.actionBtnSecondary, { flex: 1, justifyContent: 'center' }]}
+                onPress={() => setDirectionsModal((prev) => ({ ...prev, visible: false }))}
+              >
+                <Text style={styles.actionBtnSecondaryText}>Close</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* In-App Reschedule Modal */}
+      <Modal
+        visible={rescheduleModal.visible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setRescheduleModal((prev) => ({ ...prev, visible: false }))}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.5)', justifyContent: 'center', padding: 20 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 20 }}>
+            <Text style={{ fontSize: 17, fontWeight: '600', color: '#0F172A' }}>Reschedule Visit</Text>
+            <Text style={{ fontSize: 13, color: '#64748B', marginTop: 4 }}>{rescheduleModal.title}</Text>
+            <View style={{ gap: 8, marginTop: 14 }}>
+              {['Tomorrow · 10:30 AM', 'Tomorrow · 4:00 PM', 'This Weekend · 11:30 AM'].map((slot) => (
+                <TouchableOpacity
+                  key={slot}
+                  style={{ padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#E2E8F0', backgroundColor: '#F8FAFC' }}
+                  onPress={() => {
+                    if (rescheduleModal.visitKey === 'v1') setVisit1Slot(slot);
+                    else setVisit2Slot(slot);
+                    setRescheduleModal((prev) => ({ ...prev, visible: false }));
+                  }}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '500', color: '#0F172A' }}>{slot}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <TouchableOpacity
+              style={[styles.actionBtnSecondary, { marginTop: 14, justifyContent: 'center' }]}
+              onPress={() => setRescheduleModal((prev) => ({ ...prev, visible: false }))}
+            >
+              <Text style={styles.actionBtnSecondaryText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

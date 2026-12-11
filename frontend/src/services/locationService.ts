@@ -1,4 +1,5 @@
-import { PermissionsAndroid, Platform } from 'react-native';
+import { Platform } from 'react-native';
+import * as Location from 'expo-location';
 
 export interface Coordinates {
   latitude: number;
@@ -123,26 +124,33 @@ export async function reverseGeocodeCoords(
 
 /** Detects the device's live GPS coordinates and resolves the place name in-page without opening any external tab. */
 export async function detectLiveLocation(): Promise<LiveLocationResult> {
-  if (Platform.OS === 'android') {
+  if (Platform.OS !== 'web') {
     try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-        {
-          title: 'Location Permission',
-          message: 'Seedha Properties needs your live location to find properties near you.',
-          buttonPositive: 'Allow',
-          buttonNegative: 'Deny',
-        }
-      );
-      if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
         return {
           status: 'denied',
           errorMessage:
             'Location permission was denied. Please allow location access in your device settings.',
         };
       }
-    } catch {
-      // Continue and let geolocation API report status if permission check isn't supported
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      const { latitude, longitude } = position.coords;
+      const resolved = await reverseGeocodeCoords(latitude, longitude);
+      return {
+        status: 'success',
+        coords: { latitude, longitude },
+        label: resolved.label,
+        locality: resolved.locality,
+        city: resolved.city,
+      };
+    } catch (err: any) {
+      return {
+        status: 'error',
+        errorMessage: err?.message || 'Unable to fetch current GPS location on this device.',
+      };
     }
   }
 

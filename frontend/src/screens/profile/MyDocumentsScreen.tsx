@@ -11,6 +11,7 @@ import {
   Alert,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import * as DocumentPicker from 'expo-document-picker';
 import {
   ChevronLeft,
   Upload,
@@ -301,7 +302,23 @@ export default function MyDocumentsScreen() {
             {/* File Dropzone */}
             <TouchableOpacity
               style={styles.dropzoneBox}
-              onPress={() => setUploadedFileName('Document_Copy.pdf')}
+              onPress={async () => {
+                try {
+                  const res = await DocumentPicker.getDocumentAsync({
+                    type: ['application/pdf', 'image/*'],
+                    copyToCacheDirectory: true,
+                  });
+                  if (!res.canceled && res.assets?.[0]) {
+                    const asset = res.assets[0];
+                    setUploadedFileName(asset.name || 'Selected_Document');
+                    if (!docNameInput.trim() && asset.name) {
+                      setDocNameInput(asset.name.replace(/\.[^/.]+$/, ''));
+                    }
+                  }
+                } catch {
+                  Alert.alert('Error', 'Unable to open file picker.');
+                }
+              }}
               activeOpacity={0.8}
             >
               <View style={styles.dropzoneIconBox}>

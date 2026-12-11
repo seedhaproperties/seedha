@@ -12,6 +12,7 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as ImagePicker from 'expo-image-picker';
 import {
   ChevronLeft,
   ShieldCheck,
@@ -185,7 +186,7 @@ export default function PropertyManagementScreen() {
     }
   };
 
-  const handleUploadPhoto = () => {
+  const handleUploadPhoto = async () => {
     if (photos.length >= 10) {
       Alert.alert('Limit Reached', 'You can upload up to 10 photos.');
       return;
@@ -194,6 +195,25 @@ export default function PropertyManagementScreen() {
     if (Platform.OS === 'web' && fileInputRef.current) {
       fileInputRef.current.click();
       return;
+    }
+
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert('Permission Required', 'Please allow gallery access to upload property photos.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsMultipleSelection: true,
+      quality: 0.8,
+      base64: true,
+    });
+    if (!result.canceled && result.assets?.length) {
+      const available = Math.max(0, 10 - photos.length);
+      const picked = result.assets.slice(0, available).map((a) =>
+        a.base64 ? `data:image/jpeg;base64,${a.base64}` : a.uri
+      );
+      setPhotos((prev) => [...prev, ...picked]);
     }
 
     if (typeof document !== 'undefined') {

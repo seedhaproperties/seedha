@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Platform,
   Alert,
+  Linking,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -155,7 +156,7 @@ export default function HelpSupportScreen() {
           {/* Call */}
           <TouchableOpacity
             style={styles.channelCard}
-            onPress={() => Alert.alert('Concierge Desk', 'Connecting you to toll-free concierge: 1800-200-4000')}
+            onPress={() => Linking.openURL('tel:18002004000').catch(() => Alert.alert('Concierge Desk', 'Call toll-free concierge: 1800-200-4000'))}
             activeOpacity={0.8}
           >
             <View style={styles.channelIconBox}>
@@ -181,7 +182,7 @@ export default function HelpSupportScreen() {
           {/* Email */}
           <TouchableOpacity
             style={styles.channelCard}
-            onPress={() => Alert.alert('Email Support', 'Opening mail client to support@seedha.com')}
+            onPress={() => Linking.openURL('mailto:support@seedha.com?subject=Seedha%20Properties%20Support').catch(() => Alert.alert('Email Support', 'Email us at support@seedha.com'))}
             activeOpacity={0.8}
           >
             <View style={styles.channelIconBox}>
