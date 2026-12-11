@@ -187,6 +187,13 @@ export declare class AuthController {
         refreshToken: string;
         success: boolean;
     }>;
+    changePassword(req: any, body: {
+        currentPassword: string;
+        newPassword: string;
+    }): Promise<{
+        success: boolean;
+        message: string;
+    }>;
     forgotPassword(dto: ForgotPasswordDto): Promise<{
         success: boolean;
         message: string;

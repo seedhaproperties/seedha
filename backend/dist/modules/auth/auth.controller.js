@@ -393,6 +393,9 @@ let AuthController = class AuthController {
     async refreshToken(dto) {
         return this.authService.refreshTokens(dto.refreshToken);
     }
+    async changePassword(req, body) {
+        return this.authService.changePassword(req.user?.sub, body?.currentPassword, body?.newPassword);
+    }
     async forgotPassword(dto) {
         return this.authService.forgotPassword(dto.email);
     }
@@ -532,6 +535,18 @@ __decorate([
     __metadata("design:paramtypes", [RefreshTokenDto]),
     __metadata("design:returntype", Promise)
 ], AuthController.prototype, "refreshToken", null);
+__decorate([
+    Post('change-password'),
+    UseGuards(JwtAuthGuard),
+    ApiBearerAuth(),
+    HttpCode(HttpStatus.OK),
+    ApiOperation({ summary: 'Change password for authenticated user' }),
+    __param(0, Request()),
+    __param(1, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "changePassword", null);
 __decorate([
     Post('forgot-password'),
     HttpCode(HttpStatus.OK),

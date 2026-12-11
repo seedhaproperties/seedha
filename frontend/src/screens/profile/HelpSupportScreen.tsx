@@ -82,6 +82,38 @@ export default function HelpSupportScreen() {
 
   // Raise Ticket Modal State
   const [showRaiseModal, setShowRaiseModal] = useState(false);
+  const [emailCopied, setEmailCopied] = useState(false);
+  const [showChatBot, setShowChatBot] = useState(false);
+  const [chatInput, setChatInput] = useState('');
+  const [chatMessages, setChatMessages] = useState<Array<{ id: string; sender: 'bot' | 'user'; text: string }>>([
+    {
+      id: 'bot-welcome',
+      sender: 'bot',
+      text: 'Hi! Welcome to Seedha Properties Support. How can I help you today? Tap a topic below or type your question.',
+    },
+  ]);
+
+  const handleBotReply = (userText: string) => {
+    const trimmed = userText.trim();
+    if (!trimmed) return;
+    const userMsg = { id: `u-${Date.now()}`, sender: 'user' as const, text: trimmed };
+    const lower = trimmed.toLowerCase();
+    let reply = 'Thanks for reaching out! Our support team has noted your query. You can also raise a ticket below or email support@seedha.com.';
+    if (lower.includes('verif')) {
+      reply = 'Owner & Property Verification takes 24-48 hours after payment. Check status anytime in Profile → My Activity.';
+    } else if (lower.includes('visit') || lower.includes('reschedule')) {
+      reply = 'To reschedule a site visit, go to Profile → My Activity → Visits and tap Reschedule on your upcoming visit.';
+    } else if (lower.includes('agreement') || lower.includes('rental')) {
+      reply = 'Your Rental Agreement PDF is available immediately after payment in Profile → My Documents.';
+    } else if (lower.includes('refund') || lower.includes('payment')) {
+      reply = 'Refunds for eligible cancelled bookings are processed within 5-7 business days to your original payment method.';
+    } else if (lower.includes('post') || lower.includes('sell') || lower.includes('rent')) {
+      reply = 'Tap the + button in the bottom bar, choose Sell or Rent, fill in property details, upload photos, and submit for admin review.';
+    }
+    const botMsg = { id: `b-${Date.now() + 1}`, sender: 'bot' as const, text: reply };
+    setChatMessages((prev) => [...prev, userMsg, botMsg]);
+    setChatInput('');
+  };
   const [ticketSubject, setTicketSubject] = useState('');
   const [ticketDetails, setTicketDetails] = useState('');
 
@@ -153,43 +185,37 @@ export default function HelpSupportScreen() {
 
         {/* 3 Contact Channels */}
         <View style={styles.channelsRow}>
-          {/* Call */}
-          <TouchableOpacity
-            style={styles.channelCard}
-            onPress={() => Linking.openURL('tel:18002004000').catch(() => Alert.alert('Concierge Desk', 'Call toll-free concierge: 1800-200-4000'))}
-            activeOpacity={0.8}
-          >
-            <View style={styles.channelIconBox}>
-              <Phone size={17} color="#1E293B" strokeWidth={2.2} />
-            </View>
-            <Text style={styles.channelTitle}>Call</Text>
-            <Text style={styles.channelSub}>Concierge desk</Text>
-          </TouchableOpacity>
-
           {/* Chat */}
           <TouchableOpacity
             style={styles.channelCard}
-            onPress={() => push({ name: 'chat' })}
+            onPress={() => setShowChatBot(true)}
             activeOpacity={0.8}
           >
             <View style={styles.channelIconBox}>
               <MessageSquare size={17} color="#1E293B" strokeWidth={2.2} />
             </View>
             <Text style={styles.channelTitle}>Chat</Text>
-            <Text style={styles.channelSub}>Typically 2 min</Text>
+            <Text style={styles.channelSub}>Instant Assistant</Text>
           </TouchableOpacity>
 
           {/* Email */}
           <TouchableOpacity
             style={styles.channelCard}
-            onPress={() => Linking.openURL('mailto:support@seedha.com?subject=Seedha%20Properties%20Support').catch(() => Alert.alert('Email Support', 'Email us at support@seedha.com'))}
+            onPress={() => {
+              if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText('support@seedha.com').catch(() => {});
+              }
+              setEmailCopied(true);
+              setTimeout(() => setEmailCopied(false), 2500);
+              Alert.alert('Email Copied', 'support@seedha.com has been copied to your clipboard.');
+            }}
             activeOpacity={0.8}
           >
             <View style={styles.channelIconBox}>
               <Mail size={17} color="#1E293B" strokeWidth={2.2} />
             </View>
             <Text style={styles.channelTitle}>Email</Text>
-            <Text style={styles.channelSub}>support@seedha.com</Text>
+            <Text style={styles.channelSub}>{emailCopied ? 'Copied!' : 'support@seedha.com'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -327,6 +353,81 @@ export default function HelpSupportScreen() {
               activeOpacity={0.85}
             >
               <Text style={styles.submitBtnText}>Submit ticket</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+      {/* Support Chatbot Modal */}
+      <Modal visible={showChatBot} animationType="slide" onRequestClose={() => setShowChatBot(false)}>
+        <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 48, paddingBottom: 14, backgroundColor: '#0F172A' }}>
+            <TouchableOpacity onPress={() => setShowChatBot(false)} style={{ padding: 6 }}>
+              <ChevronLeft size={22} color="#FFFFFF" />
+            </TouchableOpacity>
+            <View style={{ flex: 1, marginLeft: 8 }}>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: '#FFFFFF' }}>Seedha Support Assistant</Text>
+              <Text style={{ fontSize: 11, color: '#94A3B8' }}>Online · Instant Help</Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => {
+                const lastUserMsg = [...chatMessages].reverse().find((m) => m.sender === 'user')?.text || 'Support Request from Chat';
+                setShowChatBot(false);
+                setTicketSubject(lastUserMsg.slice(0, 60));
+                setShowRaiseModal(true);
+              }}
+              style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: '#10B981' }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '600' }}>Create Ticket</Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: 10 }}>
+            {chatMessages.map((m) => (
+              <View
+                key={m.id}
+                style={{
+                  alignSelf: m.sender === 'user' ? 'flex-end' : 'flex-start',
+                  maxWidth: '82%',
+                  padding: 12,
+                  borderRadius: 14,
+                  backgroundColor: m.sender === 'user' ? '#0F172A' : '#FFFFFF',
+                  borderWidth: m.sender === 'bot' ? 1 : 0,
+                  borderColor: '#E2E8F0',
+                }}
+              >
+                <Text style={{ fontSize: 13, color: m.sender === 'user' ? '#FFFFFF' : '#1E293B', lineHeight: 19 }}>
+                  {m.text}
+                </Text>
+              </View>
+            ))}
+
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+              {['Property Verification', 'Reschedule Site Visit', 'Rental Agreement', 'Payment & Refunds', 'Post Property'].map((topic) => (
+                <TouchableOpacity
+                  key={topic}
+                  onPress={() => handleBotReply(topic)}
+                  style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#CBD5E1' }}
+                >
+                  <Text style={{ fontSize: 12, fontWeight: '500', color: '#0F172A' }}>{topic}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </ScrollView>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E2E8F0' }}>
+            <TextInput
+              style={{ flex: 1, backgroundColor: '#F1F5F9', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10, fontSize: 13, color: '#0F172A' }}
+              value={chatInput}
+              onChangeText={setChatInput}
+              placeholder="Type your question..."
+              placeholderTextColor="#94A3B8"
+              onSubmitEditing={() => handleBotReply(chatInput)}
+            />
+            <TouchableOpacity
+              onPress={() => handleBotReply(chatInput)}
+              style={{ paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20, backgroundColor: '#0F172A' }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '600' }}>Send</Text>
             </TouchableOpacity>
           </View>
         </View>

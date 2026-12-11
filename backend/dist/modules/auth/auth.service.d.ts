@@ -166,6 +166,10 @@ export declare class AuthService {
         refreshToken: string;
         success: boolean;
     }>;
+    changePassword(userId: string, currentPassword: string, newPassword: string): Promise<{
+        success: boolean;
+        message: string;
+    }>;
     forgotPassword(email: string): Promise<{
         success: boolean;
         message: string;

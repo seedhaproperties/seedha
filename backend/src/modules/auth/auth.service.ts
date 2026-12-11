@@ -853,6 +853,31 @@ export class AuthService {
     }
   }
 
+  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    if (!userId) {
+      throw new UnauthorizedException('Authentication required');
+    }
+    if (!newPassword || newPassword.length < 6) {
+      throw new BadRequestException('New password must be at least 6 characters');
+    }
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+    if (user.passwordHash) {
+      const valid = await bcrypt.compare(currentPassword || '', user.passwordHash);
+      if (!valid) {
+        throw new UnauthorizedException('Current password is incorrect');
+      }
+    }
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash },
+    });
+    return { success: true, message: 'Password updated successfully' };
+  }
+
   async forgotPassword(email: string) {
     const trimmed = email.trim().toLowerCase();
     const user = await this.findUser(trimmed);

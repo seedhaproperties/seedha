@@ -93,7 +93,7 @@
       },
       "avatarUrl": "https://res.cloudinary.com/wef54cpt/image/upload/v1796966515/seedha-properties/avatars/xo70wldytrldejv7m2s7.jpg",
       "avatarPublicId": "seedha-properties/avatars/xo70wldytrldejv7m2s7",
-      "updatedAt": "2026-12-11T05:48:35.710Z",
+      "updatedAt": "2026-12-11T12:23:30.488Z",
       "dob": "",
       "gender": "",
       "userRole": "USER",
@@ -102,7 +102,16 @@
       "state": "",
       "pincode": "",
       "alternatePhone": null,
-      "alternateEmail": null
+      "alternateEmail": null,
+      "settings": {
+        "whatsappUpdates": true,
+        "pushNotifications": true,
+        "emailUpdates": true,
+        "smsAlerts": true,
+        "offersPromotions": true,
+        "visitReminders": true,
+        "useLocation": true
+      }
     },
     {
       "id": "usr_cloudinary_test",
@@ -184,6 +193,15 @@
       "passwordHash": "otp_social_verified",
       "role": "USER",
       "createdAt": "2026-12-04T04:28:22.684Z"
+    },
+    {
+      "id": "usr_1796992526402",
+      "name": "Google Test User",
+      "email": "google_user_1796992526394@gmail.com",
+      "phone": "+91 98490 91794",
+      "passwordHash": "google_oauth_google_dev_1796992526402",
+      "role": "USER",
+      "createdAt": "2026-12-11T12:35:26.402Z"
     }
   ],
   "properties": [
@@ -511,92 +529,6 @@
       "updatedAt": "2026-12-03T07:17:03.857Z",
       "verifiedAt": "2026-12-03T07:17:03.857Z",
       "publishedAt": "2026-12-03T07:17:03.857Z"
-    },
-    {
-      "id": "prop-1795430553779",
-      "title": "Socket E2E Villa 1795430553757",
-      "description": "Luxury E2E verified villa for socket testing",
-      "listingType": "RENT",
-      "propertyType": "Independent House / Villa",
-      "status": "PUBLISHED",
-      "verified": true,
-      "price": 48000,
-      "priceLabel": "₹48,000/mo",
-      "location": "Madhapur",
-      "city": "Hyderabad",
-      "state": "Telangana",
-      "pincode": "500081",
-      "latitude": 17.4485,
-      "longitude": 78.3758,
-      "area": 2400,
-      "bedrooms": 3,
-      "bathrooms": 3,
-      "furnishing": "unfurnished",
-      "parking": false,
-      "images": [
-        "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800"
-      ],
-      "imagePublicIds": [],
-      "amenities": [
-        "Power Backup",
-        "Lift",
-        "Security"
-      ],
-      "featured": false,
-      "ownerId": "usr_1794812268930",
-      "ownerName": "Murali Realtime Tester",
-      "ownerPhone": "9876543210",
-      "ownerEmail": "realtime@seedhaproperties.com",
-      "views": 1,
-      "leads": 0,
-      "details": {},
-      "createdAt": "2026-11-23T10:42:33.779Z",
-      "updatedAt": "2026-11-23T10:42:33.793Z",
-      "verifiedAt": "2026-11-23T10:42:33.793Z",
-      "publishedAt": "2026-11-23T10:42:33.793Z"
-    },
-    {
-      "id": "prop-1795430150190",
-      "title": "Socket E2E Villa 1795430150180",
-      "description": "Luxury E2E verified villa for socket testing",
-      "listingType": "RENT",
-      "propertyType": "Independent House / Villa",
-      "status": "PUBLISHED",
-      "verified": true,
-      "price": 48000,
-      "priceLabel": "₹48,000/mo",
-      "location": "Madhapur",
-      "city": "Hyderabad",
-      "state": "Telangana",
-      "pincode": "500081",
-      "latitude": 17.4485,
-      "longitude": 78.3758,
-      "area": 2400,
-      "bedrooms": 3,
-      "bathrooms": 3,
-      "furnishing": "unfurnished",
-      "parking": false,
-      "images": [
-        "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800"
-      ],
-      "imagePublicIds": [],
-      "amenities": [
-        "Power Backup",
-        "Lift",
-        "Security"
-      ],
-      "featured": false,
-      "ownerId": "usr_1794812268930",
-      "ownerName": "Murali Realtime Tester",
-      "ownerPhone": "9876543210",
-      "ownerEmail": "realtime@seedhaproperties.com",
-      "views": 0,
-      "leads": 0,
-      "details": {},
-      "createdAt": "2026-11-23T10:35:50.190Z",
-      "updatedAt": "2026-11-23T10:35:50.201Z",
-      "verifiedAt": "2026-11-23T10:35:50.201Z",
-      "publishedAt": "2026-11-23T10:35:50.201Z"
     },
     {
       "id": "prop-1795429780162",
