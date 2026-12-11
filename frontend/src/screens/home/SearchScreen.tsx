@@ -18,19 +18,25 @@ const popularLocations = [
   { name: 'Banjara Hills, Hyderabad - 500034', locality: 'Banjara Hills', city: 'Hyderabad', pincode: '500034', count: '65 properties' },
 ];
 
-const recentSearches = [
-  'Madhapur, Hyderabad - 500081',
-  'Gachibowli - 500032',
-  'Madhurawada, Vizag - 530048',
-  '3 BHK in Kondapur',
-];
+const RECENT_SEARCHES_KEY = 'seedha_recent_searches';
 
 export default function SearchScreen() {
   const { pop, push, currentScreen } = useApp();
   const searchType = ((currentScreen.params?.type as ListingType) || 'buy');
   const [query, setQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(true);
-  const [recentListItems, setRecentListItems] = useState<string[]>(recentSearches);
+  const [recentListItems, setRecentListItems] = useState<string[]>(() => {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const raw = window.localStorage.getItem(RECENT_SEARCHES_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {}
+    }
+    return [];
+  });
   const [liveProperties, setLiveProperties] = useState<Property[]>([]);
   const [apiSuggestions, setApiSuggestions] = useState<any[]>([]);
 
@@ -210,7 +216,15 @@ export default function SearchScreen() {
               <>
                 <View style={styles.rowBetween}>
                   <Text style={styles.sectionHeader}>Recent Searches</Text>
-                  <TouchableOpacity onPress={() => setRecentListItems([])} activeOpacity={0.7}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setRecentListItems([]);
+                      if (typeof window !== 'undefined' && window.localStorage) {
+                        try { window.localStorage.removeItem(RECENT_SEARCHES_KEY); } catch {}
+                      }
+                    }}
+                    activeOpacity={0.7}
+                  >
                     <Text style={styles.clearText}>Clear</Text>
                   </TouchableOpacity>
                 </View>

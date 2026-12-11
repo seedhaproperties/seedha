@@ -18,6 +18,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  User,
   Users,
 } from 'lucide-react-native';
 import SeedhaLogo from '../../components/SeedhaLogo';
@@ -87,7 +88,15 @@ export default function LandingScreen() {
             style={styles.avatarCircle}
             activeOpacity={0.8}
           >
-            <Text style={styles.avatarText}>{userInitial}</Text>
+            {user?.avatarUrl ? (
+              <Image
+                source={{ uri: user.avatarUrl }}
+                style={{ width: 38, height: 38, borderRadius: 19 }}
+                resizeMode="cover"
+              />
+            ) : (
+              <User size={18} color="#0F172A" strokeWidth={2.2} />
+            )}
           </TouchableOpacity>
         </View>
       </View>
@@ -338,9 +347,12 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#020617',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   avatarText: {
     color: '#FFFFFF',

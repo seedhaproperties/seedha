@@ -152,6 +152,8 @@ interface AppContextType {
   updateAdminRequest: (id: string, updates: Partial<AdminItem>) => void;
   loadAdminRequests: () => Promise<void>;
   updateUserProfile: (updates: Partial<UserProfile>) => void;
+  updatePropertyViews: (propertyId: string, views: number) => void;
+  propertyViewsMap: Record<string, number>;
   refreshUserProfile: () => Promise<UserProfile | null>;
 }
 
@@ -776,6 +778,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     loadAdminRequests();
   }, [loadAdminRequests]);
 
+  const [propertyViewsMap, setPropertyViewsMap] = useState<Record<string, number>>({});
+  const updatePropertyViews = useCallback((propertyId: string, views: number) => {
+    setPropertyViewsMap((prev) => ({ ...prev, [propertyId]: views }));
+  }, []);
+
   const updateUserProfile = useCallback((updates: Partial<UserProfile>) => {
     setUser(prev => {
       const updated = { ...(prev || {}), ...updates } as UserProfile;
@@ -913,7 +920,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       flatmatesFilters, setFlatmatesFilters,
       adminRequests, loginAdmin, logoutAdmin, addAdminRequest, updateAdminRequest,
       loadAdminRequests,
-      updateUserProfile, refreshUserProfile,
+      updateUserProfile, refreshUserProfile, updatePropertyViews, propertyViewsMap,
     }}>
       {children}
     </AppContext.Provider>

@@ -93,7 +93,7 @@ const POPULAR_LOCATIONS = [
 ];
 
 export default function HomeScreen() {
-  const { push, savedIds, toggleSaved, notifications, setTab, isAuthenticated, requireAuth, user } = useApp();
+  const { push, savedIds, toggleSaved, notifications, setTab, isAuthenticated, requireAuth, user, propertyViewsMap } = useApp();
   const [activeCategory, setActiveCategory] = useState('buy');
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const [liveProperties, setLiveProperties] = useState<Property[]>(() => {
@@ -332,16 +332,14 @@ export default function HomeScreen() {
           >
             {isAuthenticated && user ? (
               user.avatarUrl ? (
-                <SafeImage
+                <Image
                   source={{ uri: user.avatarUrl }}
                   style={styles.avatarImg}
                   resizeMode="cover"
                 />
               ) : (
-                <View style={styles.avatarInitialsBox}>
-                  <Text style={styles.avatarInitialsText}>
-                    {(user.name || 'U').charAt(0).toUpperCase()}
-                  </Text>
+                <View style={styles.guestAvatarBox}>
+                  <User size={18} color="#0F172A" strokeWidth={2.2} />
                 </View>
               )
             ) : (
@@ -877,7 +875,7 @@ export default function HomeScreen() {
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                       <Eye size={14} color="#64748B" strokeWidth={2} />
                       <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '500' }}>
-                        {(prop as any).views ?? (prop as any).viewsCount ?? 0}
+                        {propertyViewsMap[prop.id] ?? (prop as any).views ?? (prop as any).viewsCount ?? 0}
                       </Text>
                     </View>
                   )}
@@ -986,7 +984,7 @@ export default function HomeScreen() {
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                       <Eye size={14} color="#64748B" strokeWidth={2} />
                       <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '500' }}>
-                        {(prop as any).views ?? (prop as any).viewsCount ?? 0}
+                        {propertyViewsMap[prop.id] ?? (prop as any).views ?? (prop as any).viewsCount ?? 0}
                       </Text>
                     </View>
                   )}
@@ -1124,8 +1122,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarImg: {
-    width: '100%',
-    height: '100%',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
   },
 
   // ── Search & Filter ──

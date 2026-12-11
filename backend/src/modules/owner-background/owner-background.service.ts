@@ -15,16 +15,20 @@ export class OwnerBackgroundService {
       return { paid: false, fee, transaction: null };
     }
     if (this.prisma?.isConnected) {
-      const tx = await this.prisma.paymentTransaction.findFirst({
-        where: {
-          userId,
-          purpose: { in: ['verify_owner', 'owner_verification', 'OWNER_VERIFICATION'] },
-          status: 'SUCCESS',
-        },
-        orderBy: { createdAt: 'desc' },
-      });
-      if (tx) {
-        return { paid: true, fee, transaction: tx };
+      try {
+        const tx = await this.prisma.paymentTransaction.findFirst({
+          where: {
+            userId,
+            purpose: { in: ['verify_owner', 'owner_verification', 'OWNER_VERIFICATION'] },
+            status: 'SUCCESS',
+          },
+          orderBy: { createdAt: 'desc' },
+        });
+        if (tx) {
+          return { paid: true, fee, transaction: tx };
+        }
+      } catch (err) {
+        this.logger.warn(`hasPaidAccess lookup failed for user ${userId}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
     return { paid: false, fee, transaction: null };

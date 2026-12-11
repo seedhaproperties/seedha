@@ -68,7 +68,7 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 }
 
 export default function PropertyDetailScreen() {
-  const { currentScreen, push, pop, toggleSaved, savedIds, requireAuth, user, isPropertyPaid, markPropertyPaid } = useApp();
+  const { currentScreen, push, pop, toggleSaved, savedIds, requireAuth, user, isPropertyPaid, markPropertyPaid, updatePropertyViews } = useApp();
   const insets = useSafeAreaInsets();
   const propertyParam = currentScreen?.params?.property as Property | undefined;
   const propertyId = (currentScreen?.params?.id || currentScreen?.params?.propertyId) as string | undefined;
@@ -85,6 +85,7 @@ export default function PropertyDetailScreen() {
       .then((res: any) => {
         if (mounted && typeof res?.views === 'number') {
           setViewsCount(res.views);
+          updatePropertyViews(property.id, res.views);
         }
       })
       .catch(() => {});

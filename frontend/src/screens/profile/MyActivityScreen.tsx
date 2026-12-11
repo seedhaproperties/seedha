@@ -76,7 +76,7 @@ export default function MyActivityScreen() {
             setSavedDrafts(localList);
           }
         }
-      } catch {}
+      } catch { }
 
       try {
         const remoteList = await api.properties.getMyDrafts();
@@ -93,7 +93,7 @@ export default function MyActivityScreen() {
             await AsyncStorage.setItem(draftStorageKey, json);
           }
         }
-      } catch {}
+      } catch { }
     };
     loadDrafts();
     return () => {
@@ -231,89 +231,89 @@ export default function MyActivityScreen() {
 
         {/* Level 2 Sub-Segment Switcher */}
         {mainTab !== 'drafts' && (
-        <View style={styles.subSegmentContainer}>
-          {mainTab === 'visits' ? (
-            <>
-              <TouchableOpacity
-                key="sub-visits-visiting"
-                style={[
-                  styles.subSegmentBtn,
-                  visitsSubTab === 'visiting' && styles.subSegmentBtnActive,
-                ]}
-                onPress={() => handleVisitsSubTabChange('visiting')}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.subSegmentText, visitsSubTab === 'visiting' && styles.subSegmentTextActive]}>
-                  I am visiting
-                </Text>
-                <View style={[styles.subBadge, visitsSubTab === 'visiting' && styles.subBadgeActive]}>
-                  <Text style={[styles.subBadgeText, visitsSubTab === 'visiting' && styles.subBadgeTextActive]}>
-                    4
+          <View style={styles.subSegmentContainer}>
+            {mainTab === 'visits' ? (
+              <>
+                <TouchableOpacity
+                  key="sub-visits-visiting"
+                  style={[
+                    styles.subSegmentBtn,
+                    visitsSubTab === 'visiting' && styles.subSegmentBtnActive,
+                  ]}
+                  onPress={() => handleVisitsSubTabChange('visiting')}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.subSegmentText, visitsSubTab === 'visiting' && styles.subSegmentTextActive]}>
+                    I am visiting
                   </Text>
-                </View>
-              </TouchableOpacity>
+                  <View style={[styles.subBadge, visitsSubTab === 'visiting' && styles.subBadgeActive]}>
+                    <Text style={[styles.subBadgeText, visitsSubTab === 'visiting' && styles.subBadgeTextActive]}>
+                      4
+                    </Text>
+                  </View>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                key="sub-visits-myprop"
-                style={[
-                  styles.subSegmentBtn,
-                  visitsSubTab === 'my_property' && styles.subSegmentBtnActive,
-                ]}
-                onPress={() => handleVisitsSubTabChange('my_property')}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.subSegmentText, visitsSubTab === 'my_property' && styles.subSegmentTextActive]}>
-                  Visiting my property
-                </Text>
-                <View style={[styles.subBadge, visitsSubTab === 'my_property' && styles.subBadgeActive]}>
-                  <Text style={[styles.subBadgeText, visitsSubTab === 'my_property' && styles.subBadgeTextActive]}>
-                    4
+                <TouchableOpacity
+                  key="sub-visits-myprop"
+                  style={[
+                    styles.subSegmentBtn,
+                    visitsSubTab === 'my_property' && styles.subSegmentBtnActive,
+                  ]}
+                  onPress={() => handleVisitsSubTabChange('my_property')}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.subSegmentText, visitsSubTab === 'my_property' && styles.subSegmentTextActive]}>
+                    Visiting my property
                   </Text>
-                </View>
-              </TouchableOpacity>
-            </>
-          ) : (
-            <>
-              <TouchableOpacity
-                key="sub-enq-sent"
-                style={[
-                  styles.subSegmentBtn,
-                  enquiriesSubTab === 'sent' && styles.subSegmentBtnActive,
-                ]}
-                onPress={() => handleEnquiriesSubTabChange('sent')}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.subSegmentText, enquiriesSubTab === 'sent' && styles.subSegmentTextActive]}>
-                  Sent by me
-                </Text>
-                <View style={[styles.subBadge, enquiriesSubTab === 'sent' && styles.subBadgeActive]}>
-                  <Text style={[styles.subBadgeText, enquiriesSubTab === 'sent' && styles.subBadgeTextActive]}>
-                    3
+                  <View style={[styles.subBadge, visitsSubTab === 'my_property' && styles.subBadgeActive]}>
+                    <Text style={[styles.subBadgeText, visitsSubTab === 'my_property' && styles.subBadgeTextActive]}>
+                      4
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <TouchableOpacity
+                  key="sub-enq-sent"
+                  style={[
+                    styles.subSegmentBtn,
+                    enquiriesSubTab === 'sent' && styles.subSegmentBtnActive,
+                  ]}
+                  onPress={() => handleEnquiriesSubTabChange('sent')}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.subSegmentText, enquiriesSubTab === 'sent' && styles.subSegmentTextActive]}>
+                    Sent by me
                   </Text>
-                </View>
-              </TouchableOpacity>
+                  <View style={[styles.subBadge, enquiriesSubTab === 'sent' && styles.subBadgeActive]}>
+                    <Text style={[styles.subBadgeText, enquiriesSubTab === 'sent' && styles.subBadgeTextActive]}>
+                      3
+                    </Text>
+                  </View>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                key="sub-enq-received"
-                style={[
-                  styles.subSegmentBtn,
-                  enquiriesSubTab === 'received' && styles.subSegmentBtnActive,
-                ]}
-                onPress={() => handleEnquiriesSubTabChange('received')}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.subSegmentText, enquiriesSubTab === 'received' && styles.subSegmentTextActive]}>
-                  On my property
-                </Text>
-                <View style={[styles.subBadge, enquiriesSubTab === 'received' && styles.subBadgeActive]}>
-                  <Text style={[styles.subBadgeText, enquiriesSubTab === 'received' && styles.subBadgeTextActive]}>
-                    3
+                <TouchableOpacity
+                  key="sub-enq-received"
+                  style={[
+                    styles.subSegmentBtn,
+                    enquiriesSubTab === 'received' && styles.subSegmentBtnActive,
+                  ]}
+                  onPress={() => handleEnquiriesSubTabChange('received')}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.subSegmentText, enquiriesSubTab === 'received' && styles.subSegmentTextActive]}>
+                    On my property
                   </Text>
-                </View>
-              </TouchableOpacity>
-            </>
-          )}
-        </View>
+                  <View style={[styles.subBadge, enquiriesSubTab === 'received' && styles.subBadgeActive]}>
+                    <Text style={[styles.subBadgeText, enquiriesSubTab === 'received' && styles.subBadgeTextActive]}>
+                      3
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
         )}
 
         {/* Level 3 Filter Pills (Only for 'I am visiting') */}
@@ -405,7 +405,7 @@ export default function MyActivityScreen() {
                         onPress={async () => {
                           const updated = savedDrafts.filter((d) => d.id !== draft.id);
                           setSavedDrafts(updated);
-                          api.properties.deleteDraft(draft.id).catch(() => {});
+                          api.properties.deleteDraft(draft.id).catch(() => { });
                           try {
                             const json = JSON.stringify(updated);
                             if (typeof window !== 'undefined' && window.localStorage) {
@@ -415,7 +415,7 @@ export default function MyActivityScreen() {
                               await AsyncStorage.setItem(draftStorageKey, json);
                               await AsyncStorage.setItem('seedha_property_drafts', json);
                             }
-                          } catch {}
+                          } catch { }
                         }}
                         style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: '#FEE2E2' }}
                       >
