@@ -100,7 +100,14 @@ export default function ExploreScreen() {
         </View>
       </View>
 
-      <ScrollView style={styles.scrollArea} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scrollArea}
+        showsVerticalScrollIndicator={false}
+        nestedScrollEnabled
+        decelerationRate="normal"
+        overScrollMode="never"
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Map View CTA */}
         <View style={styles.sectionPadding}>
           <TouchableOpacity

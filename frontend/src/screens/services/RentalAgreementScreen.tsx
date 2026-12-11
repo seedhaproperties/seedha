@@ -66,6 +66,7 @@ import {
 } from 'lucide-react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useApp } from '../../context/AppContext';
+import { PaymentGatewayModal } from '../../components/PaymentGatewayModal';
 import { api } from '../../services/api';
 import colors from '../../theme/colors';
 
@@ -327,6 +328,7 @@ export default function RentalAgreementScreen() {
 
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const [showDraftModal, setShowDraftModal] = useState(false);
+  const [showPaymentGateway, setShowPaymentGateway] = useState(false);
   const [extraCopy, setExtraCopy] = useState(false);
   const [notarisedAgreement, setNotarisedAgreement] = useState(false);
   const [eSignAgreement, setESignAgreement] = useState(false);
@@ -359,7 +361,11 @@ export default function RentalAgreementScreen() {
   const gstAmount = Math.round(baseSubtotal * 0.18);
   const totalPayableAmount = baseSubtotal + gstAmount;
 
-  const handlePay = async () => {
+  const handlePay = () => {
+    setShowPaymentGateway(true);
+  };
+
+  const completeAgreementOrder = async (txnId?: string) => {
     try {
       await api.rentalAgreements.order(
         {
@@ -375,7 +381,7 @@ export default function RentalAgreementScreen() {
           stampDutyType: 'Standard E-Stamp',
         },
         {
-          paymentTxnId: `txn_ra_${Date.now()}`,
+          paymentTxnId: txnId || `txn_ra_${Date.now()}`,
           paymentAmount: totalPayableAmount,
         }
       );
@@ -2941,6 +2947,19 @@ export default function RentalAgreementScreen() {
           </ScrollView>
         </SafeAreaView>
       </Modal>
+
+      <PaymentGatewayModal
+        visible={showPaymentGateway}
+        amount={totalPayableAmount}
+        purpose={`Rental Agreement (₹${baseSubtotal} + ₹${gstAmount} GST)`}
+        customerName={userRole === 'tenant' ? tenantName : ownerName}
+        customerPhone={userRole === 'tenant' ? tenantPhone : ownerPhone}
+        onClose={() => setShowPaymentGateway(false)}
+        onSuccess={(txn) => {
+          setShowPaymentGateway(false);
+          completeAgreementOrder(txn.transactionId);
+        }}
+      />
   </View>
                         );
 }

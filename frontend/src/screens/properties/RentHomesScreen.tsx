@@ -467,8 +467,10 @@ export default function RentHomesScreen() {
         style={styles.gridScroll}
         contentContainerStyle={styles.gridScrollContent}
         showsVerticalScrollIndicator={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
+        nestedScrollEnabled
+        decelerationRate="normal"
+        overScrollMode="never"
+        keyboardShouldPersistTaps="handled"
       >
           {filteredProperties.length === 0 ? (
             <View style={styles.emptyContainer}>

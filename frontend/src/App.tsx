@@ -216,6 +216,12 @@ function MainAppShell() {
       body, html, #root, input, textarea, select, button, div, span {
         font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       }
+      html, body, #root {
+        overscroll-behavior-y: contain;
+      }
+      * {
+        -webkit-overflow-scrolling: touch;
+      }
       input, textarea, select {
         outline: none !important;
         box-shadow: none !important;
