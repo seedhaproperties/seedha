@@ -34,7 +34,7 @@ import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
 
 export default function MyActivityScreen() {
-  const { pop, push, setTab, user } = useApp();
+  const { pop, push, setTab, user, currentScreen } = useApp();
 
   // Top segment: 'visits' | 'enquiries' | 'drafts'
   const [mainTab, setMainTab] = useState<'visits' | 'enquiries' | 'drafts'>('visits');
@@ -99,7 +99,7 @@ export default function MyActivityScreen() {
     return () => {
       active = false;
     };
-  }, [draftStorageKey]);
+  }, [draftStorageKey, currentScreen?.name]);
 
   // Sub segment for visits: 'visiting' (I am visiting) | 'my_property' (Visiting my property)
   const [visitsSubTab, setVisitsSubTab] = useState<'visiting' | 'my_property'>('visiting');

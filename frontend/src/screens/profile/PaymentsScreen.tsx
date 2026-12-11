@@ -252,6 +252,12 @@ export default function PaymentsScreen() {
   });
 
   const handleRemoveMethod = (id: string, title: string) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm(`Remove "${title}" from your account?`)) {
+        setSavedMethods((prev) => prev.filter((m) => m.id !== id));
+      }
+      return;
+    }
     Alert.alert('Remove Payment Method', `Remove "${title}" from your account?`, [
       { text: 'Cancel', style: 'cancel' },
       {

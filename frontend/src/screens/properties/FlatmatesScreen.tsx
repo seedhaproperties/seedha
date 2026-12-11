@@ -461,6 +461,10 @@ export default function FlatmatesScreen() {
         style={styles.gridScroll}
         contentContainerStyle={styles.gridScrollContent}
         showsVerticalScrollIndicator={false}
+        nestedScrollEnabled
+        decelerationRate="normal"
+        overScrollMode="never"
+        keyboardShouldPersistTaps="handled"
       >
         {filteredListings.length === 0 ? (
           <View style={styles.emptyContainer}>

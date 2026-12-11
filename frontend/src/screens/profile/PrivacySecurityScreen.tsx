@@ -43,6 +43,12 @@ export default function PrivacySecurityScreen() {
   ]);
 
   const handleTerminateSession = (id: string, device: string) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm(`Log out of ${device}?`)) {
+        setSessions((prev) => prev.filter((s) => s.id !== id));
+      }
+      return;
+    }
     Alert.alert('Terminate Session', `Log out of ${device}?`, [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -56,6 +62,13 @@ export default function PrivacySecurityScreen() {
   };
 
   const handleDeleteAccount = () => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm('Are you sure you want to permanently delete your account and all associated listings? This action cannot be undone.')) {
+        signOut();
+        setTab('home');
+      }
+      return;
+    }
     Alert.alert(
       'Delete Account',
       'Are you sure you want to permanently delete your account and all associated listings? This action cannot be undone.',

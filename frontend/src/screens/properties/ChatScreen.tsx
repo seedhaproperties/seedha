@@ -846,14 +846,6 @@ export default function ChatScreen() {
               </View>
             </View>
           </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={handleCall}
-            style={styles.callBtn}
-            activeOpacity={0.75}
-          >
-            <Phone size={17} color="#FFFFFF" strokeWidth={2} />
-          </TouchableOpacity>
         </View>
 
         {/* ── 2. Scrollable Chat Body ── */}

@@ -9,6 +9,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ChevronLeft,
   MessageSquare,
@@ -50,12 +51,29 @@ function getLocalReadIds(): Set<string> {
   return new Set();
 }
 
+async function getLocalReadIdsAsync(): Promise<Set<string>> {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    return getLocalReadIds();
+  }
+  try {
+    const raw = await AsyncStorage.getItem(READ_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return new Set(parsed);
+    }
+  } catch {}
+  return new Set();
+}
+
 function persistLocalReadIds(ids: Set<string>) {
+  const payload = JSON.stringify(Array.from(ids).slice(-200));
   if (typeof window !== 'undefined' && window.localStorage) {
     try {
-      window.localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(Array.from(ids).slice(-200)));
+      window.localStorage.setItem(READ_STORAGE_KEY, payload);
     } catch {}
+    return;
   }
+  AsyncStorage.setItem(READ_STORAGE_KEY, payload).catch(() => {});
 }
 
 export default function NotificationsScreen() {

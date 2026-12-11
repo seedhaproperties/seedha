@@ -188,6 +188,36 @@ export default function MyPropertiesScreen() {
   });
 
   const handleRemove = (id: string, title: string) => {
+    const performRemove = async () => {
+      try {
+        await api.properties.remove(id);
+        const updated = propertiesList.filter((p) => p.id !== id);
+        setPropertiesList(updated);
+        if (updateUserProfile && user?.summary) {
+          updateUserProfile({
+            summary: {
+              ...user.summary,
+              propertiesCount: Math.max(0, updated.length),
+            },
+          });
+        }
+      } catch (err: any) {
+        const errMsg = err?.message || 'Could not remove property. Please try again.';
+        if (Platform.OS === 'web' && typeof window !== 'undefined') {
+          window.alert(errMsg);
+        } else {
+          Alert.alert('Error', errMsg);
+        }
+      }
+    };
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm(`Are you sure you want to remove "${title}"?`)) {
+        performRemove();
+      }
+      return;
+    }
+
     Alert.alert(
       'Remove Property',
       `Are you sure you want to remove "${title}"?`,
@@ -196,30 +226,24 @@ export default function MyPropertiesScreen() {
         {
           text: 'Remove',
           style: 'destructive',
-          onPress: async () => {
-            try {
-              await api.properties.remove(id);
-              const updated = propertiesList.filter((p) => p.id !== id);
-              setPropertiesList(updated);
-              if (updateUserProfile && user?.summary) {
-                updateUserProfile({
-                  summary: {
-                    ...user.summary,
-                    propertiesCount: Math.max(0, updated.length),
-                  },
-                });
-              }
-            } catch (err: any) {
-              Alert.alert('Error', err?.message || 'Could not remove property. Please try again.');
-            }
-          },
+          onPress: performRemove,
         },
       ]
     );
   };
 
   const handleBoost = (title: string) => {
-    Alert.alert('Boost Listing', `"${title}" has been boosted to top search results for 7 days!`);
+    if (isPromoActive) {
+      api.properties.boostMyProperties().catch(() => {});
+      const msg = `"${title}" is boosted to top search results!`;
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.alert(msg);
+      } else {
+        Alert.alert('Boost Listing', msg);
+      }
+      return;
+    }
+    setShowPromoPaymentModal(true);
   };
 
   return (

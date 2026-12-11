@@ -207,7 +207,7 @@ export default function AdminReviewScreen() {
             {/* Quick Contact Bar for Admin */}
             <View style={styles.quickContactRow}>
               <TouchableOpacity
-                onPress={() => alert(`Calling ${item.phone}...`)}
+                onPress={() => Alert.alert('Calling Applicant', `Calling ${item.phone}...`)}
                 style={styles.contactBtnOutline}
                 activeOpacity={0.8}
               >
@@ -215,7 +215,7 @@ export default function AdminReviewScreen() {
                 <Text style={styles.contactBtnOutlineText}>Call Applicant</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => alert(`Opening WhatsApp chat with ${item.phone}...`)}
+                onPress={() => Alert.alert('WhatsApp', `Opening WhatsApp chat with ${item.phone}...`)}
                 style={styles.contactBtnSolid}
                 activeOpacity={0.8}
               >
