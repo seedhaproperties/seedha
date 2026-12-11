@@ -525,7 +525,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const cancelAuth = useCallback(() => {
     setPendingAction(null);
     setStack(s => {
-      const filtered = s.filter(screen => screen.name !== 'mobileLogin' && screen.name !== 'login' && screen.name !== 'otp');
+      const filtered = s.filter(
+        screen =>
+          screen.name !== 'mobileLogin' &&
+          screen.name !== 'login' &&
+          screen.name !== 'otp' &&
+          screen.name !== 'postProperty'
+      );
       return filtered.length > 0 ? filtered : [{ name: 'home' }];
     });
   }, []);
