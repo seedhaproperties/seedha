@@ -2939,6 +2939,20 @@
   "chatUnlocks": [],
   "notifications": [
     {
+      "id": "notif_1796981485713_36oh",
+      "userId": "usr_1794812268930",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹471 for Book a Visit (₹399 + ₹72 GST) was successful. Txn: pay_UAgtg4qwVpum3S",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "pay_UAgtg4qwVpum3S"
+      },
+      "createdAt": "2026-12-11T09:31:25.713Z"
+    },
+    {
       "id": "notif_1796979638762_hw72",
       "userId": "usr_1794812268930",
       "type": "loan",

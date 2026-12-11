@@ -205,6 +205,15 @@ export class PaymentsService {
           customerName,
         });
       }
+      const businessEmail = process.env.BUSINESS_NOTIFICATION_EMAIL || 'seedhaproperties@gmail.com';
+      if (businessEmail && emailToSend?.toLowerCase() !== businessEmail.toLowerCase()) {
+        await this.emailService.sendPaymentConfirmation(businessEmail, {
+          txnId,
+          amount,
+          purpose: `${purpose} (Status: ${status})`,
+          customerName,
+        });
+      }
     };
 
     const runNotificationJob = async () => {
