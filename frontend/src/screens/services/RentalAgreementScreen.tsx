@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   View,
   Text,
@@ -112,7 +113,7 @@ interface PersonDetails {
 }
 
 export default function RentalAgreementScreen() {
-  const { currentScreen, pop, setTab, addAdminRequest } = useApp();
+  const { currentScreen, pop, setTab, addAdminRequest, push, user } = useApp();
   const initialStep = (currentScreen?.params?.step as Step) || 'intro';
   const [step, setStep] = useState<Step>(initialStep);
   const [userRole, setUserRole] = useState<'owner' | 'tenant'>('tenant');
@@ -326,6 +327,7 @@ export default function RentalAgreementScreen() {
   const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'netbanking'>('upi');
 
   const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [showDownloadCompleteModal, setShowDownloadCompleteModal] = useState(false);
   const [showDraftModal, setShowDraftModal] = useState(false);
   const [extraCopy, setExtraCopy] = useState(false);
   const [notarisedAgreement, setNotarisedAgreement] = useState(false);
@@ -410,12 +412,34 @@ export default function RentalAgreementScreen() {
     setStep('completed');
   };
 
-  const handleDownload = () => {
-    setDownloadSuccess(true);
-    setTimeout(() => {
-      setDownloadSuccess(false);
-      alert('Rental Agreement PDF downloaded successfully with valid e-Stamp seal!');
-    }, 1200);
+  const handleDownload = async () => {
+    try {
+      const storageKey = `seedha_downloaded_docs_${user?.id || 'guest'}`;
+      const docRecord = {
+        id: `agr-doc-${Date.now()}`,
+        name: `Rental Agreement (${propertyAddress || 'Seedha Properties'})`,
+        category: 'Agreement' as const,
+        meta: `PDF · Downloaded ${new Date().toLocaleDateString()}`,
+        status: 'Verified' as const,
+        content: `Seedha Properties Rental Agreement\nProperty: ${propertyAddress || 'N/A'}\nTenant: ${tenantName || 'N/A'}\nDownloaded: ${new Date().toISOString()}`,
+      };
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = window.localStorage.getItem(storageKey);
+        const list = raw ? JSON.parse(raw) : [];
+        window.localStorage.setItem(storageKey, JSON.stringify([docRecord, ...(Array.isArray(list) ? list : [])]));
+      } else {
+        const raw = await AsyncStorage.getItem(storageKey);
+        const list = raw ? JSON.parse(raw) : [];
+        await AsyncStorage.setItem(storageKey, JSON.stringify([docRecord, ...(Array.isArray(list) ? list : [])]));
+      }
+      setDownloadSuccess(true);
+      setTimeout(() => {
+        setDownloadSuccess(false);
+        setShowDownloadCompleteModal(true);
+      }, 600);
+    } catch {
+      Alert.alert('Download Failed', 'Unable to save document to app-private storage.');
+    }
   };
 
   return (
@@ -466,13 +490,7 @@ export default function RentalAgreementScreen() {
             </Text>
           )}
         </View>
-        {step === 'intro' ? (
-          <TouchableOpacity style={styles.helpCircle} activeOpacity={0.8}>
-            <HelpCircle size={20} color="#6B7280" />
-          </TouchableOpacity>
-        ) : (
-          <View style={{ width: 42 }} />
-        )}
+        <View style={{ width: 42 }} />
       </View>
       )}
 
@@ -2940,6 +2958,44 @@ export default function RentalAgreementScreen() {
             <View style={{ height: 40 }} />
           </ScrollView>
         </SafeAreaView>
+      </Modal>
+      {/* Professional Download Completed Modal */}
+      <Modal
+        visible={showDownloadCompleteModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowDownloadCompleteModal(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.55)', justifyContent: 'center', padding: 24 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 24, padding: 24, alignItems: 'center' }}>
+            <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#ECFDF5', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
+              <CheckCircle2 size={28} color="#10B981" />
+            </View>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: '#0F172A', textAlign: 'center' }}>
+              Download Completed
+            </Text>
+            <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
+              Your rental agreement has been saved securely. Check it anytime in Profile → My Documents.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 20, width: '100%' }}>
+              <TouchableOpacity
+                style={{ flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: '#F1F5F9', alignItems: 'center' }}
+                onPress={() => setShowDownloadCompleteModal(false)}
+              >
+                <Text style={{ fontSize: 13, fontWeight: '600', color: '#334155' }}>Close</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{ flex: 1, paddingVertical: 12, borderRadius: 12, backgroundColor: '#0F172A', alignItems: 'center' }}
+                onPress={() => {
+                  setShowDownloadCompleteModal(false);
+                  push({ name: 'myDocuments' });
+                }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: '600', color: '#FFFFFF' }}>View in Profile</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
       </Modal>
   </View>
                         );

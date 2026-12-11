@@ -22,6 +22,7 @@ import {
   Download,
   X,
   Clock,
+  Trash2,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../context/AppContext';
@@ -91,6 +92,7 @@ export default function MyDocumentsScreen() {
   const [docNameInput, setDocNameInput] = useState('');
   const [docTypeInput, setDocTypeInput] = useState<'KYC' | 'Property' | 'Agreement'>('Property');
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [selectedDoc, setSelectedDoc] = useState<any | null>(null);
 
   const filteredDocs = documents.filter((d) => {
     if (activeFilter === 'KYC') return d.category === 'KYC';
@@ -200,7 +202,12 @@ export default function MyDocumentsScreen() {
             const isVerified = doc.status === 'Verified';
 
             return (
-              <View key={doc.id} style={styles.docCard}>
+              <TouchableOpacity
+                key={doc.id}
+                style={styles.docCard}
+                onPress={() => setSelectedDoc(doc)}
+                activeOpacity={0.8}
+              >
                 {/* Icon box */}
                 <View style={styles.docIconBox}>
                   {doc.category === 'KYC' ? (
@@ -230,19 +237,59 @@ export default function MyDocumentsScreen() {
                   </View>
                 </View>
 
-                {/* Download button */}
-                <TouchableOpacity
-                  style={styles.downloadBtn}
-                  onPress={() => handleDownload(doc)}
-                  activeOpacity={0.75}
-                >
-                  <Download size={16} color="#64748B" strokeWidth={2.2} />
-                </TouchableOpacity>
-              </View>
+                {/* Action buttons */}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <TouchableOpacity
+                    style={styles.downloadBtn}
+                    onPress={() => handleDownload(doc)}
+                    activeOpacity={0.75}
+                  >
+                    <Download size={16} color="#64748B" strokeWidth={2.2} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.downloadBtn, { backgroundColor: '#FEF2F2' }]}
+                    onPress={() => setDocuments((prev) => prev.filter((d) => d.id !== doc.id))}
+                    activeOpacity={0.75}
+                  >
+                    <Trash2 size={16} color="#EF4444" strokeWidth={2.2} />
+                  </TouchableOpacity>
+                </View>
+              </TouchableOpacity>
             );
           })}
         </View>
       </ScrollView>
+
+      {/* Full-Screen In-App Document Viewer Modal */}
+      <Modal
+        visible={!!selectedDoc}
+        animationType="slide"
+        onRequestClose={() => setSelectedDoc(null)}
+      >
+        <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 48, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: '#E2E8F0' }}>
+            <TouchableOpacity onPress={() => setSelectedDoc(null)} style={{ padding: 6 }}>
+              <ChevronLeft size={22} color="#0F172A" />
+            </TouchableOpacity>
+            <Text style={{ flex: 1, fontSize: 16, fontWeight: '600', color: '#0F172A', marginLeft: 8 }} numberOfLines={1}>
+              {selectedDoc?.name}
+            </Text>
+            <Text style={{ fontSize: 12, fontWeight: '600', color: selectedDoc?.status === 'Verified' ? '#059669' : '#D97706' }}>
+              {selectedDoc?.status}
+            </Text>
+          </View>
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20 }}>
+            <Text style={{ fontSize: 12, color: '#64748B', marginBottom: 16 }}>
+              Category: {selectedDoc?.category} · {selectedDoc?.meta}
+            </Text>
+            <View style={{ padding: 16, borderRadius: 14, backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#E2E8F0' }}>
+              <Text style={{ fontSize: 14, color: '#1E293B', lineHeight: 22 }}>
+                {selectedDoc?.content || `SEEDHA PROPERTIES — VERIFIED DOCUMENT\n\nDocument Title: ${selectedDoc?.name}\nCategory: ${selectedDoc?.category}\nStatus: ${selectedDoc?.status}\nDetails: ${selectedDoc?.meta}\n\nThis document is stored securely inside your Seedha Properties private vault and is accessible only to your authenticated account.`}
+              </Text>
+            </View>
+          </ScrollView>
+        </View>
+      </Modal>
 
       {/* ========================================================= */}
       {/* MODAL: Upload document (Screen 2)                         */}
