@@ -59,71 +59,71 @@ export const DashboardPage: React.FC = () => {
     icon: React.FC<{ className?: string }>;
     color: string;
   }> = [
-    {
-      key: 'flat_building',
-      label: 'Buy / Sell Property',
-      subtitle: 'Resale & new apartment listings',
-      workflow: 'Check → Field Visit → Verify → Publish',
-      icon: Building2,
-      color: 'from-sky-500 to-blue-600',
-    },
-    {
-      key: 'rent',
-      label: 'Rent',
-      subtitle: 'Residential rental units & flats',
-      workflow: 'Check → Field Visit → Verify → Publish',
-      icon: Key,
-      color: 'from-emerald-500 to-teal-600',
-    },
-    {
-      key: 'commercial',
-      label: 'Commercial',
-      subtitle: 'Offices, retail stores & warehouses',
-      workflow: 'Check → Field Visit → Verify → Publish',
-      icon: Briefcase,
-      color: 'from-violet-500 to-purple-600',
-    },
-    {
-      key: 'pg_hostel',
-      label: 'PG & Hostel',
-      subtitle: 'Beds, shared rooms, food & hostel facilities',
-      workflow: 'Check → Room & Amenities Check → Verify → Publish',
-      icon: Home,
-      color: 'from-amber-500 to-orange-600',
-    },
-    {
-      key: 'property_management',
-      label: 'Property Management',
-      subtitle: 'Owner property care & tenant search',
-      workflow: 'Check → Location Check → Radius Match/Mismatch',
-      icon: Wrench,
-      color: 'from-amber-500 to-orange-600',
-    },
-    {
-      key: 'home_loan',
-      label: 'Home Loan',
-      subtitle: 'Borrower advisory & bank submissions',
-      workflow: 'Lead → Contacted → Docs → Bank → Disbursed',
-      icon: BadgePercent,
-      color: 'from-blue-500 to-indigo-600',
-    },
-    {
-      key: 'rental_agreements',
-      label: 'Rental Agreements',
-      subtitle: 'Digital stamp papers & legal signing',
-      workflow: 'Draft → Review → E-Sign → Delivered',
-      icon: FileText,
-      color: 'from-teal-500 to-emerald-600',
-    },
-    {
-      key: 'owner_background',
-      label: 'Owner Background Verification',
-      subtitle: 'Identity, litigation & ownership proof',
-      workflow: 'Digital Check → Physical Visit → Clear/Flagged',
-      icon: UserCheck,
-      color: 'from-rose-500 to-pink-600',
-    },
-  ];
+      {
+        key: 'flat_building',
+        label: 'Buy / Sell Property',
+        subtitle: 'Resale & new apartment listings',
+        workflow: 'Check → Field Visit → Verify → Publish',
+        icon: Building2,
+        color: 'from-sky-500 to-blue-600',
+      },
+      {
+        key: 'rent',
+        label: 'Rent',
+        subtitle: 'Residential rental units & flats',
+        workflow: 'Check → Field Visit → Verify → Publish',
+        icon: Key,
+        color: 'from-emerald-500 to-teal-600',
+      },
+      {
+        key: 'commercial',
+        label: 'Commercial',
+        subtitle: 'Offices, retail stores & warehouses',
+        workflow: 'Check → Field Visit → Verify → Publish',
+        icon: Briefcase,
+        color: 'from-violet-500 to-purple-600',
+      },
+      {
+        key: 'pg_hostel',
+        label: 'PG & Hostel',
+        subtitle: 'Beds, shared rooms, food & hostel facilities',
+        workflow: 'Check → Room & Amenities Check → Verify → Publish',
+        icon: Home,
+        color: 'from-amber-500 to-orange-600',
+      },
+      {
+        key: 'property_management',
+        label: 'Property Management',
+        subtitle: 'Owner property care & tenant search',
+        workflow: 'Check → Location Check → Radius Match/Mismatch',
+        icon: Wrench,
+        color: 'from-amber-500 to-orange-600',
+      },
+      {
+        key: 'home_loan',
+        label: 'Home Loan',
+        subtitle: 'Borrower advisory & bank submissions',
+        workflow: 'Lead → Contacted → Docs → Bank → Disbursed',
+        icon: BadgePercent,
+        color: 'from-blue-500 to-indigo-600',
+      },
+      {
+        key: 'rental_agreements',
+        label: 'Rental Agreements',
+        subtitle: 'Digital stamp papers & legal signing',
+        workflow: 'Draft → Review → E-Sign → Delivered',
+        icon: FileText,
+        color: 'from-teal-500 to-emerald-600',
+      },
+      {
+        key: 'owner_background',
+        label: 'Owner Background Verification',
+        subtitle: 'Identity, litigation & ownership proof',
+        workflow: 'Digital Check → Physical Visit → Clear/Flagged',
+        icon: UserCheck,
+        color: 'from-rose-500 to-pink-600',
+      },
+    ];
 
   return (
     <div className="space-y-8">
@@ -158,7 +158,7 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
           <p className="text-2xl font-medium text-slate-900 mt-2">
-            {metrics.totalRequests !== undefined ? metrics.totalRequests : requests.length}
+            {loading ? '...' : (metrics.totalRequests || requests.length)}
           </p>
           <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-medium mt-1">
             <TrendingUp className="w-3.5 h-3.5" />
@@ -196,11 +196,11 @@ export const DashboardPage: React.FC = () => {
             {metrics.inReview !== undefined
               ? metrics.inReview
               : requests.filter(
-                  (r) =>
-                    r.status === 'in_review' ||
-                    r.status === 'assigned' ||
-                    r.status === 'field_visit'
-                ).length}
+                (r) =>
+                  r.status === 'in_review' ||
+                  r.status === 'assigned' ||
+                  r.status === 'field_visit'
+              ).length}
           </p>
           <p className="text-xs text-slate-500 mt-1">Active field visits & docs check</p>
         </div>
@@ -235,11 +235,11 @@ export const DashboardPage: React.FC = () => {
             {metrics.slaAlerts !== undefined
               ? metrics.slaAlerts
               : requests.filter(
-                  (r) =>
-                    (r.slaMinutesLeft ?? 100) <= 60 &&
-                    r.status !== 'published' &&
-                    r.status !== 'rejected'
-                ).length}
+                (r) =>
+                  (r.slaMinutesLeft ?? 100) <= 60 &&
+                  r.status !== 'published' &&
+                  r.status !== 'rejected'
+              ).length}
           </p>
           <p className="text-xs text-slate-500 mt-1">Requires immediate action</p>
         </div>
