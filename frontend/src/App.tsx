@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Platform, Animated, Easing, BackHandler, Alert } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts, Poppins_400Regular, Poppins_500Medium } from '@expo-google-fonts/poppins';
 import { AppProvider, useApp, BYPASS_AUTH_FOR_DEV } from './context/AppContext';
 import { fcmService } from './services/fcmService';
 import { BottomNav } from './components';
@@ -277,6 +278,16 @@ function MainAppShell() {
 }
 
 export default function App() {
+  const [fontsLoaded] = useFonts({
+    Poppins: Poppins_400Regular,
+    Poppins_400Regular,
+    Poppins_500Medium,
+  });
+
+  if (Platform.OS !== 'web' && !fontsLoaded) {
+    return null;
+  }
+
   return (
     <SafeAreaProvider>
       <AppProvider>

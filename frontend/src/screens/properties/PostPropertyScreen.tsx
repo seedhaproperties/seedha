@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import * as ImagePicker from 'expo-image-picker';
 import {
   View,
   Text,
@@ -791,7 +792,7 @@ export default function PostPropertyScreen() {
     }
   };
 
-  const handlePickPhotos = () => {
+  const handlePickPhotos = async () => {
     // 1. If DOM file input ref exists (Web/Electron), directly click it to open OS file manager
     if (Platform.OS === 'web' && fileInputRef.current) {
       fileInputRef.current.click();
@@ -814,7 +815,26 @@ export default function PostPropertyScreen() {
       };
       input.click();
     } else {
-      handleAddPhoto();
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert('Permission Required', 'Please allow gallery access to upload property photos.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsMultipleSelection: true,
+        quality: 0.8,
+        base64: true,
+      });
+      if (!result.canceled && result.assets?.length) {
+        const available = Math.max(0, 10 - form.photos.length);
+        const picked = result.assets.slice(0, available).map((a) =>
+          a.base64 ? `data:image/jpeg;base64,${a.base64}` : a.uri
+        );
+        if (picked.length) {
+          setForm((f) => ({ ...f, photos: [...f.photos, ...picked] }));
+        }
+      }
     }
   };
 
