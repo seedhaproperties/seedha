@@ -154,8 +154,94 @@ export default function MyActivityScreen() {
   ]);
 
   const [rescheduleTarget, setRescheduleTarget] = useState<VisitCardItem | null>(null);
+  const [otherTimeTargetId, setOtherTimeTargetId] = useState<string | null>(null);
   const [rescheduleDate, setRescheduleDate] = useState('Tomorrow');
   const [rescheduleTime, setRescheduleTime] = useState('11:00 AM');
+  const [rahulClosed, setRahulClosed] = useState(false);
+
+  type PropertyVisitorItem = {
+    id: string;
+    visitorName: string;
+    initial: string;
+    subtitle: string;
+    propertyTitle: string;
+    location: string;
+    dateTime: string;
+    image: string;
+    phoneMasked?: string;
+    phoneRaw?: string;
+    status: 'needs_reply' | 'confirmed' | 'completed' | 'declined';
+  };
+
+  const [myPropertyVisits, setMyPropertyVisits] = useState<PropertyVisitorItem[]>([
+    {
+      id: 'mpv-1',
+      visitorName: 'Rohan Mehta',
+      initial: 'R',
+      subtitle: 'Looking to rent',
+      propertyTitle: '3 BHK Apartment',
+      location: 'Madhurawada, Vizag',
+      dateTime: 'Sun, 15 Nov · 11:30 AM',
+      image: 'https://images.unsplash.com/photo-1542718610-a1d656d1884c?w=200&h=200&fit=crop&auto=format',
+      phoneMasked: '+91 98•••• 4310',
+      phoneRaw: '+919800004310',
+      status: 'needs_reply',
+    },
+    {
+      id: 'mpv-2',
+      visitorName: 'Sneha Iyer',
+      initial: 'S',
+      subtitle: 'Looking to rent',
+      propertyTitle: '2 BHK Independent House',
+      location: 'Gajuwaka, Vizag',
+      dateTime: 'Mon, 16 Nov · 5:00 PM',
+      image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=200&h=200&fit=crop&auto=format',
+      phoneMasked: '+91 99•••• 8810',
+      phoneRaw: '+919900008810',
+      status: 'confirmed',
+    },
+    {
+      id: 'mpv-3',
+      visitorName: 'Kiran Patel',
+      initial: 'K',
+      subtitle: 'Interested in buying',
+      propertyTitle: '3 BHK Apartment',
+      location: 'Madhurawada, Vizag',
+      dateTime: 'Tue, 3 Nov · 10:00 AM',
+      image: 'https://images.unsplash.com/photo-1542718610-a1d656d1884c?w=200&h=200&fit=crop&auto=format',
+      status: 'completed',
+    },
+  ]);
+
+  const handleAcceptVisitor = (id: string) => {
+    setMyPropertyVisits((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, status: 'confirmed' } : item))
+    );
+  };
+
+  const handleDeclineVisitor = (item: PropertyVisitorItem) => {
+    const doDecline = () => {
+      setMyPropertyVisits((prev) =>
+        prev.map((v) => (v.id === item.id ? { ...v, status: 'declined' } : v))
+      );
+    };
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm(`Decline visit request from ${item.visitorName}?`)) {
+        doDecline();
+      }
+      return;
+    }
+    Alert.alert('Decline Visit', `Decline visit request from ${item.visitorName}?`, [
+      { text: 'No', style: 'cancel' },
+      { text: 'Yes, Decline', style: 'destructive', onPress: doDecline },
+    ]);
+  };
+
+  const handleMarkCompletedVisitor = (id: string) => {
+    setMyPropertyVisits((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, status: 'completed' } : item))
+    );
+  };
 
   const handleDirections = (visit: VisitCardItem) => {
     const query = encodeURIComponent(`${visit.title}, ${visit.location}`);
@@ -189,6 +275,18 @@ export default function MyActivityScreen() {
   };
 
   const handleConfirmReschedule = () => {
+    if (otherTimeTargetId) {
+      setMyPropertyVisits((prev) =>
+        prev.map((v) =>
+          v.id === otherTimeTargetId
+            ? { ...v, dateTime: `${rescheduleDate} · ${rescheduleTime}`, status: 'confirmed' }
+            : v
+        )
+      );
+      setOtherTimeTargetId(null);
+      setRescheduleTarget(null);
+      return;
+    }
     if (!rescheduleTarget) return;
     setVisitingItems((prev) =>
       prev.map((v) =>
@@ -615,126 +713,121 @@ export default function MyActivityScreen() {
         {/* ========================================================= */}
         {mainTab === 'visits' && visitsSubTab === 'my_property' && (
           <>
-            {/* Card 1: Rohan Mehta - Needs your reply */}
-            <View style={styles.activityCard}>
-              <View style={styles.visitorRow}>
-                <View style={styles.visitorAvatar}>
-                  <Text style={styles.visitorAvatarText}>R</Text>
+            {myPropertyVisits.map((item) => (
+              <View key={item.id} style={styles.activityCard}>
+                <View style={styles.visitorRow}>
+                  <View style={styles.visitorAvatar}>
+                    <Text style={styles.visitorAvatarText}>{item.initial}</Text>
+                  </View>
+                  <View style={styles.visitorInfo}>
+                    <Text style={styles.visitorName}>{item.visitorName}</Text>
+                    <Text style={styles.visitorSub}>{item.subtitle}</Text>
+                  </View>
+                  {item.status === 'needs_reply' && (
+                    <View style={styles.needsReplyBadge}>
+                      <Text style={styles.needsReplyText}>Needs your reply</Text>
+                    </View>
+                  )}
+                  {item.status === 'confirmed' && (
+                    <View style={styles.confirmedBadge}>
+                      <Text style={styles.confirmedBadgeText}>Confirmed</Text>
+                    </View>
+                  )}
+                  {item.status === 'completed' && (
+                    <View style={styles.completedBadge}>
+                      <Text style={styles.completedBadgeText}>Completed</Text>
+                    </View>
+                  )}
+                  {item.status === 'declined' && (
+                    <View style={styles.cancelledBadge}>
+                      <Text style={styles.cancelledBadgeText}>Declined</Text>
+                    </View>
+                  )}
                 </View>
-                <View style={styles.visitorInfo}>
-                  <Text style={styles.visitorName}>Rohan Mehta</Text>
-                  <Text style={styles.visitorSub}>Looking to rent</Text>
+
+                {/* Inner Property Snippet Box */}
+                <View style={styles.innerSnippetBox}>
+                  <Image source={{ uri: item.image }} style={styles.snippetThumb} />
+                  <View style={styles.snippetDetails}>
+                    <Text style={styles.snippetTitle}>{item.propertyTitle}</Text>
+                    <Text style={styles.snippetLoc}>{item.location}</Text>
+                    <Text style={styles.snippetDate}>{item.dateTime}</Text>
+                  </View>
                 </View>
-                <View style={styles.needsReplyBadge}>
-                  <Text style={styles.needsReplyText}>Needs your reply</Text>
-                </View>
+
+                {/* Action Buttons: Accept / Other time / Decline */}
+                {item.status === 'needs_reply' && (
+                  <View style={styles.cardActionsRow}>
+                    <TouchableOpacity
+                      style={styles.actionBtnPrimary}
+                      activeOpacity={0.85}
+                      onPress={() => handleAcceptVisitor(item.id)}
+                    >
+                      <Check size={13} color="#FFFFFF" strokeWidth={2.4} />
+                      <Text style={styles.actionBtnPrimaryText}>Accept</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.actionBtnSecondary}
+                      activeOpacity={0.8}
+                      onPress={() => {
+                        setOtherTimeTargetId(item.id);
+                        setRescheduleDate('Tomorrow');
+                        setRescheduleTime('11:00 AM');
+                        setRescheduleTarget({
+                          id: item.id,
+                          propertyId: item.id,
+                          title: item.propertyTitle,
+                          location: item.location,
+                          dateTime: item.dateTime,
+                          agent: item.visitorName,
+                          image: item.image,
+                          status: 'upcoming',
+                        });
+                      }}
+                    >
+                      <Text style={styles.actionBtnSecondaryText}>Other time</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.actionBtnDanger}
+                      activeOpacity={0.8}
+                      onPress={() => handleDeclineVisitor(item)}
+                    >
+                      <Text style={styles.actionBtnDangerText}>Decline</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+
+                {/* Action Buttons: Phone & Mark completed */}
+                {item.status === 'confirmed' && (
+                  <View style={styles.cardActionsRow}>
+                    <TouchableOpacity
+                      style={[styles.actionBtnSecondary, { flex: 1 }]}
+                      activeOpacity={0.8}
+                      onPress={() => {
+                        if (item.phoneRaw) {
+                          Linking.openURL(`tel:${item.phoneRaw}`).catch(() => {});
+                        }
+                      }}
+                    >
+                      <Phone size={13} color="#1E293B" strokeWidth={2.2} />
+                      <Text style={styles.actionBtnSecondaryText}>
+                        {item.phoneMasked || '+91 99•••• 8810'}
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={[styles.actionBtnSecondary, { flex: 1.2 }]}
+                      activeOpacity={0.8}
+                      onPress={() => handleMarkCompletedVisitor(item.id)}
+                    >
+                      <Text style={styles.actionBtnSecondaryText}>Mark completed</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
               </View>
-
-              {/* Inner Property Snippet Box */}
-              <View style={styles.innerSnippetBox}>
-                <Image
-                  source={{
-                    uri: 'https://images.unsplash.com/photo-1542718610-a1d656d1884c?w=200&h=200&fit=crop&auto=format',
-                  }}
-                  style={styles.snippetThumb}
-                />
-                <View style={styles.snippetDetails}>
-                  <Text style={styles.snippetTitle}>3 BHK Apartment</Text>
-                  <Text style={styles.snippetLoc}>Madhurawada, Vizag</Text>
-                  <Text style={styles.snippetDate}>Sun, 15 Nov · 11:30 AM</Text>
-                </View>
-              </View>
-
-              {/* Action Buttons: Accept / Other time / Decline */}
-              <View style={styles.cardActionsRow}>
-                <TouchableOpacity style={styles.actionBtnPrimary} activeOpacity={0.85}>
-                  <Check size={13} color="#FFFFFF" strokeWidth={2.4} />
-                  <Text style={styles.actionBtnPrimaryText}>Accept</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity style={styles.actionBtnSecondary} activeOpacity={0.8}>
-                  <Text style={styles.actionBtnSecondaryText}>Other time</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity style={styles.actionBtnDanger} activeOpacity={0.8}>
-                  <Text style={styles.actionBtnDangerText}>Decline</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Card 2: Sneha Iyer - Confirmed */}
-            <View style={styles.activityCard}>
-              <View style={styles.visitorRow}>
-                <View style={styles.visitorAvatar}>
-                  <Text style={styles.visitorAvatarText}>S</Text>
-                </View>
-                <View style={styles.visitorInfo}>
-                  <Text style={styles.visitorName}>Sneha Iyer</Text>
-                  <Text style={styles.visitorSub}>Looking to rent</Text>
-                </View>
-                <View style={styles.confirmedBadge}>
-                  <Text style={styles.confirmedBadgeText}>Confirmed</Text>
-                </View>
-              </View>
-
-              {/* Inner Property Snippet Box */}
-              <View style={styles.innerSnippetBox}>
-                <Image
-                  source={{
-                    uri: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=200&h=200&fit=crop&auto=format',
-                  }}
-                  style={styles.snippetThumb}
-                />
-                <View style={styles.snippetDetails}>
-                  <Text style={styles.snippetTitle}>2 BHK Independent House</Text>
-                  <Text style={styles.snippetLoc}>Gajuwaka, Vizag</Text>
-                  <Text style={styles.snippetDate}>Mon, 16 Nov · 5:00 PM</Text>
-                </View>
-              </View>
-
-              {/* Action Buttons: Phone & Mark completed */}
-              <View style={styles.cardActionsRow}>
-                <TouchableOpacity style={[styles.actionBtnSecondary, { flex: 1 }]} activeOpacity={0.8}>
-                  <Phone size={13} color="#1E293B" strokeWidth={2.2} />
-                  <Text style={styles.actionBtnSecondaryText}>+91 99•••• 8810</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity style={[styles.actionBtnSecondary, { flex: 1.2 }]} activeOpacity={0.8}>
-                  <Text style={styles.actionBtnSecondaryText}>Mark completed</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Card 3: Kiran Patel - Completed */}
-            <View style={styles.activityCard}>
-              <View style={styles.visitorRow}>
-                <View style={styles.visitorAvatar}>
-                  <Text style={styles.visitorAvatarText}>K</Text>
-                </View>
-                <View style={styles.visitorInfo}>
-                  <Text style={styles.visitorName}>Kiran Patel</Text>
-                  <Text style={styles.visitorSub}>Interested in buying</Text>
-                </View>
-                <View style={styles.completedBadge}>
-                  <Text style={styles.completedBadgeText}>Completed</Text>
-                </View>
-              </View>
-
-              {/* Inner Property Snippet Box */}
-              <View style={styles.innerSnippetBox}>
-                <Image
-                  source={{
-                    uri: 'https://images.unsplash.com/photo-1542718610-a1d656d1884c?w=200&h=200&fit=crop&auto=format',
-                  }}
-                  style={styles.snippetThumb}
-                />
-                <View style={styles.snippetDetails}>
-                  <Text style={styles.snippetTitle}>3 BHK Apartment</Text>
-                  <Text style={styles.snippetLoc}>Madhurawada, Vizag</Text>
-                  <Text style={styles.snippetDate}>Tue, 3 Nov · 10:00 AM</Text>
-                </View>
-              </View>
-            </View>
+            ))}
           </>
         )}
 
@@ -858,26 +951,31 @@ export default function MyActivityScreen() {
           <>
             {/* Card 1: Meera Joshi - New */}
             <View style={styles.activityCard}>
-              <View style={styles.visitorRow}>
-                <View style={styles.visitorAvatar}>
-                  <Text style={styles.visitorAvatarText}>M</Text>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => push({ name: 'chat', params: { title: 'Meera Joshi · 3 BHK Apartment' } })}
+              >
+                <View style={styles.visitorRow}>
+                  <View style={styles.visitorAvatar}>
+                    <Text style={styles.visitorAvatarText}>M</Text>
+                  </View>
+                  <View style={styles.visitorInfo}>
+                    <Text style={styles.visitorName}>Meera Joshi</Text>
+                    <Text style={styles.visitorSub}>On 3 BHK Apartment</Text>
+                  </View>
+                  <View style={styles.newBadge}>
+                    <Text style={styles.newBadgeText}>New</Text>
+                  </View>
                 </View>
-                <View style={styles.visitorInfo}>
-                  <Text style={styles.visitorName}>Meera Joshi</Text>
-                  <Text style={styles.visitorSub}>On 3 BHK Apartment</Text>
-                </View>
-                <View style={styles.newBadge}>
-                  <Text style={styles.newBadgeText}>New</Text>
-                </View>
-              </View>
 
-              {/* Received Question Bubble (Light Gray) */}
-              <View style={styles.receivedBubble}>
-                <Text style={styles.receivedBubbleText}>
-                  Is the flat still available? Is the price negotiable?
-                </Text>
-                <Text style={styles.receivedBubbleTime}>Today, 8:15 AM</Text>
-              </View>
+                {/* Received Question Bubble (Light Gray) */}
+                <View style={styles.receivedBubble}>
+                  <Text style={styles.receivedBubbleText}>
+                    Is the flat still available? Is the price negotiable?
+                  </Text>
+                  <Text style={styles.receivedBubbleTime}>Today, 8:15 AM</Text>
+                </View>
+              </TouchableOpacity>
 
               {/* Replied text if already replied */}
               {repliedEnquiry ? (
@@ -913,42 +1011,59 @@ export default function MyActivityScreen() {
 
             {/* Card 2: Rahul Nair - Replied */}
             <View style={styles.activityCard}>
-              <View style={styles.visitorRow}>
-                <View style={styles.visitorAvatar}>
-                  <Text style={styles.visitorAvatarText}>R</Text>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => push({ name: 'chat', params: { title: 'Rahul Nair · 2 BHK Independent House' } })}
+              >
+                <View style={styles.visitorRow}>
+                  <View style={styles.visitorAvatar}>
+                    <Text style={styles.visitorAvatarText}>R</Text>
+                  </View>
+                  <View style={styles.visitorInfo}>
+                    <Text style={styles.visitorName}>Rahul Nair</Text>
+                    <Text style={styles.visitorSub}>On 2 BHK Independent House</Text>
+                  </View>
+                  <View style={rahulClosed ? styles.closedBadge : styles.repliedBadge}>
+                    <Text style={rahulClosed ? styles.closedBadgeText : styles.repliedBadgeText}>
+                      {rahulClosed ? 'Closed' : 'Replied'}
+                    </Text>
+                  </View>
                 </View>
-                <View style={styles.visitorInfo}>
-                  <Text style={styles.visitorName}>Rahul Nair</Text>
-                  <Text style={styles.visitorSub}>On 2 BHK Independent House</Text>
-                </View>
-                <View style={styles.repliedBadge}>
-                  <Text style={styles.repliedBadgeText}>Replied</Text>
-                </View>
-              </View>
 
-              {/* Received Question Bubble (Light Gray) */}
-              <View style={styles.receivedBubble}>
-                <Text style={styles.receivedBubbleText}>
-                  Can I move in from 1 December? Are pets allowed?
-                </Text>
-                <Text style={styles.receivedBubbleTime}>Yesterday</Text>
-              </View>
+                {/* Received Question Bubble (Light Gray) */}
+                <View style={styles.receivedBubble}>
+                  <Text style={styles.receivedBubbleText}>
+                    Can I move in from 1 December? Are pets allowed?
+                  </Text>
+                  <Text style={styles.receivedBubbleTime}>Yesterday</Text>
+                </View>
 
-              {/* Sent Bubble (Black) */}
-              <View style={styles.sentBubble}>
-                <Text style={styles.sentBubbleText}>
-                  Yes, 1 December works. Small pets are fine.
-                </Text>
-              </View>
+                {/* Sent Bubble (Black) */}
+                <View style={styles.sentBubble}>
+                  <Text style={styles.sentBubbleText}>
+                    Yes, 1 December works. Small pets are fine.
+                  </Text>
+                </View>
+              </TouchableOpacity>
 
               {/* Mark as closed Action */}
-              <TouchableOpacity style={styles.fullWidthActionBtn} activeOpacity={0.8}>
-                <Text style={styles.fullWidthActionText}>Mark as closed</Text>
-              </TouchableOpacity>
+              {!rahulClosed && (
+                <TouchableOpacity
+                  style={styles.fullWidthActionBtn}
+                  activeOpacity={0.8}
+                  onPress={() => setRahulClosed(true)}
+                >
+                  <Text style={styles.fullWidthActionText}>Mark as closed</Text>
+                </TouchableOpacity>
+              )}
             </View>
 
             {/* Card 3: Divya Rao - Closed */}
-            <View style={styles.activityCard}>
+            <TouchableOpacity
+              style={styles.activityCard}
+              activeOpacity={0.85}
+              onPress={() => push({ name: 'chat', params: { title: 'Divya Rao · Room in 2 BHK, Kondapur' } })}
+            >
               <View style={styles.visitorRow}>
                 <View style={styles.visitorAvatar}>
                   <Text style={styles.visitorAvatarText}>D</Text>
@@ -976,7 +1091,7 @@ export default function MyActivityScreen() {
                   Sorry, this room has been taken.
                 </Text>
               </View>
-            </View>
+            </TouchableOpacity>
           </>
         )}
       </ScrollView>

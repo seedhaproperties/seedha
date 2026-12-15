@@ -8,6 +8,7 @@ import {
   Modal,
   StyleSheet,
   Platform,
+  KeyboardAvoidingView,
   Alert,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
@@ -164,17 +165,6 @@ export default function MyDocumentsScreen() {
         contentContainerStyle={styles.scrollInner}
         showsVerticalScrollIndicator={false}
       >
-        {/* KYC Verified Banner */}
-        <View style={styles.kycBanner}>
-          <View style={styles.kycIconWrapper}>
-            <CheckCircle2 size={18} color="#10B981" strokeWidth={2.4} />
-          </View>
-          <View style={styles.kycTextCol}>
-            <Text style={styles.kycTitle}>KYC verified</Text>
-            <Text style={styles.kycSubtitle}>Your identity documents are verified and stored securely.</Text>
-          </View>
-        </View>
-
         {/* Filter Pills Row */}
         <View style={styles.filterPillsRow}>
           {(['All', 'KYC', 'Property', 'Agreements'] as const).map((filter) => {
@@ -302,19 +292,29 @@ export default function MyDocumentsScreen() {
         navigationBarTranslucent
         onRequestClose={() => setShowUploadModal(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { paddingBottom: Math.max(insets.bottom, 20) }]}>
-            {/* Header */}
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Upload document</Text>
-              <TouchableOpacity
-                onPress={() => setShowUploadModal(false)}
-                style={styles.closeBtn}
-                activeOpacity={0.8}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior="padding"
+        >
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalSheet, { paddingBottom: Math.max(insets.bottom, 20), maxHeight: '90%' }]}>
+              {/* Header */}
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Upload document</Text>
+                <TouchableOpacity
+                  onPress={() => setShowUploadModal(false)}
+                  style={styles.closeBtn}
+                  activeOpacity={0.8}
+                >
+                  <X size={18} color="#64748B" strokeWidth={2.2} />
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                bounces={false}
               >
-                <X size={18} color="#64748B" strokeWidth={2.2} />
-              </TouchableOpacity>
-            </View>
 
             {/* Document name */}
             <Text style={styles.inputLabel}>Document name</Text>
@@ -385,8 +385,10 @@ export default function MyDocumentsScreen() {
             >
               <Text style={styles.saveDocBtnText}>Save document</Text>
             </TouchableOpacity>
+              </ScrollView>
+            </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

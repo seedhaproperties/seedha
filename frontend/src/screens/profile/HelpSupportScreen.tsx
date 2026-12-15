@@ -303,60 +303,71 @@ export default function HelpSupportScreen() {
         navigationBarTranslucent
         onRequestClose={() => setShowRaiseModal(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { paddingBottom: Math.max(insets.bottom, 20) }]}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Raise a ticket</Text>
-              <TouchableOpacity
-                onPress={() => setShowRaiseModal(false)}
-                style={styles.closeBtn}
-                activeOpacity={0.8}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior="padding"
+        >
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalSheet, { paddingBottom: Math.max(insets.bottom, 20), maxHeight: '90%' }]}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Raise a ticket</Text>
+                <TouchableOpacity
+                  onPress={() => setShowRaiseModal(false)}
+                  style={styles.closeBtn}
+                  activeOpacity={0.8}
+                >
+                  <X size={18} color="#64748B" strokeWidth={2.2} />
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                bounces={false}
               >
-                <X size={18} color="#64748B" strokeWidth={2.2} />
-              </TouchableOpacity>
+                <Text style={styles.inputLabel}>Subject</Text>
+                <TextInput
+                  style={styles.inputBox}
+                  value={ticketSubject}
+                  onChangeText={setTicketSubject}
+                  placeholder="What do you need help with?"
+                  placeholderTextColor="#94A3B8"
+                />
+
+                <Text style={[styles.inputLabel, { marginTop: 14 }]}>Details</Text>
+                <TextInput
+                  style={[styles.inputBox, styles.textArea]}
+                  value={ticketDetails}
+                  onChangeText={setTicketDetails}
+                  placeholder="Describe the issue"
+                  placeholderTextColor="#94A3B8"
+                  multiline
+                  numberOfLines={4}
+                />
+
+                <Text style={[styles.inputLabel, { marginTop: 14 }]}>
+                  Attach screenshots (optional, up to 4)
+                </Text>
+                <TouchableOpacity
+                  style={styles.attachBtn}
+                  onPress={() => Alert.alert('Attachment', 'Select screenshot from gallery.')}
+                  activeOpacity={0.8}
+                >
+                  <Plus size={16} color="#64748B" strokeWidth={2.4} />
+                  <Text style={styles.attachBtnText}>Add</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.submitBtn}
+                  onPress={handleSubmitTicket}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.submitBtnText}>Submit ticket</Text>
+                </TouchableOpacity>
+              </ScrollView>
             </View>
-
-            <Text style={styles.inputLabel}>Subject</Text>
-            <TextInput
-              style={styles.inputBox}
-              value={ticketSubject}
-              onChangeText={setTicketSubject}
-              placeholder="What do you need help with?"
-              placeholderTextColor="#94A3B8"
-            />
-
-            <Text style={[styles.inputLabel, { marginTop: 14 }]}>Details</Text>
-            <TextInput
-              style={[styles.inputBox, styles.textArea]}
-              value={ticketDetails}
-              onChangeText={setTicketDetails}
-              placeholder="Describe the issue"
-              placeholderTextColor="#94A3B8"
-              multiline
-              numberOfLines={4}
-            />
-
-            <Text style={[styles.inputLabel, { marginTop: 14 }]}>
-              Attach screenshots (optional, up to 4)
-            </Text>
-            <TouchableOpacity
-              style={styles.attachBtn}
-              onPress={() => Alert.alert('Attachment', 'Select screenshot from gallery.')}
-              activeOpacity={0.8}
-            >
-              <Plus size={16} color="#64748B" strokeWidth={2.4} />
-              <Text style={styles.attachBtnText}>Add</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.submitBtn}
-              onPress={handleSubmitTicket}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.submitBtnText}>Submit ticket</Text>
-            </TouchableOpacity>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
       {/* Support Chatbot Modal */}
       <Modal visible={showChatBot} animationType="slide" onRequestClose={() => setShowChatBot(false)}>

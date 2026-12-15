@@ -41,6 +41,7 @@ export interface MyPropertyItem {
   views: number;
   leads: number;
   postedText: string;
+  rawData?: any;
 }
 
 export default function MyPropertiesScreen() {
@@ -124,6 +125,7 @@ export default function MyPropertiesScreen() {
           views: p.views || 0,
           leads: p.leads || 0,
           postedText,
+          rawData: p,
         };
       });
 
@@ -490,7 +492,41 @@ export default function MyPropertiesScreen() {
                 <View style={styles.actionsRow}>
                   <TouchableOpacity
                     style={styles.actionBtn}
-                    onPress={() => push({ name: 'postProperty' })}
+                    onPress={() => {
+                      const p = item.rawData || {};
+                      const lt = String(p.listingType || item.type || 'BUY').toUpperCase();
+                      const mappedMode =
+                        lt === 'BUY' ? 'sell' : lt === 'COMMERCIAL' ? 'commercial' : 'rent';
+                      const draftPayload = {
+                        id: `edit_${item.id}`,
+                        mode: mappedMode,
+                        listingType: mappedMode,
+                        step: 1,
+                        title: item.title,
+                        form: {
+                          title: p.title || item.title || '',
+                          description: p.description || '',
+                          propertyType: p.propertyType || '',
+                          bhk: p.bedrooms ? `${p.bedrooms} BHK` : '',
+                          bathrooms: p.bathrooms ? String(p.bathrooms) : '',
+                          furnishing: p.furnishing || '',
+                          superBuiltUpArea: p.area ? String(p.area) : '',
+                          locality: p.location || item.location || '',
+                          city: p.city || 'Hyderabad',
+                          price: p.price ? String(p.price) : '',
+                          amenities: Array.isArray(p.amenities) ? p.amenities : [],
+                          photos: Array.isArray(p.images) ? p.images : item.image ? [item.image] : [],
+                          photosCount: Array.isArray(p.images) ? p.images.length : item.image ? 1 : 0,
+                          ownerName: p.ownerName || user?.name || '',
+                          ownerMobile: p.ownerPhone || user?.phone || '',
+                          ownerEmail: p.ownerEmail || user?.email || '',
+                        },
+                      };
+                      push({
+                        name: 'postProperty',
+                        params: { draft: draftPayload, editPropertyId: item.id },
+                      });
+                    }}
                     activeOpacity={0.8}
                   >
                     <Pencil size={13} color="#1E293B" strokeWidth={2.2} />

@@ -282,6 +282,8 @@ const POPULAR_LOCATIONS = [
 export default function PostPropertyScreen() {
   const { pop, push, currentScreen, addAdminRequest, user, isAuthenticated, requireAuth, updateUserProfile } = useApp();
   const incomingDraft = currentScreen?.params?.draft as any;
+  const editPropertyId = currentScreen?.params?.editPropertyId as string | undefined;
+  const isEditMode = Boolean(editPropertyId);
   const resolveDraftMode = (d: any): PostMode => {
     const candidate = d?.mode && d.mode !== 'sheet' ? d.mode : d?.listingType;
     if (candidate && candidate !== 'sheet') return candidate as PostMode;
@@ -901,6 +903,8 @@ export default function PostPropertyScreen() {
       setTimeout(() => {
         formScrollRef.current?.scrollTo({ y: 0, animated: false });
       }, 50);
+    } else if (isEditMode) {
+      handleSubmit();
     } else {
       setShowPostPaymentModal(true);
     }
@@ -1284,7 +1288,17 @@ export default function PostPropertyScreen() {
         {/* Step-by-step Header */}
         <View style={styles.formHeader}>
           <TouchableOpacity
-            onPress={() => (step === 1 ? setMode('sheet') : setStep(s => (s - 1) as Step))}
+            onPress={() => {
+              if (step === 1) {
+                if (isEditMode || incomingDraft) {
+                  pop();
+                } else {
+                  setMode('sheet');
+                }
+              } else {
+                setStep(s => (s - 1) as Step);
+              }
+            }}
             style={styles.sheetBackCircle}
             activeOpacity={0.8}
           >
@@ -1292,7 +1306,9 @@ export default function PostPropertyScreen() {
           </TouchableOpacity>
           <View style={styles.formHeaderTitleCol}>
             <Text style={styles.formHeaderTitle}>
-              {mode === 'pg'
+              {isEditMode
+                ? 'Edit Property'
+                : mode === 'pg'
                 ? 'Post PG / Hostel'
                 : mode === 'flatmate'
                   ? 'Post for Flatmates'
