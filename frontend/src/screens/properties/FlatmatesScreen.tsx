@@ -497,7 +497,7 @@ export default function FlatmatesScreen() {
                     {/* Card Image Container */}
                     <View style={styles.cardImageContainer}>
                       <Image
-                        source={{ uri: item.image }}
+                        source={{ uri: item.image || 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800' }}
                         style={styles.cardImage}
                         resizeMode="cover"
                       />
@@ -524,30 +524,45 @@ export default function FlatmatesScreen() {
                         />
                       </TouchableOpacity>
 
-                      {/* Bottom-Right: Views Indicator */}
-                      <View style={styles.verifiedBadge}>
-                        <Text style={[styles.verifiedText, { color: '#475569' }]}>
-                          👁 {(item as any).views ?? (item as any).viewsCount ?? 0} Views
-                        </Text>
+                      {/* Bottom-left area & Bottom-right Ready to Move chips matching Explore */}
+                      <View style={{ position: 'absolute', bottom: 10, left: 10, right: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <View style={{ backgroundColor: 'rgba(15, 23, 42, 0.72)', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 }}>
+                          <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '500' }}>
+                            {item.baseProperty?.area ? `${item.baseProperty.area.toLocaleString()} sq.ft` : '1,200 sq.ft'}
+                          </Text>
+                        </View>
+                        <View style={{ backgroundColor: 'rgba(15, 23, 42, 0.72)', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 }}>
+                          <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '500' }}>Ready to Move</Text>
+                        </View>
                       </View>
                     </View>
 
                     {/* Card Content */}
                     <View style={[styles.cardContent, { paddingBottom: 6 }]}>
-                      <View>
-                        <Text style={styles.cardTitle} numberOfLines={1}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                        <Text style={[styles.cardTitle, { flex: 1 }]} numberOfLines={1}>
                           {item.title}
                         </Text>
-
-                        <View style={styles.locationRow}>
-                          <MapPin size={11} color="#94A3B8" strokeWidth={2} />
-                          <Text style={styles.cardLocation} numberOfLines={1}>
-                            {item.location}
-                          </Text>
-                        </View>
+                        <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '500' }}>
+                          👁 {(item as any).views ?? (item as any).viewsCount ?? 0}
+                        </Text>
                       </View>
 
-                      <Text style={styles.cardPrice}>{item.priceLabel}</Text>
+                      <View style={styles.locationRow}>
+                        <MapPin size={11} color="#94A3B8" strokeWidth={2} />
+                        <Text style={styles.cardLocation} numberOfLines={1}>
+                          {item.location}
+                        </Text>
+                      </View>
+
+                      <View style={{ height: 1, backgroundColor: '#F1F5F9', marginVertical: 8 }} />
+
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Text style={styles.cardPrice}>{item.priceLabel}</Text>
+                        <Text style={{ fontSize: 13, fontWeight: '500', color: '#0F172A' }}>
+                          Explore &rarr;
+                        </Text>
+                      </View>
                     </View>
                   </TouchableOpacity>
 

@@ -1446,12 +1446,8 @@ export default function HomeLoanScreen() {
       setStep('landing');
     } else if (step === 'income') {
       setStep('basic');
-    } else if (step === 'results') {
+    } else if (step === 'results' || step === 'lenders') {
       setStep('income');
-    } else if (step === 'lenders') {
-      setStep('apply');
-    } else if (step === 'apply') {
-      setStep('lenders');
     } else {
       setStep('landing');
     }
@@ -1575,7 +1571,6 @@ export default function HomeLoanScreen() {
               <View style={styles.heroDarkAccent} />
               <View style={styles.heroGlowOverlay} />
               <Text style={styles.heroTitle}>Get the Best Home Loan Rates</Text>
-              <Text style={styles.heroSub}>Starting from 8.35% p.a.</Text>
             </View>
 
             {/* Check Eligibility Card */}
@@ -1740,6 +1735,18 @@ export default function HomeLoanScreen() {
                 onChangeText={(text) => setForm((f) => ({ ...f, existingEmis: text }))}
               />
             </View>
+
+            {/* Property Address Field */}
+            <View style={styles.formFieldBlock}>
+              <Text style={styles.fieldLabelText}>Property Address</Text>
+              <TextInput
+                style={styles.fieldInputBox}
+                placeholder="Enter property address"
+                placeholderTextColor="#94A3B8"
+                value={form.propertyAddress}
+                onChangeText={(text) => setForm((f) => ({ ...f, propertyAddress: text }))}
+              />
+            </View>
           </View>
         )}
 
@@ -1875,7 +1882,6 @@ export default function HomeLoanScreen() {
                       onPress={() => {
                         setSelectedBankOffer(l);
                         setForm((f) => ({ ...f, selectedBank: name }));
-                        setStep('apply');
                       }}
                       activeOpacity={0.85}
                       style={[styles.lenderFigmaCard, isSelected && { borderColor: '#0284C7', borderWidth: 1.5 }]}
@@ -1998,13 +2004,11 @@ export default function HomeLoanScreen() {
               setLoading(true);
               setTimeout(() => {
                 setLoading(false);
-                setStep('apply');
-              }, 600);
+                setStep('lenders');
+              }, 400);
             } else if (step === 'results') {
               setStep('lenders');
             } else if (step === 'lenders') {
-              setStep('apply');
-            } else if (step === 'apply') {
               setLoading(true);
               (async () => {
                 try {
@@ -2055,7 +2059,7 @@ export default function HomeLoanScreen() {
             <Text style={styles.primaryActionButtonText}>
               {step === 'landing'
                 ? 'Check Eligibility'
-                : step === 'apply'
+                : step === 'lenders'
                   ? 'Submit Application'
                   : 'Continue'}
             </Text>

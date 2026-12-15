@@ -60,7 +60,7 @@ export default function SeedhaLogo({ size = 'md', light = false, variant = 'dark
     <View style={[styles.logoRow, { transform: [{ scale }] }]}>
       <SeedhaMark variant={variant} />
       <View style={styles.textColumn}>
-        <Text style={[styles.brandTitle, { color: textColor }]}>Seedha Properties</Text>
+        <Text style={[styles.brandTitle, { color: textColor }]}>Seedha</Text>
         <Text style={[styles.brandSub, { color: subColor }]}>BUY · RENT · SELL · MANAGE</Text>
       </View>
     </View>

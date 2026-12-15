@@ -564,19 +564,29 @@ export default function BuyPropertiesScreen() {
                       />
                     </TouchableOpacity>
 
-                    {/* Bottom-Right: Views Indicator */}
-                    <View style={styles.verifiedBadge}>
-                      <Text style={[styles.verifiedText, { color: '#475569' }]}>
-                        👁 {(item as any).views ?? (item as any).viewsCount ?? 0} Views
-                      </Text>
+                    {/* Bottom-left area & Bottom-right Ready to Move chips matching Explore */}
+                    <View style={{ position: 'absolute', bottom: 10, left: 10, right: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <View style={{ backgroundColor: 'rgba(15, 23, 42, 0.72)', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 }}>
+                        <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '500' }}>
+                          {item.area ? `${item.area.toLocaleString()} sq.ft` : '1,200 sq.ft'}
+                        </Text>
+                      </View>
+                      <View style={{ backgroundColor: 'rgba(15, 23, 42, 0.72)', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 }}>
+                        <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '500' }}>Ready to Move</Text>
+                      </View>
                     </View>
                   </View>
 
                   {/* Card Content */}
                   <View style={styles.cardContent}>
-                    <Text style={styles.cardTitle} numberOfLines={1}>
-                      {item.title}
-                    </Text>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                      <Text style={[styles.cardTitle, { flex: 1 }]} numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '500' }}>
+                        👁 {(item as any).views ?? (item as any).viewsCount ?? 0}
+                      </Text>
+                    </View>
 
                     <View style={styles.locationRow}>
                       <MapPin size={11} color="#94A3B8" strokeWidth={2} />
@@ -585,18 +595,16 @@ export default function BuyPropertiesScreen() {
                       </Text>
                     </View>
 
-                    {(item as any).distanceKm !== undefined && (
-                      <View style={styles.cardDistanceRow}>
-                        <Compass size={10} color="#64748B" />
-                        <Text style={styles.cardDistanceText}>
-                          {(item as any).distanceKm} km away
-                        </Text>
-                      </View>
-                    )}
+                    <View style={{ height: 1, backgroundColor: '#F1F5F9', marginVertical: 8 }} />
 
-                    <Text style={styles.cardPrice}>
-                      {item.priceLabel || `₹${item.price.toLocaleString('en-IN')}`}
-                    </Text>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Text style={styles.cardPrice}>
+                        {item.priceLabel || `₹${item.price.toLocaleString('en-IN')}`}
+                      </Text>
+                      <Text style={{ fontSize: 13, fontWeight: '500', color: '#0F172A' }}>
+                        Explore &rarr;
+                      </Text>
+                    </View>
                   </View>
                 </TouchableOpacity>
               );

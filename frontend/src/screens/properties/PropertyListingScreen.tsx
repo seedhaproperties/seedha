@@ -139,7 +139,7 @@ export default function PropertyListingScreen() {
             style={styles.headerButton}
             activeOpacity={0.8}
           >
-            <SlidersHorizontal size={16} color={colors.primary} />
+            <SlidersHorizontal size={16} color="#0F172A" />
           </TouchableOpacity>
         }
       />
@@ -305,7 +305,8 @@ const styles = StyleSheet.create({
   },
   chipsSection: {
     height: 48,
-    marginBottom: 6,
+    marginTop: 10,
+    marginBottom: 8,
   },
   chipsScroll: {
     paddingHorizontal: 16,

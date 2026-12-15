@@ -228,7 +228,7 @@ export default function LandingScreen() {
             <View style={[styles.catIconBox, { backgroundColor: '#FFF7ED' }]}>
               <Briefcase size={18} color="#EA580C" strokeWidth={2} />
             </View>
-            <Text style={styles.catTitle}>Commercial</Text>
+            <Text style={styles.catTitle} numberOfLines={1} adjustsFontSizeToFit>Commercial</Text>
             <Text style={styles.catSub}>Grow your business</Text>
           </TouchableOpacity>
         </View>

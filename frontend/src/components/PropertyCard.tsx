@@ -8,7 +8,7 @@ import {
   Animated,
   Platform,
 } from 'react-native';
-import { Heart, MapPin, BedDouble, Bath, Square, ShieldCheck, Sparkles } from 'lucide-react-native';
+import { Heart, MapPin, BedDouble, Bath, Square, ShieldCheck, Eye } from 'lucide-react-native';
 import { useApp } from '../context/AppContext';
 import type { Property } from '../types';
 import colors from '../theme/colors';
@@ -133,7 +133,8 @@ export default function PropertyCard({ property, compact = false, horizontal = f
     );
   }
 
-  const imgHeight = compact ? 130 : 180;
+  const imgHeight = compact ? 140 : 185;
+  const fallbackImage = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800';
 
   return (
     <Animated.View style={{ transform: [{ scale: cardScale }] }}>
@@ -145,8 +146,12 @@ export default function PropertyCard({ property, compact = false, horizontal = f
         activeOpacity={0.92}
       >
         <View style={[styles.imageContainer, { height: imgHeight }]}>
-          <Image source={{ uri: property.image }} style={styles.verticalImage} />
-          
+          <Image
+            source={{ uri: property.image || fallbackImage }}
+            style={styles.verticalImage}
+            resizeMode="cover"
+          />
+
           {/* Listing Type Badge */}
           <View style={[styles.badge, { backgroundColor: badge.bg, top: 10, left: 10 }]}>
             <Text style={styles.badgeText}>{badge.label}</Text>
@@ -161,55 +166,53 @@ export default function PropertyCard({ property, compact = false, horizontal = f
             >
               <Heart
                 size={16}
-                fill={saved ? colors.accent : 'transparent'}
-                color={saved ? colors.accent : colors.textMuted}
+                fill={saved ? '#FF385C' : 'transparent'}
+                color={saved ? '#FF385C' : '#1A1C1A'}
                 strokeWidth={2.2}
               />
             </TouchableOpacity>
           </Animated.View>
 
-          {/* Verified Tag */}
-          {property.verified && (
-            <View style={styles.verifiedBadge}>
-              <ShieldCheck size={11} color="#059669" strokeWidth={2.4} />
-              <Text style={styles.verifiedText}>Verified</Text>
+          {/* Bottom-left area & Bottom-right Ready to Move chips matching Explore */}
+          <View style={{ position: 'absolute', bottom: 10, left: 10, right: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ backgroundColor: 'rgba(15, 23, 42, 0.72)', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '500' }}>
+                {property.area ? `${property.area.toLocaleString()} sq.ft` : '1,200 sq.ft'}
+              </Text>
             </View>
-          )}
+            <View style={{ backgroundColor: 'rgba(15, 23, 42, 0.72)', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '500' }}>
+                {property.verified ? 'Ready to Move' : 'Verified'}
+              </Text>
+            </View>
+          </View>
         </View>
 
         <View style={styles.cardContent}>
-          <Text style={styles.verticalTitle} numberOfLines={1}>
-            {property.title}
-          </Text>
-          <View style={styles.locationRow}>
-            <MapPin size={11} color={colors.textMuted} strokeWidth={2} />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <Text style={[styles.verticalTitle, { flex: 1 }]} numberOfLines={1}>
+              {property.title}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Eye size={14} color="#64748B" strokeWidth={2} />
+              <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '500' }}>
+                {(property as any).views ?? (property as any).viewsCount ?? 0}
+              </Text>
+            </View>
+          </View>
+
+          <View style={[styles.locationRow, { marginTop: 4 }]}>
+            <MapPin size={12} color="#737373" strokeWidth={2} />
             <Text style={styles.locationText} numberOfLines={1}>
               {property.location}
             </Text>
           </View>
-          
-          <View style={styles.priceRow}>
-            <Text style={styles.verticalPrice}>{property.priceLabel}</Text>
-            <View style={styles.verifiedPill}>
-              <Text style={styles.verifiedPillText}>Direct Owner</Text>
-            </View>
-          </View>
 
-          <View style={styles.cardFooter}>
-            {property.bedrooms > 0 && (
-              <View style={styles.metaItem}>
-                <BedDouble size={11} strokeWidth={1.8} color={colors.textSecondary} />
-                <Text style={styles.metaText}>{property.bedrooms} Bed</Text>
-              </View>
-            )}
-            <View style={styles.metaItem}>
-              <Bath size={11} strokeWidth={1.8} color={colors.textSecondary} />
-              <Text style={styles.metaText}>{property.bathrooms} Bath</Text>
-            </View>
-            <View style={styles.metaItem}>
-              <Square size={11} strokeWidth={1.8} color={colors.textSecondary} />
-              <Text style={styles.metaText}>{property.area} sq.ft</Text>
-            </View>
+          <View style={{ height: 1, backgroundColor: '#F1F5F9', marginVertical: 10 }} />
+
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={styles.verticalPrice}>{property.priceLabel}</Text>
+            <Text style={{ fontSize: 13, fontWeight: '500', color: '#0F172A' }}>Explore &rarr;</Text>
           </View>
         </View>
       </TouchableOpacity>

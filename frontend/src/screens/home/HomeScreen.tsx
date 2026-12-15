@@ -791,7 +791,7 @@ export default function HomeScreen() {
               }
               activeOpacity={0.88}
             >
-              <SafeImage source={{ uri: loc.image }} style={styles.locationImage} />
+              <SafeImage source={{ uri: loc.image }} style={styles.locationImage} resizeMode="cover" />
               <View style={styles.locationScrim} />
               <View style={styles.locationTextStack}>
                 <Text style={styles.locationName}>{loc.name}</Text>
@@ -1480,12 +1480,10 @@ const styles = StyleSheet.create({
   },
   locationImage: {
     ...StyleSheet.absoluteFill,
-    width: '100%',
-    height: '100%',
   },
   locationScrim: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(9, 19, 14, 0.4)',
+    backgroundColor: 'rgba(9, 19, 14, 0.35)',
   },
   locationTextStack: {
     zIndex: 2,

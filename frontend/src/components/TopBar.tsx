@@ -24,7 +24,7 @@ export default function TopBar({ title, subtitle, showBack = true, transparent =
           style={styles.backButton}
           activeOpacity={0.7}
         >
-          <ChevronLeft size={20} color={colors.primary} strokeWidth={2.5} />
+          <ChevronLeft size={20} color="#0F172A" strokeWidth={2.5} />
         </TouchableOpacity>
       )}
       <View style={styles.titleContainer}>
@@ -69,8 +69,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 17,
-    fontWeight: '500',
-    color: colors.primary,
+    fontWeight: '600',
+    color: '#0F172A',
   },
   subtitle: {
     fontSize: 12,
