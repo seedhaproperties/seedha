@@ -8,6 +8,7 @@ import {
   Modal,
   StyleSheet,
   Platform,
+  KeyboardAvoidingView,
   Alert,
   Linking,
 } from 'react-native';
@@ -359,7 +360,10 @@ export default function HelpSupportScreen() {
       </Modal>
       {/* Support Chatbot Modal */}
       <Modal visible={showChatBot} animationType="slide" onRequestClose={() => setShowChatBot(false)}>
-        <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
+        <KeyboardAvoidingView
+          style={{ flex: 1, backgroundColor: '#F8FAFC' }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 48, paddingBottom: 14, backgroundColor: '#0F172A' }}>
             <TouchableOpacity onPress={() => setShowChatBot(false)} style={{ padding: 6 }}>
               <ChevronLeft size={22} color="#FFFFFF" />
@@ -414,7 +418,19 @@ export default function HelpSupportScreen() {
             </View>
           </ScrollView>
 
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E2E8F0' }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              paddingHorizontal: 12,
+              paddingTop: 12,
+              paddingBottom: Math.max(insets.bottom + 12, Platform.OS === 'android' ? 44 : 16),
+              backgroundColor: '#FFFFFF',
+              borderTopWidth: 1,
+              borderTopColor: '#E2E8F0',
+            }}
+          >
             <TextInput
               style={{ flex: 1, backgroundColor: '#F1F5F9', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10, fontSize: 13, color: '#0F172A' }}
               value={chatInput}
@@ -430,7 +446,7 @@ export default function HelpSupportScreen() {
               <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '600' }}>Send</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

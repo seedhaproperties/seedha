@@ -182,7 +182,7 @@ export default function SearchScreen() {
                   style={styles.suggestionRow}
                 >
                   <View style={styles.suggestionIconBox}>
-                    <MapPin size={16} color={colors.primary} />
+                    <MapPin size={16} color="#0F172A" />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.suggestionTitleText}>
@@ -246,8 +246,8 @@ export default function SearchScreen() {
 
             {/* Popular Locations */}
             <View style={[styles.rowCenter, { marginTop: 20, marginBottom: 10 }]}>
-              <TrendingUp size={14} color={colors.primary} />
-              <Text style={[styles.sectionHeader, { marginBottom: 0, marginLeft: 6 }]}>Popular Locations</Text>
+              <TrendingUp size={14} color="#0F172A" />
+              <Text style={[styles.sectionHeader, { marginBottom: 0, marginLeft: 6, color: '#0F172A' }]}>Popular Locations</Text>
             </View>
             <View style={styles.popularList}>
               {popularLocations.map(loc => (
@@ -258,7 +258,7 @@ export default function SearchScreen() {
                   activeOpacity={0.8}
                 >
                   <View style={styles.locationIconBox}>
-                    <MapPin size={14} color={colors.primary} />
+                    <MapPin size={14} color="#0F172A" />
                   </View>
                   <View style={styles.locationTextCol}>
                     <Text style={styles.locationTitle}>{loc.name}</Text>
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
   suggestionsHeaderTitle: {
     fontSize: 11,
     fontWeight: '500',
-    color: colors.primary,
+    color: '#0F172A',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
     marginBottom: 8,
@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: colors.primaryBg,
+    backgroundColor: '#F1F5F9',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   clearText: {
     fontSize: 12,
     fontWeight: '500',
-    color: colors.primary,
+    color: '#0F172A',
   },
   recentList: {
     gap: 8,

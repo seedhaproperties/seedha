@@ -26,7 +26,7 @@ export default function EmptyState({ type = 'generic', title, subtitle, ctaLabel
   return (
     <View style={styles.container}>
       <View style={styles.iconCircle}>
-        <IconComponent size={28} color={colors.primary} />
+        <IconComponent size={28} color="#0F172A" />
       </View>
       <Text style={styles.title}>{title ?? config.title}</Text>
       <Text style={styles.subtitle}>{subtitle ?? config.subtitle}</Text>
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: '500',
-    color: colors.primary,
+    color: '#DC2626',
     marginBottom: 6,
     textAlign: 'center',
   },
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   ctaButton: {
     marginTop: 20,
-    backgroundColor: colors.primary,
+    backgroundColor: '#0F172A',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 12,
