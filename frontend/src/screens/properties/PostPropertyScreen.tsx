@@ -1278,7 +1278,7 @@ export default function PostPropertyScreen() {
   const stepPercentage = Math.round((step / totalSteps) * 100);
 
   return (
-    <SafeAreaView style={styles.safeContainer}>
+    <SafeAreaView style={styles.safeContainer} edges={['top', 'left', 'right']}>
       <StatusBar style="dark" />
       <View style={styles.container}>
         {/* Step-by-step Header */}
@@ -5021,8 +5021,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexShrink: 0,
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: Platform.OS === 'ios' ? 24 : 16,
+    paddingTop: 8,
+    paddingBottom: Platform.OS === 'ios' ? 14 : 6,
     gap: 12,
     backgroundColor: '#ECEEF5',
     borderTopWidth: 1,

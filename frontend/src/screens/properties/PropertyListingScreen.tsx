@@ -280,6 +280,7 @@ const styles = StyleSheet.create({
   },
   searchContainer: {
     paddingHorizontal: 16,
+    paddingTop: 12,
     paddingBottom: 10,
   },
   searchBar: {
