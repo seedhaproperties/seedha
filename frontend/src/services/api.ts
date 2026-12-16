@@ -711,6 +711,7 @@ export const api = {
 
   // ── Property Management (Flow D) ──
   propertyManagement: {
+    getMy: () => request<any[]>('/property-management/my'),
     checkTenantVisitingAccess: () =>
       request<{ paid: boolean; fee: number }>('/property-management/tenant-visiting-access'),
     submit: (payload: {
@@ -731,6 +732,7 @@ export const api = {
 
   // ── Home Loans (Flow E) ──
   homeLoans: {
+    getMy: () => request<any[]>('/home-loans/my'),
     getTypes: () => request<any[]>('/home-loans/types'),
     calculate: (payload: { loanAmount: number; interestRate: number; tenureYears: number; monthlyIncome?: number; existingEmi?: number }) =>
       request<any>('/home-loans/calculate', {
@@ -754,6 +756,7 @@ export const api = {
 
   // ── Rental Agreements (Flow F) ──
   rentalAgreements: {
+    getMy: () => request<any[]>('/rental-agreements/my'),
     preview: (details: any) =>
       request<any>('/rental-agreements/preview', {
         method: 'POST',
@@ -769,6 +772,7 @@ export const api = {
 
   // ── Owner Background Verification (Flow G & Flow B) ──
   ownerBackground: {
+    getMy: () => request<any[]>('/owner-background/my'),
     checkAccess: () =>
       request<{ paid: boolean; fee: number; transaction: any }>('/owner-background/access'),
     create: (payload: { flatNumber: string; buildingName: string; propertyAddress: string; city: string; ownerName: string; ownerPhone: string }) =>

@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts, Poppins_400Regular, Poppins_500Medium } from '@expo-google-fonts/poppins';
 import { AppProvider, useApp, BYPASS_AUTH_FOR_DEV } from './context/AppContext';
 import { fcmService } from './services/fcmService';
+import MyServicesScreen from './screens/profile/MyServicesScreen';
 import { BottomNav } from './components';
 import {
   SplashScreen,
@@ -116,6 +117,7 @@ function ScreenRouter() {
       case 'explore': return <HomeScreen />;
       case 'myProperty':
       case 'myProperties': return <MyPropertiesScreen />;
+      case 'myServices': return <MyServicesScreen />;
       case 'payments': return <PaymentsScreen />;
       case 'profile': return <ProfileScreen />;
       case 'personalInformation': return <PersonalInformationScreen />;
