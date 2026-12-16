@@ -1,4 +1,4 @@
-import { Platform, Alert, PermissionsAndroid } from 'react-native';
+import { Platform, Alert, PermissionsAndroid, NativeModules } from 'react-native';
 import { api } from './api';
 
 let messagingModule: any = null;
@@ -8,7 +8,7 @@ let messagingModule: any = null;
  * Prevents bundling failures on Web and gracefully falls back in non-native environments.
  */
 function getMessaging() {
-  if (Platform.OS === 'web') return null;
+  if (Platform.OS === 'web' || !NativeModules?.RNFBAppModule) return null;
   if (messagingModule) return messagingModule;
 
   try {

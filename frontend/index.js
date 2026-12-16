@@ -1,5 +1,5 @@
 import { registerRootComponent } from 'expo';
-import { Platform } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 import App from './src/App';
 
 // Inject global web styles so html, body and #root immediately have full viewport height
@@ -23,8 +23,8 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
   } catch {}
 }
 
-// Register background message handler for Firebase Cloud Messaging
-if (Platform.OS !== 'web') {
+// Register background message handler for Firebase Cloud Messaging (only when native RNFBAppModule is present)
+if (Platform.OS !== 'web' && NativeModules?.RNFBAppModule) {
   try {
     const messaging = require('@react-native-firebase/messaging').default;
     messaging().setBackgroundMessageHandler(async (remoteMessage) => {
