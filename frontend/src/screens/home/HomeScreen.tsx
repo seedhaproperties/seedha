@@ -303,7 +303,6 @@ export default function HomeScreen() {
             <SeedhaMark dimension={26} variant="blue" />
             <View style={styles.brandTextStack}>
               <Text style={styles.brandTitle}>Seedha</Text>
-              <Text style={styles.brandSubtitle}>PROPERTIES</Text>
             </View>
           </TouchableOpacity>
         </View>
