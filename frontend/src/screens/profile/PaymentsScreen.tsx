@@ -435,57 +435,16 @@ export default function PaymentsScreen() {
           })}
         </View>
 
-        {/* Saved payment methods Section */}
+        {/* Terms and conditions link */}
         <View style={styles.savedSection}>
-          <Text style={styles.sectionHeading}>Saved payment methods</Text>
-
-          <View style={styles.methodsList}>
-            {savedMethods.map((m) => (
-              <View key={m.id} style={styles.methodCard}>
-                <View style={styles.methodIconBox}>
-                  {m.type === 'upi' ? (
-                    <Smartphone size={18} color="#64748B" strokeWidth={2.2} />
-                  ) : m.type === 'card' ? (
-                    <CreditCard size={18} color="#64748B" strokeWidth={2.2} />
-                  ) : (
-                    <Landmark size={18} color="#64748B" strokeWidth={2.2} />
-                  )}
-                </View>
-
-                <View style={styles.methodInfo}>
-                  <Text style={styles.methodTitle}>{m.title}</Text>
-                  <Text style={styles.methodSub}>{m.subtitle}</Text>
-                </View>
-
-                <TouchableOpacity
-                  onPress={() => handleRemoveMethod(m.id, m.title)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.removeText}>Remove</Text>
-                </TouchableOpacity>
-              </View>
-            ))}
-
-            {/* + Add payment method button */}
-            <TouchableOpacity
-              style={styles.addMethodBtn}
-              onPress={() => setShowAddMethodModal(true)}
-              activeOpacity={0.85}
-            >
-              <Plus size={15} color="#1E293B" strokeWidth={2.4} />
-              <Text style={styles.addMethodText}>Add payment method</Text>
-            </TouchableOpacity>
-
-            {/* Terms and conditions link */}
-            <TouchableOpacity
-              style={styles.termsTriggerBtn}
-              onPress={() => setShowTermsModal(true)}
-              activeOpacity={0.85}
-            >
-              <Shield size={15} color="#15803D" />
-              <Text style={styles.termsTriggerText}>Payment Terms & 100% Refund Policy</Text>
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            style={styles.termsTriggerBtn}
+            onPress={() => setShowTermsModal(true)}
+            activeOpacity={0.85}
+          >
+            <Shield size={15} color="#15803D" />
+            <Text style={styles.termsTriggerText}>Payment Terms & 100% Refund Policy</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
 

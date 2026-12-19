@@ -117,6 +117,21 @@ export const PaymentGatewayModal: React.FC<PaymentGatewayModalProps> = ({
       // 2. Open Razorpay Checkout on Web
       if (Platform.OS === 'web' && typeof window !== 'undefined') {
         setLoadingStage('Opening Razorpay Checkout...');
+        if (typeof document !== 'undefined' && !document.getElementById('seedha-razorpay-fix')) {
+          const style = document.createElement('style');
+          style.id = 'seedha-razorpay-fix';
+          style.textContent = `
+            .razorpay-container,
+            iframe.razorpay-checkout-frame {
+              width: 100vw !important;
+              height: 100vh !important;
+              max-width: 100vw !important;
+              max-height: 100vh !important;
+              z-index: 999999 !important;
+            }
+          `;
+          document.head.appendChild(style);
+        }
         const loadRazorpay = () =>
           new Promise<boolean>((resolve) => {
             if ((window as any).Razorpay) return resolve(true);

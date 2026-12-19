@@ -79,11 +79,6 @@ apiClient.interceptors.response.use(
         }
       }
 
-      const currentToken = localStorage.getItem('seedha_admin_token');
-      if (currentToken?.startsWith('seedha_jwt_')) {
-        return Promise.reject(error);
-      }
-
       const currentPath = window.location.pathname;
       if (!currentPath.includes('/login')) {
         localStorage.removeItem('seedha_admin_token');

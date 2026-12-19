@@ -14,16 +14,20 @@ export class PropertyManagementService {
     const fee = 2499;
     if (!userId) return { paid: false, fee };
     if (this.prisma?.isConnected) {
-      const tx = await this.prisma.paymentTransaction.findFirst({
-        where: {
-          userId,
-          purpose: 'tenant_visiting_guide',
-          status: 'SUCCESS',
-          amount: { gte: fee },
-        },
-        orderBy: { createdAt: 'desc' },
-      });
-      if (tx) return { paid: true, fee, transaction: tx };
+      try {
+        const tx = await this.prisma.paymentTransaction.findFirst({
+          where: {
+            userId,
+            purpose: 'tenant_visiting_guide',
+            status: 'SUCCESS',
+            amount: { gte: fee },
+          },
+          orderBy: { createdAt: 'desc' },
+        });
+        if (tx) return { paid: true, fee, transaction: tx };
+      } catch {
+        // Fallback to unpaid if DB query fails
+      }
     }
     return { paid: false, fee };
   }

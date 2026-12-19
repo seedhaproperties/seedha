@@ -367,7 +367,7 @@ export default function HomeScreen() {
 
           <TouchableOpacity
             style={styles.filterButton}
-            onPress={() => handleProtectedNavigate({ name: 'filters' }, 'Filters')}
+            onPress={() => handleProtectedNavigate({ name: 'filters', params: { from: 'home' } }, 'Filters')}
             activeOpacity={0.8}
           >
             <SlidersHorizontal size={16} color="#1A1C1A" strokeWidth={2.4} />

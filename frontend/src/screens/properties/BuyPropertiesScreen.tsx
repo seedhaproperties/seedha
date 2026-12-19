@@ -330,7 +330,6 @@ export default function BuyPropertiesScreen() {
   const isHeaderCollapsedRef = useRef(false);
 
   const handleScroll = useCallback((event: any) => {
-    if (Platform.OS !== 'web') return;
     const y = event.nativeEvent.contentOffset.y;
     if (y > 40 && !isHeaderCollapsedRef.current) {
       isHeaderCollapsedRef.current = true;
@@ -505,6 +504,8 @@ export default function BuyPropertiesScreen() {
         decelerationRate="normal"
         overScrollMode="never"
         keyboardShouldPersistTaps="handled"
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
       >
         {filteredProperties.length === 0 ? (
           <View style={styles.emptyContainer}>

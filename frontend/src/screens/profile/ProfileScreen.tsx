@@ -224,22 +224,6 @@ export default function ProfileScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>Quick access</Text>
-            {isAuthenticated && (
-              <TouchableOpacity
-                style={styles.editCountsBtn}
-                onPress={() => {
-                  setEditSaved(savedCount);
-                  setEditActivity(activityCount);
-                  setEditProperties(propertiesCount);
-                  setEditServices(servicesCount);
-                  setShowCountsModal(true);
-                }}
-                activeOpacity={0.7}
-              >
-                <SlidersHorizontal size={12} color="#2563EB" strokeWidth={2.4} />
-                <Text style={styles.editCountsBtnText}>Edit Counts</Text>
-              </TouchableOpacity>
-            )}
           </View>
 
           {/* Saved Properties */}

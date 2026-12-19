@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
-import { ChevronLeft, ChevronRight, Plus, Download, FileSignature, BadgeIndianRupee, CheckCircle2 } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Plus, Download, FileSignature, BadgeIndianRupee, CheckCircle2, Clock } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
 
@@ -12,16 +12,20 @@ const formatShortDate = (iso?: string) => {
 };
 
 export default function MyServicesScreen() {
-  const { pop, push, setTab } = useApp();
+  const { pop, push, setTab, user } = useApp();
   const [activeTab, setActiveTab] = useState<'pm' | 'agreements' | 'loans' | 'reports'>('pm');
   const [agrFilter, setAgrFilter] = useState<'all' | 'active' | 'pending' | 'expired'>('all');
   const [loading, setLoading] = useState(true);
-  const [pmApps, setPmApps] = useState<Array<{ id: string; title: string; sub: string; tags: string[] }>>([]);
+  const [pmApps, setPmApps] = useState<Array<{ id: string; title: string; sub: string; tags: string[]; ref: string; assignedGuide?: string }>>([]);
   const [agreementsList, setAgreementsList] = useState<Array<{ id: string; title: string; parties: string; rent: string; start: string; end: string; status: 'Active' | 'Pending' | 'Expired' }>>([]);
   const [homeLoansList, setHomeLoansList] = useState<Array<{ id: string; bank: string; sub: string; amount: string; emi: string; tenure: string; rate: string; property: string; docs: string }>>([]);
   const [reportsList, setReportsList] = useState<Array<{ id: string; title: string; loc: string; ref: string; statusLabel: string }>>([]);
 
   useEffect(() => {
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     let mounted = true;
     const loadServices = async () => {
       setLoading(true);
@@ -40,6 +44,8 @@ export default function MyServicesScreen() {
               id: String(item.id || `pm-${idx}`),
               title: item.flatDetails || item.propertyTitle || 'Property Management',
               sub: `${[item.locality, item.city].filter(Boolean).join(', ') || item.address || 'India'} · Applied ${formatShortDate(item.createdAt)}`,
+              ref: `TVG-${String(item.id || idx).slice(0, 12)}`,
+              assignedGuide: item.assignedGuide || item.guideName || item.staffName || undefined,
               tags: item.serviceRequested
                 ? String(item.serviceRequested).split(',').map((s: string) => s.trim()).filter(Boolean)
                 : ['Property management'],
@@ -193,8 +199,37 @@ export default function MyServicesScreen() {
         {activeTab === 'pm' &&
           pmApps.map((item) => (
             <View key={item.id} style={styles.card}>
+              {item.assignedGuide ? (
+                <View style={{ backgroundColor: '#ECFDF5', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#BBF7D0', marginBottom: 12 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <CheckCircle2 size={16} color="#16A34A" />
+                    <Text style={{ fontSize: 13.5, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                      Local guide assigned
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 11.5, color: '#475569', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
+                    Your Seedha guide: {item.assignedGuide}
+                  </Text>
+                </View>
+              ) : (
+                <View style={{ backgroundColor: '#FEFCE8', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#FEF08A', marginBottom: 12 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Clock size={16} color="#854D0E" />
+                    <Text style={{ fontSize: 13.5, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                      Awaiting guide assignment
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 11.5, color: '#64748B', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
+                    Your request is saved. No local guide is assigned yet.
+                  </Text>
+                </View>
+              )}
+
               <Text style={styles.cardTitle}>{item.title}</Text>
               <Text style={styles.cardSub}>{item.sub}</Text>
+              <Text style={{ fontSize: 11.5, color: '#64748B', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
+                Reference: {item.ref}
+              </Text>
               <View style={styles.tagsWrap}>
                 {item.tags.map((t) => (
                   <View key={t} style={styles.tagPill}>

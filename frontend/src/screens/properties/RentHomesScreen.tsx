@@ -28,6 +28,7 @@ import {
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../context/AppContext';
+import BuyStylePropertyCard from '../../components/BuyStylePropertyCard';
 import { api } from '../../services/api';
 import { detectLiveLocation } from '../../services/locationService';
 import {
@@ -315,7 +316,6 @@ export default function RentHomesScreen() {
   const isHeaderCollapsedRef = useRef(false);
 
   const handleScroll = useCallback((event: any) => {
-    if (Platform.OS !== 'web') return;
     const y = event.nativeEvent.contentOffset.y;
     if (y > 40 && !isHeaderCollapsedRef.current) {
       isHeaderCollapsedRef.current = true;
@@ -471,6 +471,8 @@ export default function RentHomesScreen() {
         decelerationRate="normal"
         overScrollMode="never"
         keyboardShouldPersistTaps="handled"
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
       >
           {filteredProperties.length === 0 ? (
             <View style={styles.emptyContainer}>
@@ -490,103 +492,22 @@ export default function RentHomesScreen() {
             </View>
           ) : (
             <View style={styles.gridContainer}>
-              {filteredProperties.map((item) => {
-                const isFav = savedIds.has(item.id);
-                return (
-                  <TouchableOpacity
-                    key={item.id}
-                    style={styles.card}
-                    onPress={() => handleCardPress(item)}
-                    activeOpacity={0.92}
-                  >
-                    {/* Card Image Container */}
-                    <View style={styles.cardImageContainer}>
-                      <Image
-                        source={{ uri: item.image }}
-                        style={styles.cardImage}
-                        resizeMode="cover"
-                      />
-
-                      {/* Top-Left: Purple 'For Rent' Badge */}
-                      <View style={styles.forRentBadge}>
-                        <Text style={styles.forRentText}>For Rent</Text>
-                      </View>
-
-                      {/* Top-Right: Circular Favourite Heart Button */}
-                      <TouchableOpacity
-                        style={styles.heartCircle}
-                        onPress={(e) => {
-                          e.stopPropagation?.();
-                          toggleSaved(item.id);
-                        }}
-                        activeOpacity={0.8}
-                      >
-                        <Heart
-                          size={15}
-                          color={isFav ? '#EF4444' : '#64748B'}
-                          fill={isFav ? '#EF4444' : 'transparent'}
-                          strokeWidth={2.2}
-                        />
-                      </TouchableOpacity>
-
-                      {/* Bottom-Right: Verified Badge (if verified) */}
-                      {item.verified && (
-                        <View style={styles.verifiedBadge}>
-                          <ShieldCheck size={11} color="#059669" strokeWidth={2.4} />
-                          <Text style={styles.verifiedText}>Verified</Text>
-                        </View>
-                      )}
-                    </View>
-
-                    {/* Card Content */}
-                    <View style={styles.cardContent}>
-                      <Text style={styles.cardTitle} numberOfLines={1}>
-                        {item.title}
-                      </Text>
-
-                      <View style={styles.locationRow}>
-                        <MapPin size={11} color="#94A3B8" strokeWidth={2} />
-                        <Text style={styles.cardLocation} numberOfLines={1}>
-                          {item.location}
-                        </Text>
-                      </View>
-
-                      {(item as any).distanceKm !== undefined && (
-                        <View style={styles.cardDistanceRow}>
-                          <Compass size={10} color="#64748B" />
-                          <Text style={styles.cardDistanceText}>
-                            {(item as any).distanceKm} km away
-                          </Text>
-                        </View>
-                      )}
-
-                      <Text style={styles.cardPrice}>
-                        {item.priceLabel || `₹${item.price.toLocaleString('en-IN')}/month`}
-                      </Text>
-
-                      {/* Specifications Row: Beds, Baths, Area */}
-                      <View style={styles.specsRow}>
-                        {item.bedrooms > 0 && (
-                          <View style={styles.specItem}>
-                            <BedDouble size={11} color="#94A3B8" strokeWidth={1.8} />
-                            <Text style={styles.specText}>{item.bedrooms} Bed</Text>
-                          </View>
-                        )}
-                        <View style={styles.specItem}>
-                          <Bath size={11} color="#94A3B8" strokeWidth={1.8} />
-                          <Text style={styles.specText}>{item.bathrooms} Bath</Text>
-                        </View>
-                        {item.area > 0 && (
-                          <View style={styles.specItem}>
-                            <Square size={10} color="#94A3B8" strokeWidth={1.8} />
-                            <Text style={styles.specText}>{item.area} sq.ft</Text>
-                          </View>
-                        )}
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
+              {filteredProperties.map((item) => (
+                <BuyStylePropertyCard
+                  key={item.id}
+                  image={item.image}
+                  badgeText="For Rent"
+                  leftChipText={item.area ? `${item.area.toLocaleString()} sq.ft` : '1,100 sq.ft'}
+                  rightChipText={(item as any).furnishing || 'Ready to Move'}
+                  title={item.title}
+                  views={(item as any).views ?? (item as any).viewsCount ?? 0}
+                  location={item.location}
+                  priceText={item.priceLabel || `₹${item.price.toLocaleString('en-IN')}/mo`}
+                  isFav={savedIds.has(item.id)}
+                  onPress={() => handleCardPress(item)}
+                  onToggleFav={() => toggleSaved(item.id)}
+                />
+              ))}
             </View>
           )}
         </ScrollView>

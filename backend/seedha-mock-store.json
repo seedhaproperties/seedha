@@ -2611,7 +2611,24 @@
       "updatedAt": "2026-12-05T08:14:30.624Z"
     }
   ],
-  "propertyManagementRequests": [],
+  "propertyManagementRequests": [
+    {
+      "id": "pm-1797688691337",
+      "ownerId": "usr_1794847220076",
+      "ownerName": "Murali Krishna",
+      "ownerPhone": "+917799009855",
+      "flatDetails": "Apartment in Bangalore",
+      "address": "Indiranagar, Bangalore, Karnataka - 560038",
+      "city": "Bangalore",
+      "locality": "Indiranagar",
+      "serviceRequested": "Full Property Care (Apartment)",
+      "photos": [],
+      "status": "SUBMITTED",
+      "locationMatched": false,
+      "createdAt": "2026-12-19T13:58:11.337Z",
+      "updatedAt": "2026-12-19T13:58:11.337Z"
+    }
+  ],
   "homeLoanRequests": [
     {
       "id": "loan-1796784164819",
@@ -2870,6 +2887,62 @@
   ],
   "chatUnlocks": [],
   "notifications": [
+    {
+      "id": "notif_1797688717639_9v3n",
+      "userId": "usr_1794812268930",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹2,499 for tenant_visiting_guide was successful. Txn: pay_UDvisl3kzIwabR",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "pay_UDvisl3kzIwabR"
+      },
+      "createdAt": "2026-12-19T13:58:37.638Z"
+    },
+    {
+      "id": "notif_1797688685526_16xx",
+      "userId": "usr_1794847220076",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹2,499 for tenant_visiting_guide was successful. Txn: TXN_1797688682324_9552",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "TXN_1797688682324_9552"
+      },
+      "createdAt": "2026-12-19T13:58:05.526Z"
+    },
+    {
+      "id": "notif_1797573502395_p7pb",
+      "userId": "usr_1794812268930",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹2,499 for tenant_visiting_guide was successful. Txn: pay_UDP0TRHsIea1G8",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "pay_UDP0TRHsIea1G8"
+      },
+      "createdAt": "2026-12-18T05:58:22.395Z"
+    },
+    {
+      "id": "notif_1797573043629_plo9",
+      "userId": "usr_1794812268930",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹2,499 for tenant_visiting_guide was successful. Txn: pay_UDOsNXRnXEgs2P",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "pay_UDOsNXRnXEgs2P"
+      },
+      "createdAt": "2026-12-18T05:50:43.629Z"
+    },
     {
       "id": "notif_1797316968063_oahk",
       "userId": "usr_1794812268930",

@@ -35,7 +35,7 @@ const MIN_BUDGET = 5000;
 const MAX_BUDGET = 100000;
 
 export default function FiltersScreen() {
-  const { currentScreen, pop, activeFilters, setFilters, flatmatesFilters, setFlatmatesFilters } = useApp();
+  const { currentScreen, pop, push, activeFilters, setFilters, flatmatesFilters, setFlatmatesFilters } = useApp();
 
   // Check if opened from Flatmates page
   const isFlatmatesScope = (currentScreen.params as any)?.scope === 'flatmates';
@@ -172,11 +172,19 @@ export default function FiltersScreen() {
         locations: selectedLocations,
       });
     }
-    pop();
+    if (!isFlatmatesScope && (currentScreen.params as any)?.from === 'home') {
+      push({ name: 'search' });
+    } else {
+      pop();
+    }
   };
 
   const handleCancel = () => {
-    pop();
+    if (!isFlatmatesScope && (currentScreen.params as any)?.from === 'home') {
+      push({ name: 'search' });
+    } else {
+      pop();
+    }
   };
 
   return (

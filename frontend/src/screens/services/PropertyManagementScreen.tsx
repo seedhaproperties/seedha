@@ -25,6 +25,7 @@ import {
   Check,
   Clock,
   Users,
+  KeyRound,
   IndianRupee,
   Wrench,
   ClipboardList,
@@ -372,6 +373,65 @@ export default function PropertyManagementScreen() {
                 One team for tenants, rent, maintenance and regular inspections.
               </Text>
             </View>
+          </View>
+
+          {/* Tenant Visit Guide Promo Card */}
+          <View
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 18,
+              padding: 16,
+              borderWidth: 1,
+              borderColor: '#E2E8F0',
+              marginBottom: 14,
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 12,
+                  backgroundColor: '#FFFFFF',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderWidth: 1,
+                  borderColor: '#DBEAFE',
+                }}
+              >
+                <KeyRound size={18} color="#0F172A" strokeWidth={2} />
+              </View>
+              <Text style={{ fontSize: 15, fontWeight: '600', color: '#0F172A' }}>
+                Tenant Visit Guide
+              </Text>
+            </View>
+
+            <Text style={{ fontSize: 12.5, color: '#475569', lineHeight: 19, marginTop: 12 }}>
+              Live in Hyderabad but rent out a flat in Vizag? Book once and Seedha will match you with an available local guide who can show your flat to multiple prospective tenants.
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => {
+                setSelectedServices(['tenant_visiting']);
+                setViewMode('propertyDetails');
+              }}
+              activeOpacity={0.88}
+              style={{
+                marginTop: 14,
+                backgroundColor: '#0F172A',
+                borderRadius: 12,
+                paddingVertical: 13,
+                paddingHorizontal: 16,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 13.5, fontWeight: '600' }}>
+                Book a visit guide
+              </Text>
+              <ArrowRight size={17} color="#FFFFFF" strokeWidth={2.2} />
+            </TouchableOpacity>
           </View>
 
           {/* Section Heading */}
@@ -896,21 +956,37 @@ export default function PropertyManagementScreen() {
                 { key: 'maintenance', label: 'Property Maintenance', sub: 'Verified repair professionals' },
                 { key: 'agreementManagement', label: 'Agreement Management', sub: 'Digital & e-stamp agreements' },
                 { key: 'paymentTracking', label: 'Payment Tracking', sub: 'Real-time rent & payout ledger' },
-              ].map((svc) => (
-                <View
-                  key={svc.key}
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: 14,
-                    padding: 12,
-                    borderWidth: 1,
-                    borderColor: '#E2E8F0',
-                  }}
-                >
-                  <Text style={{ fontSize: 13.5, fontWeight: '600', color: '#0F172A' }}>{svc.label}</Text>
-                  <Text style={{ fontSize: 11.5, color: '#64748B', marginTop: 2 }}>{svc.sub}</Text>
-                </View>
-              ))}
+              ].map((svc) => {
+                const isSelected = selectedServices.includes(svc.key);
+                return (
+                  <TouchableOpacity
+                    key={svc.key}
+                    onPress={() => toggleService(svc.key)}
+                    activeOpacity={0.85}
+                    style={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: 14,
+                      padding: 12,
+                      borderWidth: isSelected ? 1.5 : 1,
+                      borderColor: isSelected ? '#0F172A' : '#E2E8F0',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                    }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 13.5, fontWeight: '600', color: '#0F172A' }}>{svc.label}</Text>
+                      <Text style={{ fontSize: 11.5, color: '#64748B', marginTop: 2 }}>{svc.sub}</Text>
+                    </View>
+                    <CheckCircle2
+                      size={18}
+                      color={isSelected ? '#0F172A' : '#CBD5E1'}
+                      strokeWidth={2}
+                    />
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           )}
 
@@ -1080,13 +1156,9 @@ export default function PropertyManagementScreen() {
             <Text style={styles.reviewRowKey}>City</Text>
             <Text style={styles.reviewRowVal}>{displayCity}</Text>
           </View>
-          <View style={styles.reviewRow}>
-            <Text style={styles.reviewRowKey}>Services</Text>
-            <Text style={styles.reviewRowVal}>{displayServicesCount}</Text>
-          </View>
           <View style={[styles.reviewRow, { borderBottomWidth: 0 }]}>
-            <Text style={styles.reviewRowKey}>Consultation</Text>
-            <Text style={styles.reviewRowVal}>Free</Text>
+            <Text style={styles.reviewRowKey}>Consultation Fee</Text>
+            <Text style={styles.reviewRowVal}>₹2,499</Text>
           </View>
         </View>
 
@@ -1111,7 +1183,7 @@ export default function PropertyManagementScreen() {
             <ActivityIndicator color="#FFFFFF" />
           ) : (
             <>
-              <Text style={styles.requestCallBtnText}>Request a Call</Text>
+              <Text style={styles.requestCallBtnText}>Request Local Guide</Text>
               <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.2} />
             </>
           )}

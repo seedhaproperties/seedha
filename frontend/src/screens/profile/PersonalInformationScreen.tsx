@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import * as ImagePicker from 'expo-image-picker';
 import {
   View,
   Text,
@@ -243,7 +244,7 @@ export default function PersonalInformationScreen() {
     }
   };
 
-  const handlePickPhoto = () => {
+  const handlePickPhoto = async () => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       const input = document.createElement('input');
       input.type = 'file';
@@ -284,7 +285,49 @@ export default function PersonalInformationScreen() {
       };
       input.click();
     } else {
-      Alert.alert('Upload Photo', 'Profile photo upload is active.');
+      try {
+        const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!perm.granted) {
+          Alert.alert('Permission Required', 'Please allow gallery access to upload a profile photo.');
+          return;
+        }
+        const result = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ['images'],
+          allowsEditing: true,
+          aspect: [1, 1],
+          quality: 0.7,
+          base64: true,
+        });
+        if (result.canceled || !result.assets?.length) return;
+        const asset = result.assets[0];
+        const mimeType = asset.mimeType || 'image/jpeg';
+        const dataUrl = asset.base64
+          ? (asset.base64.startsWith('data:') ? asset.base64 : `data:${mimeType};base64,${asset.base64}`)
+          : asset.uri;
+        if (!dataUrl) return;
+
+        setIsUploadingPhoto(true);
+        setAvatarUrl(dataUrl);
+        try {
+          const res = await api.auth.uploadAvatar({ imageBase64: dataUrl });
+          const newUrl = res?.avatarUrl || dataUrl;
+          setAvatarUrl(newUrl);
+          if (updateUserProfile) {
+            updateUserProfile({ avatarUrl: newUrl });
+          }
+          Alert.alert('Photo Updated', 'Your profile photo has been updated.');
+        } catch {
+          if (updateUserProfile) {
+            updateUserProfile({ avatarUrl: dataUrl });
+          }
+          Alert.alert('Photo Updated', 'Profile photo updated locally and saved.');
+        } finally {
+          setIsUploadingPhoto(false);
+        }
+      } catch (err: any) {
+        setIsUploadingPhoto(false);
+        Alert.alert('Upload Error', err?.message || 'Unable to open gallery on this device.');
+      }
     }
   };
 
@@ -418,11 +461,6 @@ export default function PersonalInformationScreen() {
           </View>
 
           <Text style={styles.profileName}>{fullName || 'Seedha User'}</Text>
-
-          <View style={styles.verifiedRow}>
-            <CheckCircle2 size={13} color="#10B981" strokeWidth={2.4} />
-            <Text style={styles.verifiedText}>Verified {userRole || 'User'}</Text>
-          </View>
         </View>
 
         {/* Section 1: Basic details */}

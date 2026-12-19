@@ -45,6 +45,8 @@ __decorate([
 ], PropertyManagementController.prototype, "checkTenantVisitingAccess", null);
 __decorate([
     Post('requests'),
+    UseGuards(JwtAuthGuard),
+    ApiBearerAuth(),
     ApiOperation({ summary: 'Owner uploads flat details for Property Management (Diagram 1 Flow D)' }),
     ApiResponse({ status: 201, description: 'Direct to Admin for review and location check' }),
     __param(0, Body()),

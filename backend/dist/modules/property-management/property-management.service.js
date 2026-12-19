@@ -23,17 +23,21 @@ let PropertyManagementService = PropertyManagementService_1 = class PropertyMana
         if (!userId)
             return { paid: false, fee };
         if (this.prisma?.isConnected) {
-            const tx = await this.prisma.paymentTransaction.findFirst({
-                where: {
-                    userId,
-                    purpose: 'tenant_visiting_guide',
-                    status: 'SUCCESS',
-                    amount: { gte: fee },
-                },
-                orderBy: { createdAt: 'desc' },
-            });
-            if (tx)
-                return { paid: true, fee, transaction: tx };
+            try {
+                const tx = await this.prisma.paymentTransaction.findFirst({
+                    where: {
+                        userId,
+                        purpose: 'tenant_visiting_guide',
+                        status: 'SUCCESS',
+                        amount: { gte: fee },
+                    },
+                    orderBy: { createdAt: 'desc' },
+                });
+                if (tx)
+                    return { paid: true, fee, transaction: tx };
+            }
+            catch {
+            }
         }
         return { paid: false, fee };
     }

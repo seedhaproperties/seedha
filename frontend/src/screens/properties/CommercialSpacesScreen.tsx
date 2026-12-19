@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Platform,
   Modal,
+  Animated,
 } from 'react-native';
 import {
   ChevronLeft,
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../context/AppContext';
+import BuyStylePropertyCard from '../../components/BuyStylePropertyCard';
 import { api } from '../../services/api';
 import { detectLiveLocation } from '../../services/locationService';
 import {
@@ -298,6 +300,28 @@ export default function CommercialSpacesScreen() {
   const activeSortLabel =
     SORT_OPTIONS.find((o) => o.value === selectedSort)?.label || 'Relevance';
 
+  const headerAnim = useRef(new Animated.Value(1)).current;
+  const isHeaderCollapsedRef = useRef(false);
+
+  const handleScroll = useCallback((event: any) => {
+    const y = event.nativeEvent.contentOffset.y;
+    if (y > 40 && !isHeaderCollapsedRef.current) {
+      isHeaderCollapsedRef.current = true;
+      Animated.timing(headerAnim, {
+        toValue: 0,
+        duration: 220,
+        useNativeDriver: false,
+      }).start();
+    } else if (y <= 10 && isHeaderCollapsedRef.current) {
+      isHeaderCollapsedRef.current = false;
+      Animated.timing(headerAnim, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: false,
+      }).start();
+    }
+  }, [headerAnim]);
+
   return (
     <View style={styles.container}>
       {/* ── 1. Header Bar ── */}
@@ -326,7 +350,14 @@ export default function CommercialSpacesScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* ── 2. Search Bar ── */}
+      {/* ── 2. Search Bar (Collapsible on Scroll) ── */}
+      <Animated.View
+        style={{
+          maxHeight: headerAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 320] }),
+          opacity: headerAnim,
+          overflow: 'hidden',
+        }}
+      >
       <View style={styles.searchContainer}>
         <View style={styles.searchBar}>
           <Search size={17} color="#94A3B8" strokeWidth={2} />
@@ -402,6 +433,7 @@ export default function CommercialSpacesScreen() {
         selectedRadius={selectedRadius}
         onSelectRadius={setSelectedRadius}
       />
+      </Animated.View>
 
       {/* Auto-expansion banner */}
       {autoExpandedNotice && (
@@ -415,6 +447,8 @@ export default function CommercialSpacesScreen() {
       <ScrollView
         style={styles.scrollArea}
         contentContainerStyle={styles.gridScrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
       >
         {filteredProperties.length === 0 ? (
@@ -436,89 +470,22 @@ export default function CommercialSpacesScreen() {
           </View>
         ) : (
           <View style={styles.gridContainer}>
-            {filteredProperties.map((item) => {
-              const isFav = savedIds.has(item.id);
-              const badgeLabel = getBadgeLabel(item);
-              return (
-                <TouchableOpacity
-                  key={item.id}
-                  style={styles.card}
-                  onPress={() => handleCardPress(item)}
-                  activeOpacity={0.92}
-                >
-                  {/* Card Image Container */}
-                  <View style={styles.cardImageContainer}>
-                    <Image
-                      source={{ uri: item.image }}
-                      style={styles.cardImage}
-                      resizeMode="cover"
-                    />
-
-                    {/* Top-Left: Distinct For Sale (Black) / For Rent (Slate) Badge */}
-                    <View
-                      style={[
-                        styles.commercialBadge,
-                        badgeLabel === 'For Rent' && { backgroundColor: 'rgba(51, 65, 85, 0.90)' },
-                      ]}
-                    >
-                      <Text style={styles.commercialBadgeText}>{badgeLabel}</Text>
-                    </View>
-
-                    {/* Top-Right: Circular Heart Button */}
-                    <TouchableOpacity
-                      style={styles.heartCircle}
-                      onPress={(e) => {
-                        e.stopPropagation();
-                        toggleSaved(item.id);
-                      }}
-                      activeOpacity={0.8}
-                    >
-                      <Heart
-                        size={14}
-                        color={isFav ? '#EF4444' : '#334155'}
-                        fill={isFav ? '#EF4444' : 'transparent'}
-                        strokeWidth={2.2}
-                      />
-                    </TouchableOpacity>
-
-                    {/* Bottom-Right: Verified Pill */}
-                    {item.verified && (
-                      <View style={styles.verifiedPill}>
-                        <ShieldCheck size={11} color="#059669" strokeWidth={2.5} />
-                        <Text style={styles.verifiedText}>Verified</Text>
-                      </View>
-                    )}
-                  </View>
-
-                  {/* Card Content */}
-                  <View style={styles.cardContent}>
-                    <Text style={styles.cardTitle} numberOfLines={1}>
-                      {item.title}
-                    </Text>
-
-                    <View style={styles.locationRow}>
-                      <MapPin size={11} color="#94A3B8" strokeWidth={2} />
-                      <Text style={styles.cardLocation} numberOfLines={1}>
-                        {item.location}
-                      </Text>
-                    </View>
-
-                    {(item as any).distanceKm !== undefined && (
-                      <View style={styles.cardDistanceRow}>
-                        <Compass size={10} color="#64748B" />
-                        <Text style={styles.cardDistanceText}>
-                          {(item as any).distanceKm} km away
-                        </Text>
-                      </View>
-                    )}
-
-                    <Text style={styles.cardPrice} numberOfLines={1}>
-                      {item.priceLabel || `₹${item.price.toLocaleString('en-IN')}/month`}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
+            {filteredProperties.map((item) => (
+              <BuyStylePropertyCard
+                key={item.id}
+                image={item.image}
+                badgeText={getBadgeLabel(item)}
+                leftChipText={item.area ? `${item.area.toLocaleString()} sq.ft` : '1,500 sq.ft'}
+                rightChipText={(item as any).furnishing || 'Commercial'}
+                title={item.title}
+                views={(item as any).views ?? (item as any).viewsCount ?? 0}
+                location={item.location}
+                priceText={item.priceLabel || `₹${item.price.toLocaleString('en-IN')}/mo`}
+                isFav={savedIds.has(item.id)}
+                onPress={() => handleCardPress(item)}
+                onToggleFav={() => toggleSaved(item.id)}
+              />
+            ))}
           </View>
         )}
       </ScrollView>

@@ -50,7 +50,7 @@ export default function ExploreScreen() {
         <View style={styles.headerTitleRow}>
           <Text style={styles.pageTitle}>Explore</Text>
           <TouchableOpacity
-            onPress={() => push({ name: 'filters' })}
+            onPress={() => push({ name: 'filters', params: { from: 'home' } })}
             style={styles.filterCircle}
             activeOpacity={0.8}
           >
