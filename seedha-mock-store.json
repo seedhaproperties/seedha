@@ -2613,6 +2613,22 @@
   ],
   "propertyManagementRequests": [
     {
+      "id": "pm-1797688720111",
+      "ownerId": "usr_1794812268930",
+      "ownerName": "Saripilli Murali",
+      "ownerPhone": "+91 98490 17684",
+      "flatDetails": "Apartment in Bangalore",
+      "address": "Indiranagar, Bangalore, Karnataka - 560038",
+      "city": "Bangalore",
+      "locality": "Indiranagar",
+      "serviceRequested": "Full Property Care (Apartment)",
+      "photos": [],
+      "status": "LOCATION_CHECK_PASSED",
+      "locationMatched": true,
+      "createdAt": "2026-12-19T13:58:40.111Z",
+      "updatedAt": "2026-12-19T14:54:13.003Z"
+    },
+    {
       "id": "pm-1797688691337",
       "ownerId": "usr_1794847220076",
       "ownerName": "Murali Krishna",
@@ -2887,6 +2903,20 @@
   ],
   "chatUnlocks": [],
   "notifications": [
+    {
+      "id": "notif_1797693024024_hu35",
+      "userId": "usr_1794812268930",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹2,499 for tenant_visiting_guide was successful. Txn: pay_UDwwhfnrtmRipW",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "pay_UDwwhfnrtmRipW"
+      },
+      "createdAt": "2026-12-19T15:10:24.024Z"
+    },
     {
       "id": "notif_1797688717639_9v3n",
       "userId": "usr_1794812268930",

@@ -414,25 +414,48 @@ export const RequestsPage: React.FC = () => {
                             <Ban className="w-4 h-4" />
                           </button>
                         )}
-                        {req.status !== 'rejected' && req.status !== 'published' && (
+                        {req.status !== 'rejected' && req.status !== 'published' && req.status !== 'verified' && (
+                          <button
+                            onClick={async () => {
+                              try {
+                                await adminService.updateRequest(
+                                  req.id,
+                                  { status: 'verified' },
+                                  'Request approved by Admin Ops'
+                                );
+                                await loadRequests();
+                                alert('Request approved successfully.');
+                              } catch (err: any) {
+                                alert('Error approving request: ' + (err?.message || err));
+                              }
+                            }}
+                            title="Approve Request (Does not publish yet)"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium shadow-sm transition-colors"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Approve</span>
+                          </button>
+                        )}
+                        {req.status === 'verified' && (
                           <button
                             onClick={async () => {
                               try {
                                 await adminService.updateRequest(
                                   req.id,
                                   { status: 'published', postPublishState: 'live' },
-                                  'Approved and published to public listings by Admin Ops'
+                                  'Property published to public listings by Admin Ops'
                                 );
                                 await loadRequests();
+                                alert('Property published successfully.');
                               } catch (err: any) {
-                                alert('Error approving property: ' + (err?.message || err));
+                                alert('Error publishing property: ' + (err?.message || err));
                               }
                             }}
-                            title="Quick Approve & Publish to Public Listings"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium shadow-sm transition-colors"
+                            title="Publish to Public Listings"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium shadow-sm transition-colors"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Approve</span>
+                            <span>Publish</span>
                           </button>
                         )}
                         <Link

@@ -12,11 +12,11 @@ const formatShortDate = (iso?: string) => {
 };
 
 export default function MyServicesScreen() {
-  const { pop, push, setTab, user } = useApp();
+  const { pop, push, setTab, user, currentScreen } = useApp();
   const [activeTab, setActiveTab] = useState<'pm' | 'agreements' | 'loans' | 'reports'>('pm');
   const [agrFilter, setAgrFilter] = useState<'all' | 'active' | 'pending' | 'expired'>('all');
   const [loading, setLoading] = useState(true);
-  const [pmApps, setPmApps] = useState<Array<{ id: string; title: string; sub: string; tags: string[]; ref: string; assignedGuide?: string }>>([]);
+  const [pmApps, setPmApps] = useState<Array<{ id: string; title: string; sub: string; tags: string[]; ref: string; assignedGuide?: string; status: string }>>([]);
   const [agreementsList, setAgreementsList] = useState<Array<{ id: string; title: string; parties: string; rent: string; start: string; end: string; status: 'Active' | 'Pending' | 'Expired' }>>([]);
   const [homeLoansList, setHomeLoansList] = useState<Array<{ id: string; bank: string; sub: string; amount: string; emi: string; tenure: string; rate: string; property: string; docs: string }>>([]);
   const [reportsList, setReportsList] = useState<Array<{ id: string; title: string; loc: string; ref: string; statusLabel: string }>>([]);
@@ -45,7 +45,8 @@ export default function MyServicesScreen() {
               title: item.flatDetails || item.propertyTitle || 'Property Management',
               sub: `${[item.locality, item.city].filter(Boolean).join(', ') || item.address || 'India'} · Applied ${formatShortDate(item.createdAt)}`,
               ref: `TVG-${String(item.id || idx).slice(0, 12)}`,
-              assignedGuide: item.assignedGuide || item.guideName || item.staffName || undefined,
+              assignedGuide: item.assignedGuide || item.guideName || item.staffName || item.assignedTo || item.assignedStaff || item.assignedStaffName || undefined,
+              status: String(item.status || 'PENDING').toUpperCase(),
               tags: item.serviceRequested
                 ? String(item.serviceRequested).split(',').map((s: string) => s.trim()).filter(Boolean)
                 : ['Property management'],
@@ -108,7 +109,7 @@ export default function MyServicesScreen() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [user, currentScreen.name]);
 
   const filteredAgreements = agreementsList.filter((a) => agrFilter === 'all' || a.status.toLowerCase() === agrFilter);
 
@@ -225,7 +226,53 @@ export default function MyServicesScreen() {
                 </View>
               )}
 
-              <Text style={styles.cardTitle}>{item.title}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <Text style={[styles.cardTitle, { flex: 1 }]}>{item.title}</Text>
+                <View
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 4,
+                    borderRadius: 12,
+                    backgroundColor:
+                      item.status === 'PUBLISHED'
+                        ? '#DCFCE7'
+                        : item.status === 'APPROVED' || item.status === 'VERIFIED'
+                          ? '#DBEAFE'
+                          : item.status === 'REJECTED'
+                            ? '#FEE2E2'
+                            : '#F1F5F9',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      fontFamily: 'Poppins_400Regular',
+                      color:
+                        item.status === 'PUBLISHED'
+                          ? '#15803D'
+                          : item.status === 'APPROVED' || item.status === 'VERIFIED'
+                            ? '#1D4ED8'
+                            : item.status === 'REJECTED'
+                              ? '#B91C1C'
+                              : '#475569',
+                    }}
+                  >
+                    {item.status === 'PUBLISHED'
+                      ? 'Published'
+                      : item.status === 'GUIDE_ASSIGNED'
+                        ? 'Guide Assigned'
+                        : item.status === 'COMPLETED'
+                          ? 'Completed'
+                          : item.status === 'CANCELLED'
+                            ? 'Cancelled'
+                            : item.status === 'APPROVED' || item.status === 'VERIFIED'
+                              ? 'Approved'
+                              : item.status === 'REJECTED'
+                                ? 'Rejected'
+                                : 'Pending'}
+                  </Text>
+                </View>
+              </View>
               <Text style={styles.cardSub}>{item.sub}</Text>
               <Text style={{ fontSize: 11.5, color: '#64748B', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
                 Reference: {item.ref}
@@ -257,7 +304,7 @@ export default function MyServicesScreen() {
                   <Text style={[styles.tabText, agrFilter === f.key && styles.tabTextActive]}>{f.label}</Text>
                 </TouchableOpacity>
               ))}
-      </ScrollView>
+            </ScrollView>
 
             {filteredAgreements.map((agr) => (
               <View key={agr.id} style={styles.card}>
