@@ -21,7 +21,7 @@ const popularLocations = [
 const RECENT_SEARCHES_KEY = 'seedha_recent_searches';
 
 export default function SearchScreen() {
-  const { pop, push, currentScreen } = useApp();
+  const { pop, push, currentScreen, activeFilters } = useApp();
   const searchType = ((currentScreen.params?.type as ListingType) || 'buy');
   const [query, setQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(true);
@@ -110,14 +110,75 @@ export default function SearchScreen() {
   }, [liveProperties]);
 
   const cleanQ = query.toLowerCase().trim();
-  const results = cleanQ.length > 1
-    ? allSearchable.filter((p: any) =>
-        p.title.toLowerCase().includes(cleanQ) ||
-        p.location.toLowerCase().includes(cleanQ) ||
-        p.city.toLowerCase().includes(cleanQ) ||
-        p.pincode?.includes(cleanQ)
-      )
-    : [];
+  const hasActiveFilters = Boolean(
+    activeFilters &&
+      ((activeFilters.locations?.length ?? 0) > 0 ||
+        (activeFilters.bhk?.length ?? 0) > 0 ||
+        (activeFilters.propertyType?.length ?? 0) > 0 ||
+        (activeFilters.furnishing?.length ?? 0) > 0 ||
+        (activeFilters.parking?.length ?? 0) > 0 ||
+        (activeFilters.budgetMax && activeFilters.budgetMax < 100000) ||
+        activeFilters.verifiedOnly)
+  );
+
+  const results =
+    cleanQ.length > 1 || hasActiveFilters
+      ? allSearchable.filter((p: any) => {
+          if (
+            cleanQ.length > 1 &&
+            !(
+              p.title.toLowerCase().includes(cleanQ) ||
+              p.location.toLowerCase().includes(cleanQ) ||
+              p.city.toLowerCase().includes(cleanQ) ||
+              p.pincode?.includes(cleanQ)
+            )
+          ) {
+            return false;
+          }
+          if (activeFilters?.locations?.length) {
+            const locMatch = activeFilters.locations.some(
+              (loc) =>
+                p.city.toLowerCase().includes(loc.toLowerCase()) ||
+                p.location.toLowerCase().includes(loc.toLowerCase())
+            );
+            if (!locMatch) return false;
+          }
+          if (activeFilters?.bhk?.length) {
+            const bhkMatch = activeFilters.bhk.some((b) => {
+              if (b.includes('5+')) return (p.bedrooms || 0) >= 5;
+              const num = parseInt(b, 10);
+              return !Number.isNaN(num) && p.bedrooms === num;
+            });
+            if (!bhkMatch) return false;
+          }
+          if (activeFilters?.propertyType?.length) {
+            const typeMatch = activeFilters.propertyType.some(
+              (t) =>
+                (p.propertyType || '').toLowerCase().includes(t.toLowerCase()) ||
+                p.title.toLowerCase().includes(t.toLowerCase())
+            );
+            if (!typeMatch) return false;
+          }
+          if (activeFilters?.furnishing?.length) {
+            const furnMatch = activeFilters.furnishing.some((f) =>
+              (p.furnishing || '').toLowerCase().includes(f.toLowerCase())
+            );
+            if (!furnMatch) return false;
+          }
+          if (activeFilters?.parking?.length) {
+            if (activeFilters.parking.includes('Available') && (!p.parking || p.parking === 'None')) {
+              return false;
+            }
+          }
+          if (activeFilters?.budgetMax && activeFilters.budgetMax < 100000) {
+            if (p.price > activeFilters.budgetMax) return false;
+          }
+          if (activeFilters?.verifiedOnly && !p.verified) {
+            return false;
+          }
+          return true;
+        })
+      : [];
 
   return (
     <View style={styles.container}>

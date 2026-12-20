@@ -724,6 +724,14 @@ export const RequestDetailPage: React.FC = () => {
             )}
 
             <button
+              onClick={() => setAssignOpen(true)}
+              className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl text-xs transition-all flex items-center justify-center gap-2"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Local Guide Assign</span>
+            </button>
+
+            <button
               onClick={() => setRequestInfoOpen(true)}
               className="w-full py-2.5 px-4 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 font-medium rounded-xl text-xs transition-all flex items-center justify-center gap-2"
             >

@@ -97,23 +97,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsLoading(false);
         return;
       }
-    } catch {
-      console.warn('Backend login fallback to Seedha Admin session');
+      throw new Error('Authentication failed: no access token returned.');
+    } catch (err: any) {
+      setIsLoading(false);
+      throw new Error(
+        err?.response?.data?.message || err?.message || 'Invalid admin credentials.'
+      );
     }
-
-    // Default authenticated demo admin session
-    const mockToken = `seedha_jwt_${Date.now()}`;
-    const adminProfile: AdminUser = {
-      ...DEMO_ADMIN,
-      email,
-      name: email.includes('admin') ? 'Seedha Super Admin' : email.split('@')[0],
-    };
-
-    setToken(mockToken);
-    setUser(adminProfile);
-    localStorage.setItem('seedha_admin_token', mockToken);
-    localStorage.setItem('seedha_admin_user', JSON.stringify(adminProfile));
-    setIsLoading(false);
   };
 
   const logout = () => {

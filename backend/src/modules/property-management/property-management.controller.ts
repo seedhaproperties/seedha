@@ -18,6 +18,8 @@ export class PropertyManagementController {
   }
 
   @Post('requests')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Owner uploads flat details for Property Management (Diagram 1 Flow D)' })
   @ApiResponse({ status: 201, description: 'Direct to Admin for review and location check' })
   async submitRequest(@Body() dto: SubmitPropertyManagementDto, @Request() req: any) {

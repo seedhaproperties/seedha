@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Platform,
   Modal,
+  Animated,
 } from 'react-native';
 import {
   ChevronLeft,
@@ -331,6 +332,28 @@ export default function FlatmatesScreen() {
   };
 
   // ── Handle Click on "Location" Option: In-page live device location detection ──
+  const headerAnim = useRef(new Animated.Value(1)).current;
+  const isHeaderCollapsedRef = useRef(false);
+
+  const handleScroll = useCallback((event: any) => {
+    const y = event.nativeEvent.contentOffset.y;
+    if (y > 40 && !isHeaderCollapsedRef.current) {
+      isHeaderCollapsedRef.current = true;
+      Animated.timing(headerAnim, {
+        toValue: 0,
+        duration: 220,
+        useNativeDriver: false,
+      }).start();
+    } else if (y <= 10 && isHeaderCollapsedRef.current) {
+      isHeaderCollapsedRef.current = false;
+      Animated.timing(headerAnim, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: false,
+      }).start();
+    }
+  }, [headerAnim]);
+
   const handleLocationClick = async () => {
     setLocationStatus('requesting');
     setErrorMessage('');
@@ -371,7 +394,14 @@ export default function FlatmatesScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* ── 2. Search Bar ── */}
+      {/* ── 2. Search Bar (Collapsible on Scroll) ── */}
+      <Animated.View
+        style={{
+          maxHeight: headerAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 320] }),
+          opacity: headerAnim,
+          overflow: 'hidden',
+        }}
+      >
       <View style={styles.searchContainer}>
         <View style={styles.searchBar}>
           <Search size={18} color="#94A3B8" strokeWidth={2} style={styles.searchIcon} />
@@ -455,11 +485,14 @@ export default function FlatmatesScreen() {
         onSelectRadius={setSelectedRadius}
         isLoading={isFetchingLive}
       />
+      </Animated.View>
 
       {/* ── 5. Flatmate Property Cards Grid ── */}
       <ScrollView
         style={styles.gridScroll}
         contentContainerStyle={styles.gridScrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled
         decelerationRate="normal"
@@ -565,50 +598,6 @@ export default function FlatmatesScreen() {
                       </View>
                     </View>
                   </TouchableOpacity>
-
-                  <View style={[styles.cardActionsRow, { marginHorizontal: 10, marginBottom: 10, marginTop: 2 }]}>
-                    {item.distanceLabel ? (
-                      <Text style={styles.distanceTag} numberOfLines={1}>
-                        {item.distanceLabel}
-                      </Text>
-                    ) : (
-                      <View />
-                    )}
-                    <TouchableOpacity
-                      style={styles.chatOwnerBtn}
-                      onPress={() => {
-                        const baseProp: Partial<Property> = item.baseProperty || {};
-                        const propForChat = {
-                          id: item.id,
-                          title: item.title,
-                          location: item.location,
-                          city: item.city,
-                          price: item.price,
-                          priceLabel: item.priceLabel,
-                          bedrooms: baseProp.bedrooms || (item.title.includes('3 BHK') ? 3 : 2),
-                          bathrooms: baseProp.bathrooms || 2,
-                          area: baseProp.area || 1200,
-                          ownerName: item.ownerName || baseProp.ownerName || 'Venkatesh Rao',
-                          ownerPhone: item.ownerPhone || baseProp.ownerPhone || '+919876543210',
-                          images: baseProp.images?.length ? baseProp.images : [item.image],
-                          image: item.image,
-                          ...baseProp,
-                        };
-                        push({
-                          name: 'chat',
-                          params: {
-                            property: propForChat,
-                            flow: 'flatmates',
-                            flatmateName: propForChat.ownerName,
-                          },
-                        });
-                      }}
-                      activeOpacity={0.8}
-                    >
-                      <MessageSquare size={11} color="#FFFFFF" strokeWidth={2.2} />
-                      <Text style={styles.chatOwnerBtnText}>Chat</Text>
-                    </TouchableOpacity>
-                  </View>
                 </View>
               );
             })}

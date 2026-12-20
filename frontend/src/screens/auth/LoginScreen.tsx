@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { User, KeyRound, ArrowRight, CheckSquare, Square, ShieldCheck, AlertCircle } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
@@ -57,165 +57,175 @@ export default function LoginScreen() {
         <SeedhaLogo />
       </View>
 
-      <ScrollView style={styles.scrollArea} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Title Section */}
-        <Text style={styles.welcomeTag}>Welcome back</Text>
-        <Text style={styles.mainTitle}>Sign in to Seedha</Text>
-        <Text style={styles.subTitle}>Continue your property journey with verified security & real-time authorization.</Text>
-
-        {/* Log in / Sign up Segment Switcher */}
-        <View style={styles.segmentContainer}>
-          <TouchableOpacity
-            style={[styles.segmentButton, activeSegment === 'login' && styles.segmentActive]}
-            onPress={() => handleTabChange('login')}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.segmentText, activeSegment === 'login' && styles.segmentTextActive]}>Log in</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.segmentButton, activeSegment === 'signup' && styles.segmentActive]}
-            onPress={() => handleTabChange('signup')}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.segmentText, activeSegment === 'signup' && styles.segmentTextActive]}>Sign up</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Error Alert Banner */}
-        {errorMessage ? (
-          <View style={styles.errorAlert}>
-            <AlertCircle size={16} color={colors.danger} />
-            <Text style={styles.errorAlertText}>{errorMessage}</Text>
-          </View>
-        ) : null}
-
-        {/* Email or Mobile Number Input */}
-        <Text style={styles.inputLabel}>Email or mobile number</Text>
-        <View style={styles.inputRow}>
-          <User size={18} color={colors.textMuted} style={styles.inputIcon} />
-          <TextInput
-            style={styles.textInput}
-            placeholder="Enter email or mobile number"
-            placeholderTextColor={colors.textMuted}
-            value={identity}
-            onChangeText={setIdentity}
-            autoCapitalize="none"
-          />
-        </View>
-
-        {/* Password Input */}
-        <Text style={styles.inputLabel}>Password</Text>
-        <View style={styles.inputRow}>
-          <KeyRound size={18} color={colors.textMuted} style={styles.inputIcon} />
-          <TextInput
-            style={styles.textInput}
-            placeholder="Enter password"
-            placeholderTextColor={colors.textMuted}
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
-        </View>
-
-        {/* Keep me signed in & Forgot password */}
-        <View style={styles.optionsRow}>
-          <TouchableOpacity
-            style={styles.checkboxRow}
-            onPress={() => setKeepSignedIn(!keepSignedIn)}
-            activeOpacity={0.8}
-          >
-            {keepSignedIn ? (
-              <CheckSquare size={18} color={colors.primary} />
-            ) : (
-              <Square size={18} color={colors.border} />
-            )}
-            <Text style={styles.checkboxLabel}>Keep me signed in</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={() => push({ name: 'otp', params: { mode: 'login' } })}>
-            <Text style={styles.forgotText}>Forgot password?</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Main CTA */}
-        <TouchableOpacity
-          onPress={handleLogin}
-          disabled={!isValid || isLoading}
-          style={[styles.loginButton, (!isValid || isLoading) && styles.disabledButton]}
-          activeOpacity={0.9}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          style={styles.scrollArea}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
         >
-          {isLoading ? (
-            <ActivityIndicator size="small" color={colors.textWhite} />
-          ) : (
-            <>
-              <Text style={styles.loginButtonText}>Log in securely</Text>
-              <ArrowRight size={18} color={colors.textWhite} style={styles.ctaIcon} />
-            </>
-          )}
-        </TouchableOpacity>
+          {/* Title Section */}
+          <Text style={styles.welcomeTag}>Welcome back</Text>
+          <Text style={styles.mainTitle}>Sign in to Seedha</Text>
+          <Text style={styles.subTitle}>Continue your property journey with verified security & real-time authorization.</Text>
 
-        {/* Divider */}
-        <View style={styles.dividerRow}>
-          <View style={styles.line} />
-          <Text style={styles.dividerText}>or continue with</Text>
-          <View style={styles.line} />
-        </View>
+          {/* Log in / Sign up Segment Switcher */}
+          <View style={styles.segmentContainer}>
+            <TouchableOpacity
+              style={[styles.segmentButton, activeSegment === 'login' && styles.segmentActive]}
+              onPress={() => handleTabChange('login')}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.segmentText, activeSegment === 'login' && styles.segmentTextActive]}>Log in</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.segmentButton, activeSegment === 'signup' && styles.segmentActive]}
+              onPress={() => handleTabChange('signup')}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.segmentText, activeSegment === 'signup' && styles.segmentTextActive]}>Sign up</Text>
+            </TouchableOpacity>
+          </View>
 
-        {/* Social Buttons */}
-        <View style={styles.socialGroup}>
-          <TouchableOpacity
-            onPress={() => push({ name: 'mobileLogin', params: { step: 'google' } })}
-            style={styles.socialButton}
-            activeOpacity={0.8}
-          >
-            <View style={styles.iconContainer}>
-              <Svg width="20" height="20" viewBox="0 0 24 24">
-                <Path
-                  fill="#4285F4"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <Path
-                  fill="#34A853"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <Path
-                  fill="#FBBC05"
-                  d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.62z"
-                />
-                <Path
-                  fill="#EA4335"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                />
-              </Svg>
+          {/* Error Alert Banner */}
+          {errorMessage ? (
+            <View style={styles.errorAlert}>
+              <AlertCircle size={16} color={colors.danger} />
+              <Text style={styles.errorAlertText}>{errorMessage}</Text>
             </View>
-            <Text style={styles.socialButtonText}>Continue with Google</Text>
-          </TouchableOpacity>
+          ) : null}
 
+          {/* Email or Mobile Number Input */}
+          <Text style={styles.inputLabel}>Email or mobile number</Text>
+          <View style={styles.inputRow}>
+            <User size={18} color={colors.textMuted} style={styles.inputIcon} />
+            <TextInput
+              style={styles.textInput}
+              placeholder="Enter email or mobile number"
+              placeholderTextColor={colors.textMuted}
+              value={identity}
+              onChangeText={setIdentity}
+              autoCapitalize="none"
+            />
+          </View>
+
+          {/* Password Input */}
+          <Text style={styles.inputLabel}>Password</Text>
+          <View style={styles.inputRow}>
+            <KeyRound size={18} color={colors.textMuted} style={styles.inputIcon} />
+            <TextInput
+              style={styles.textInput}
+              placeholder="Enter password"
+              placeholderTextColor={colors.textMuted}
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
+          </View>
+
+          {/* Keep me signed in & Forgot password */}
+          <View style={styles.optionsRow}>
+            <TouchableOpacity
+              style={styles.checkboxRow}
+              onPress={() => setKeepSignedIn(!keepSignedIn)}
+              activeOpacity={0.8}
+            >
+              {keepSignedIn ? (
+                <CheckSquare size={18} color={colors.primary} />
+              ) : (
+                <Square size={18} color={colors.border} />
+              )}
+              <Text style={styles.checkboxLabel}>Keep me signed in</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity onPress={() => push({ name: 'otp', params: { mode: 'login' } })}>
+              <Text style={styles.forgotText}>Forgot password?</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Main CTA */}
           <TouchableOpacity
-            onPress={() => push({ name: 'mobileLogin', params: { step: 'apple' } })}
-            style={styles.socialButton}
-            activeOpacity={0.8}
+            onPress={handleLogin}
+            disabled={!isValid || isLoading}
+            style={[styles.loginButton, (!isValid || isLoading) && styles.disabledButton]}
+            activeOpacity={0.9}
           >
-            <View style={styles.iconContainer}>
-              <Svg width="20" height="20" viewBox="0 0 24 24">
-                <Path
-                  fill={colors.primary}
-                  d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.35c.67-.82 1.12-1.96.99-3.1-.96.04-2.13.64-2.82 1.44-.61.71-1.15 1.88-.99 3 .01 0 .04.01.07.01 1.08 0 2.16-.58 2.75-1.35z"
-                />
-              </Svg>
-            </View>
-            <Text style={styles.socialButtonText}>Continue with Apple</Text>
+            {isLoading ? (
+              <ActivityIndicator size="small" color={colors.textWhite} />
+            ) : (
+              <>
+                <Text style={styles.loginButtonText}>Log in securely</Text>
+                <ArrowRight size={18} color={colors.textWhite} style={styles.ctaIcon} />
+              </>
+            )}
           </TouchableOpacity>
-        </View>
 
-        {/* Bottom Link */}
-        <View style={styles.bottomRow}>
-          <Text style={styles.bottomText}>New to Seedha Properties? </Text>
-          <TouchableOpacity onPress={() => push({ name: 'signup' })}>
-            <Text style={styles.createAccountText}>Create an account</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+          {/* Divider */}
+          <View style={styles.dividerRow}>
+            <View style={styles.line} />
+            <Text style={styles.dividerText}>or continue with</Text>
+            <View style={styles.line} />
+          </View>
+
+          {/* Social Buttons */}
+          <View style={styles.socialGroup}>
+            <TouchableOpacity
+              onPress={() => push({ name: 'mobileLogin', params: { step: 'google' } })}
+              style={styles.socialButton}
+              activeOpacity={0.8}
+            >
+              <View style={styles.iconContainer}>
+                <Svg width="20" height="20" viewBox="0 0 24 24">
+                  <Path
+                    fill="#4285F4"
+                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                  />
+                  <Path
+                    fill="#34A853"
+                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                  />
+                  <Path
+                    fill="#FBBC05"
+                    d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.62z"
+                  />
+                  <Path
+                    fill="#EA4335"
+                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                  />
+                </Svg>
+              </View>
+              <Text style={styles.socialButtonText}>Continue with Google</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => push({ name: 'mobileLogin', params: { step: 'apple' } })}
+              style={styles.socialButton}
+              activeOpacity={0.8}
+            >
+              <View style={styles.iconContainer}>
+                <Svg width="20" height="20" viewBox="0 0 24 24">
+                  <Path
+                    fill={colors.primary}
+                    d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.35c.67-.82 1.12-1.96.99-3.1-.96.04-2.13.64-2.82 1.44-.61.71-1.15 1.88-.99 3 .01 0 .04.01.07.01 1.08 0 2.16-.58 2.75-1.35z"
+                  />
+                </Svg>
+              </View>
+              <Text style={styles.socialButtonText}>Continue with Apple</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Bottom Link */}
+          <View style={styles.bottomRow}>
+            <Text style={styles.bottomText}>New to Seedha Properties? </Text>
+            <TouchableOpacity onPress={() => push({ name: 'signup' })}>
+              <Text style={styles.createAccountText}>Create an account</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -235,7 +245,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: 32,
+    paddingBottom: 60,
   },
   welcomeTag: {
     fontSize: 13,
@@ -314,7 +324,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
     borderWidth: 0,
     outlineWidth: 0,
-    ...( { outlineStyle: 'none' } as any ),
+    ...({ outlineStyle: 'none' } as any),
   },
   optionsRow: {
     flexDirection: 'row',
