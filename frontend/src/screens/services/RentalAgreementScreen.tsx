@@ -332,8 +332,111 @@ export default function RentalAgreementScreen() {
   const [extraCopy, setExtraCopy] = useState(false);
   const [notarisedAgreement, setNotarisedAgreement] = useState(false);
   const [eSignAgreement, setESignAgreement] = useState(false);
-  const [deliverToParty, setDeliverToParty] = useState<'landlord' | 'tenant'>('landlord');
+  const [deliverToParty, setDeliverToParty] = useState<string>('landlord');
+  const [customAddresses, setCustomAddresses] = useState<
+    Array<{ id: string; label: string; address: string; pincode?: string }>
+  >([]);
+  const [showAddressModal, setShowAddressModal] = useState(false);
+  const [addressModalTarget, setAddressModalTarget] = useState<string>('add');
+  const [addressLabelInput, setAddressLabelInput] = useState('Home');
+  const [addressTextInput, setAddressTextInput] = useState('');
+  const [addressPincodeInput, setAddressPincodeInput] = useState('');
+  const [addressFormError, setAddressFormError] = useState('');
   const [deliverySpeed, setDeliverySpeed] = useState<'standard' | 'next'>('standard');
+
+  const formatAddressLine = (address?: string, pincode?: string) => {
+    const trimmed = address?.trim() || '';
+    if (!trimmed) return '';
+    const pin = pincode?.trim() || '';
+    return pin && !trimmed.includes(pin) ? `${trimmed} - ${pin}` : trimmed;
+  };
+
+  const getSelectedDeliveryAddress = () => {
+    if (deliverToParty === 'landlord') {
+      return {
+        label: 'Landlord',
+        address: formatAddressLine(landlords[0]?.address, landlords[0]?.pincode) || 'Address not entered',
+      };
+    }
+    if (deliverToParty === 'tenant') {
+      return {
+        label: 'Tenant',
+        address: formatAddressLine(tenants[0]?.address, tenants[0]?.pincode) || 'Address not entered',
+      };
+    }
+    const custom = customAddresses.find(a => a.id === deliverToParty);
+    if (custom) {
+      return {
+        label: custom.label,
+        address: formatAddressLine(custom.address, custom.pincode) || 'Address not entered',
+      };
+    }
+    return {
+      label: 'Landlord',
+      address: formatAddressLine(landlords[0]?.address, landlords[0]?.pincode) || 'Address not entered',
+    };
+  };
+
+  const openAddressModal = (target: string) => {
+    setAddressFormError('');
+    setAddressModalTarget(target);
+    if (target === 'landlord') {
+      setAddressLabelInput('Landlord');
+      setAddressTextInput(landlords[0]?.address || '');
+      setAddressPincodeInput(landlords[0]?.pincode || '');
+    } else if (target === 'tenant') {
+      setAddressLabelInput('Tenant');
+      setAddressTextInput(tenants[0]?.address || '');
+      setAddressPincodeInput(tenants[0]?.pincode || '');
+    } else if (target === 'add') {
+      setAddressLabelInput('Home');
+      setAddressTextInput('');
+      setAddressPincodeInput('');
+    } else {
+      const existing = customAddresses.find(a => a.id === target);
+      setAddressLabelInput(existing?.label || 'Other');
+      setAddressTextInput(existing?.address || '');
+      setAddressPincodeInput(existing?.pincode || '');
+    }
+    setShowAddressModal(true);
+  };
+
+  const handleSaveDeliveryAddress = () => {
+    const trimmedAddress = addressTextInput.trim();
+    const trimmedPincode = addressPincodeInput.trim();
+    const trimmedLabel = addressLabelInput.trim() || 'Other';
+    if (!trimmedAddress) {
+      setAddressFormError('Please enter a delivery address.');
+      return;
+    }
+
+    if (addressModalTarget === 'landlord') {
+      handleUpdatePerson('landlord', 0, 'address', trimmedAddress);
+      if (trimmedPincode) handleUpdatePerson('landlord', 0, 'pincode', trimmedPincode);
+      setDeliverToParty('landlord');
+    } else if (addressModalTarget === 'tenant') {
+      handleUpdatePerson('tenant', 0, 'address', trimmedAddress);
+      if (trimmedPincode) handleUpdatePerson('tenant', 0, 'pincode', trimmedPincode);
+      setDeliverToParty('tenant');
+    } else if (addressModalTarget === 'add') {
+      const newId = `custom_${Date.now()}`;
+      setCustomAddresses(prev => [
+        ...prev,
+        { id: newId, label: trimmedLabel, address: trimmedAddress, pincode: trimmedPincode },
+      ]);
+      setDeliverToParty(newId);
+    } else {
+      setCustomAddresses(prev =>
+        prev.map(a =>
+          a.id === addressModalTarget
+            ? { ...a, label: trimmedLabel, address: trimmedAddress, pincode: trimmedPincode }
+            : a
+        )
+      );
+      setDeliverToParty(addressModalTarget);
+    }
+    setShowAddressModal(false);
+  };
 
   const handleStartAgreement = () => {
     setStep('enterDetails');
@@ -362,6 +465,7 @@ export default function RentalAgreementScreen() {
   const totalPayableAmount = baseSubtotal + gstAmount;
 
   const handlePay = async () => {
+    const selectedDelivery = getSelectedDeliveryAddress();
     try {
       await api.rentalAgreements.order(
         {
@@ -371,6 +475,9 @@ export default function RentalAgreementScreen() {
           ownerName,
           ownerPhone,
           propertyAddress,
+          deliveryLabel: selectedDelivery.label,
+          deliveryAddress: selectedDelivery.address,
+          deliverySpeed,
           rentAmount: parseInt(rentAmount || '32000', 10),
           depositAmount: parseInt(depositAmount || '64000', 10),
           durationMonths: Number(durationMonths) || 11,
@@ -401,6 +508,9 @@ export default function RentalAgreementScreen() {
           ownerName,
           ownerPhone,
           propertyAddress,
+          deliveryLabel: selectedDelivery.label,
+          deliveryAddress: selectedDelivery.address,
+          deliverySpeed,
           rentAmount: `₹${rentAmount || '32000'}`,
           depositAmount: `₹${depositAmount || '64000'}`,
           durationMonths: `${durationMonths} Months`,
@@ -2519,66 +2629,83 @@ export default function RentalAgreementScreen() {
                                     </View>
                                   </View>
 
-                                  {/* Landlord Address Option */}
-                                  <TouchableOpacity
-                                    style={styles.payDeliveryOption}
-                                    onPress={() => setDeliverToParty('landlord')}
-                                    activeOpacity={0.85}
-                                  >
-                                    <View
-                                      style={[
-                                        styles.payRadioCircle,
-                                        deliverToParty === 'landlord' && styles.payRadioCircleActive,
-                                      ]}
-                                    >
-                                      {deliverToParty === 'landlord' && (
-                                        <Check size={12} color="#FFFFFF" strokeWidth={3} />
-                                      )}
-                                    </View>
-                                    <View style={{ flex: 1, marginLeft: 12 }}>
-                                      <Text style={styles.payDeliveryTitle}>Landlord</Text>
-                                      <Text style={styles.payDeliverySub}>
-                                        {landlords[0]?.address?.trim() || 'Address not entered'}
-                                      </Text>
-                                    </View>
-                                    <View style={styles.payRoleBadge}>
-                                      <Text style={styles.payRoleBadgeText}>Landlord</Text>
-                                    </View>
-                                  </TouchableOpacity>
-
-                                  {/* Tenant Address Option */}
-                                  <TouchableOpacity
-                                    style={styles.payDeliveryOption}
-                                    onPress={() => setDeliverToParty('tenant')}
-                                    activeOpacity={0.85}
-                                  >
-                                    <View
-                                      style={[
-                                        styles.payRadioCircle,
-                                        deliverToParty === 'tenant' && styles.payRadioCircleActive,
-                                      ]}
-                                    >
-                                      {deliverToParty === 'tenant' && (
-                                        <Check size={12} color="#FFFFFF" strokeWidth={3} />
-                                      )}
-                                    </View>
-                                    <View style={{ flex: 1, marginLeft: 12 }}>
-                                      <Text style={styles.payDeliveryTitle}>Tenant</Text>
-                                      <Text style={styles.payDeliverySub}>
-                                        {tenants[0]?.address?.trim() || 'Address not entered'}
-                                      </Text>
-                                    </View>
-                                    <View style={styles.payRoleBadge}>
-                                      <Text style={styles.payRoleBadgeText}>Tenant</Text>
-                                    </View>
-                                  </TouchableOpacity>
+                                  {[
+                                    {
+                                      id: 'landlord',
+                                      title: 'Landlord',
+                                      badge: 'Landlord',
+                                      address: formatAddressLine(landlords[0]?.address, landlords[0]?.pincode),
+                                    },
+                                    {
+                                      id: 'tenant',
+                                      title: 'Tenant',
+                                      badge: 'Tenant',
+                                      address: formatAddressLine(tenants[0]?.address, tenants[0]?.pincode),
+                                    },
+                                    ...customAddresses.map(addr => ({
+                                      id: addr.id,
+                                      title: addr.label,
+                                      badge: 'Custom',
+                                      address: formatAddressLine(addr.address, addr.pincode),
+                                    })),
+                                  ].map(opt => {
+                                    const isSelected = deliverToParty === opt.id;
+                                    const hasAddress = Boolean(opt.address);
+                                    return (
+                                      <View
+                                        key={opt.id}
+                                        style={[
+                                          styles.payDeliveryOption,
+                                          isSelected && styles.payDeliveryOptionActive,
+                                        ]}
+                                      >
+                                        <TouchableOpacity
+                                          style={styles.payDeliverySelectArea}
+                                          onPress={() => {
+                                            if (!hasAddress) {
+                                              openAddressModal(opt.id);
+                                            } else {
+                                              setDeliverToParty(opt.id);
+                                            }
+                                          }}
+                                          activeOpacity={0.85}
+                                        >
+                                          <View
+                                            style={[
+                                              styles.payRadioCircle,
+                                              isSelected && styles.payRadioCircleActive,
+                                            ]}
+                                          >
+                                            {isSelected && (
+                                              <Check size={12} color="#FFFFFF" strokeWidth={3} />
+                                            )}
+                                          </View>
+                                          <View style={{ flex: 1, marginLeft: 12, marginRight: 8 }}>
+                                            <Text style={styles.payDeliveryTitle}>{opt.title}</Text>
+                                            <Text style={styles.payDeliverySub}>
+                                              {opt.address || 'Tap to enter delivery address'}
+                                            </Text>
+                                          </View>
+                                          <View style={styles.payRoleBadge}>
+                                            <Text style={styles.payRoleBadgeText}>{opt.badge}</Text>
+                                          </View>
+                                        </TouchableOpacity>
+                                        <TouchableOpacity
+                                          style={styles.payEditAddressBtn}
+                                          onPress={() => openAddressModal(opt.id)}
+                                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                                          activeOpacity={0.75}
+                                        >
+                                          <Pencil size={13} color="#111827" strokeWidth={2} />
+                                        </TouchableOpacity>
+                                      </View>
+                                    );
+                                  })}
 
                                   {/* Add new address button */}
                                   <TouchableOpacity
                                     style={styles.payAddAddressBtn}
-                                    onPress={() => {
-                                      alert('Enter address details in Parties step to deliver here.');
-                                    }}
+                                    onPress={() => openAddressModal('add')}
                                     activeOpacity={0.8}
                                   >
                                     <Plus size={16} color="#111827" strokeWidth={2} />
@@ -2776,9 +2903,7 @@ export default function RentalAgreementScreen() {
                                   <View style={styles.successDeliveryRow}>
                                     <Text style={styles.successDeliveryLabel}>Delivering to</Text>
                                     <Text style={styles.successDeliveryValue}>
-                                      {deliverToParty === 'landlord'
-                                        ? `Landlord, ${landlords[0]?.address?.trim() || 'Address not entered'}`
-                                        : `Tenant, ${tenants[0]?.address?.trim() || 'Address not entered'}`}
+                                      {`${getSelectedDeliveryAddress().label}, ${getSelectedDeliveryAddress().address}`}
                                     </Text>
                                   </View>
 
@@ -2992,6 +3117,122 @@ export default function RentalAgreementScreen() {
                 }}
               >
                 <Text style={{ fontSize: 13, fontWeight: '600', color: '#FFFFFF' }}>View in Profile</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Add / Edit Delivery Address Modal */}
+      <Modal
+        visible={showAddressModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowAddressModal(false)}
+      >
+        <View style={styles.addressModalOverlay}>
+          <View style={styles.addressModalCard}>
+            <View style={styles.addressModalHeader}>
+              <Text style={styles.addressModalTitle}>
+                {addressModalTarget === 'add'
+                  ? 'Add delivery address'
+                  : `Update ${addressLabelInput} address`}
+              </Text>
+              <TouchableOpacity
+                onPress={() => setShowAddressModal(false)}
+                style={styles.addressModalCloseBtn}
+                activeOpacity={0.75}
+              >
+                <X size={18} color="#374151" />
+              </TouchableOpacity>
+            </View>
+
+            {addressModalTarget !== 'landlord' && addressModalTarget !== 'tenant' && (
+              <View style={{ marginBottom: 14 }}>
+                <Text style={styles.addressModalLabel}>Address label</Text>
+                <View style={styles.addressLabelChipsRow}>
+                  {['Home', 'Office', 'Other'].map(preset => {
+                    const active = addressLabelInput === preset;
+                    return (
+                      <TouchableOpacity
+                        key={preset}
+                        style={[
+                          styles.addressLabelChip,
+                          active && styles.addressLabelChipActive,
+                        ]}
+                        onPress={() => setAddressLabelInput(preset)}
+                        activeOpacity={0.8}
+                      >
+                        <Text
+                          style={[
+                            styles.addressLabelChipText,
+                            active && styles.addressLabelChipTextActive,
+                          ]}
+                        >
+                          {preset}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+                <TextInput
+                  style={styles.addressModalInput}
+                  placeholder="Or enter custom label (e.g. Parents House)"
+                  placeholderTextColor="#9CA3AF"
+                  value={addressLabelInput}
+                  onChangeText={setAddressLabelInput}
+                />
+              </View>
+            )}
+
+            <View style={{ marginBottom: 12 }}>
+              <Text style={styles.addressModalLabel}>Complete delivery address *</Text>
+              <TextInput
+                style={[styles.addressModalInput, styles.addressModalTextArea]}
+                placeholder="House / Flat no., Street, Locality, City"
+                placeholderTextColor="#9CA3AF"
+                multiline
+                numberOfLines={3}
+                textAlignVertical="top"
+                value={addressTextInput}
+                onChangeText={val => {
+                  setAddressTextInput(val);
+                  if (addressFormError) setAddressFormError('');
+                }}
+              />
+            </View>
+
+            <View style={{ marginBottom: 14 }}>
+              <Text style={styles.addressModalLabel}>Pincode (optional)</Text>
+              <TextInput
+                style={styles.addressModalInput}
+                placeholder="e.g. 500033"
+                placeholderTextColor="#9CA3AF"
+                keyboardType="number-pad"
+                maxLength={6}
+                value={addressPincodeInput}
+                onChangeText={setAddressPincodeInput}
+              />
+            </View>
+
+            {addressFormError ? (
+              <Text style={styles.addressModalError}>{addressFormError}</Text>
+            ) : null}
+
+            <View style={styles.addressModalActions}>
+              <TouchableOpacity
+                style={styles.addressModalCancelBtn}
+                onPress={() => setShowAddressModal(false)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.addressModalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.addressModalSaveBtn}
+                onPress={handleSaveDeliveryAddress}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.addressModalSaveText}>Save address</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -3225,6 +3466,28 @@ export default function RentalAgreementScreen() {
     marginBottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  payDeliveryOptionActive: {
+    borderColor: '#111827',
+    backgroundColor: '#FFFFFF',
+  },
+  payDeliverySelectArea: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  payEditAddressBtn: {
+    marginLeft: 8,
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   payRadioCircle: {
     width: 20,
@@ -5150,5 +5413,113 @@ export default function RentalAgreementScreen() {
                           color: colors.textWhite,
                         fontSize: 15,
                         fontWeight: '500',
+  },
+  addressModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.5)',
+    justifyContent: 'flex-end',
+  },
+  addressModalCard: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 20,
+    paddingBottom: Platform.OS === 'ios' ? 34 : 24,
+  },
+  addressModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  addressModalTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  addressModalCloseBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addressModalLabel: {
+    fontSize: 12.5,
+    fontWeight: '500',
+    color: '#374151',
+    marginBottom: 6,
+  },
+  addressLabelChipsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 8,
+  },
+  addressLabelChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 18,
+    backgroundColor: '#F3F4F6',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  addressLabelChipActive: {
+    backgroundColor: '#111827',
+    borderColor: '#111827',
+  },
+  addressLabelChipText: {
+    fontSize: 12.5,
+    fontWeight: '500',
+    color: '#374151',
+  },
+  addressLabelChipTextActive: {
+    color: '#FFFFFF',
+  },
+  addressModalInput: {
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 13.5,
+    color: '#111827',
+  },
+  addressModalTextArea: {
+    minHeight: 78,
+  },
+  addressModalError: {
+    fontSize: 12.5,
+    color: '#DC2626',
+    marginBottom: 12,
+  },
+  addressModalActions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  addressModalCancelBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+  },
+  addressModalCancelText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#374151',
+  },
+  addressModalSaveBtn: {
+    flex: 1.4,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: '#111827',
+    alignItems: 'center',
+  },
+  addressModalSaveText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#FFFFFF',
   },
 });

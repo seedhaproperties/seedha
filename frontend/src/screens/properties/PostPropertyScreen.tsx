@@ -410,6 +410,10 @@ export default function PostPropertyScreen() {
     flatmateEmail: '',
     flatmateProfession: '',
     flatmateGender: '',
+    flatmateProfileFoodPref: '',
+    flatmateProfileSmoking: '',
+    flatmateProfileDrinking: '',
+    flatmateProfilePets: '',
 
     // Step 7 (Flatmate) - Preferences
     flatmatePreferredGender: '',
@@ -3361,6 +3365,58 @@ export default function PostPropertyScreen() {
                   })}
                 </View>
               </View>
+
+              {/* 6-9. Flatmate Habits: Food preference, Smoke, Drinking, Pet */}
+              {[
+                {
+                  key: 'flatmateProfileFoodPref' as const,
+                  label: 'Food preference',
+                  options: ['Vegetarian', 'Non-Vegetarian', 'Eggetarian'],
+                },
+                {
+                  key: 'flatmateProfileSmoking' as const,
+                  label: 'Smoke',
+                  options: ['Non-smoker', 'Smoker', 'Occasionally'],
+                },
+                {
+                  key: 'flatmateProfileDrinking' as const,
+                  label: 'Drinking',
+                  options: ['Non-drinker', 'Drinker', 'Occasionally'],
+                },
+                {
+                  key: 'flatmateProfilePets' as const,
+                  label: 'Pet',
+                  options: ['No pets', 'Has pet', 'Pet-friendly'],
+                },
+              ].map(({ key, label, options }) => (
+                <View key={key} style={styles.fieldGroup}>
+                  <Text style={styles.fieldLabel}>{label}</Text>
+                  <View style={styles.optionPillsRow}>
+                    {options.map(opt => {
+                      const isSelected = form[key] === opt;
+                      return (
+                        <TouchableOpacity
+                          key={opt}
+                          onPress={() =>
+                            setForm(f => ({ ...f, [key]: isSelected ? '' : opt }))
+                          }
+                          style={[styles.optionPill, isSelected && styles.optionPillSelected]}
+                          activeOpacity={0.8}
+                        >
+                          <Text
+                            style={[
+                              styles.optionPillText,
+                              isSelected && styles.optionPillTextSelected,
+                            ]}
+                          >
+                            {opt}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+              ))}
             </View>
           )}
 

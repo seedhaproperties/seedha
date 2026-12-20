@@ -326,6 +326,7 @@ export default function FlatmatesScreen() {
       maintenance: 1500,
       amenities: ['Parking', 'Water Supply', 'Power Backup', 'Garden', 'Security'],
       description: 'Spacious 2 BHK independent house in a peaceful residential area of Gajuwaka. Perfect for families. Close to schools, hospitals and markets.',
+      details: (item.baseProperty as any)?.details,
     };
 
     push({ name: 'propertyDetail', params: { property: detailProp, flow: 'flatmates' } });

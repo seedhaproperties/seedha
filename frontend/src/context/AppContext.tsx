@@ -437,7 +437,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                     savedCount: res.summary?.savedCount || 3,
                     activityCount: res.summary?.activityCount || 14,
                     propertiesCount: res.summary?.propertiesCount || 5,
-                    servicesCount: res.summary?.servicesCount || 4,
+                    servicesCount: res.summary?.servicesCount ?? 0,
                   },
                   settings: res.settings || parsedStored.settings,
                 };
@@ -592,6 +592,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       search: { name: 'search' },
       saved: { name: 'explore', params: { filter: 'saved' } },
       myProperty: { name: 'myProperty' },
+      myActivity: { name: 'myActivity' },
       payments: { name: 'payments' },
       profile: { name: 'profile' },
     };
@@ -821,7 +822,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             savedCount: res.summary?.savedCount || 3,
             activityCount: res.summary?.activityCount || 14,
             propertiesCount: res.summary?.propertiesCount || 5,
-            servicesCount: res.summary?.servicesCount || 4,
+            servicesCount: res.summary?.servicesCount ?? 0,
           },
           settings: res.settings,
         };

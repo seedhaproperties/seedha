@@ -296,9 +296,11 @@ export default function ProfileScreen() {
               <Text style={styles.menuItemTitle}>My Services</Text>
               <Text style={styles.menuItemSub}>Agreements & loans</Text>
             </View>
-            <View style={styles.activeServiceBadge}>
-              <Text style={styles.activeServiceText}>{servicesCount} Active</Text>
-            </View>
+            {servicesCount > 0 && (
+              <View style={styles.activeServiceBadge}>
+                <Text style={styles.activeServiceText}>{servicesCount} Active</Text>
+              </View>
+            )}
             <ChevronRight size={16} color="#CBD5E1" strokeWidth={2} />
           </TouchableOpacity>
         </View>

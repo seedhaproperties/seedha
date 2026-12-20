@@ -63,7 +63,7 @@ import {
 
 import colors from './theme/colors';
 
-const TAB_SCREENS = new Set(['home', 'explore', 'payments', 'profile', 'landing']);
+const TAB_SCREENS = new Set(['home', 'explore', 'myActivity', 'payments', 'profile', 'landing']);
 const AUTH_SCREENS = new Set([
   'splash', 'onboarding', 'login', 'signup', 'otp',
   'profileSetup', 'propertyIntent', 'locationPermission', 'authSuccess',

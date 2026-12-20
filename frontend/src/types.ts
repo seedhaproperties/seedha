@@ -33,6 +33,7 @@ export interface Property {
   totalFloors?: number;
   facing?: string;
   tags?: string[];
+  details?: Record<string, any>;
 }
 
 export interface VisitSlot {

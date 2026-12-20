@@ -261,6 +261,51 @@ export default function PropertyDetailScreen() {
     } catch { }
   };
 
+  const flatmateDetails = (property as any)?.details || {};
+  const postedHabitTags = [
+    flatmateDetails.flatmateProfileSmoking,
+    flatmateDetails.flatmateProfileFoodPref,
+    flatmateDetails.flatmateProfileDrinking,
+    flatmateDetails.flatmateProfilePets,
+  ].filter((t): t is string => Boolean(t));
+
+  const primaryFlatmateName = flatmateDetails.flatmateName?.trim() || 'Rohit';
+  const primaryFlatmateFirstName = primaryFlatmateName.split(' ')[0] || 'Rohit';
+  const primaryFlatmateProfession = flatmateDetails.flatmateProfession?.trim() || 'Software engineer';
+  const primaryFlatmateGender = flatmateDetails.flatmateGender?.trim() || 'Male';
+  const primaryFlatmateTags =
+    postedHabitTags.length > 0
+      ? postedHabitTags
+      : ['Non-smoker', 'Vegetarian', 'Non-drinker', 'Pet-friendly'];
+
+  const primaryFlatmate = {
+    name: flatmateDetails.flatmateName?.trim() ? primaryFlatmateName : 'Rohit, 27',
+    firstName: primaryFlatmateFirstName,
+    age: 27,
+    role: `${primaryFlatmateProfession} · ${primaryFlatmateGender}`,
+    gender: primaryFlatmateGender,
+    profession: primaryFlatmateProfession,
+    phone: flatmateDetails.flatmateMobile?.trim() || property.ownerPhone || '+91 99175 57138',
+    email: flatmateDetails.flatmateEmail?.trim() || 'rohit@gmail.com',
+    tags: primaryFlatmateTags,
+    initial: primaryFlatmateFirstName.charAt(0).toUpperCase() || 'R',
+    about: 'Software engineer working in tech. Quiet, clean, and organized. Enjoys running and reading on weekends.',
+  };
+
+  const secondaryFlatmate = {
+    name: 'Sameer, 26',
+    firstName: 'Sameer',
+    age: 26,
+    role: 'Product designer · Male',
+    gender: 'Male',
+    profession: 'Product designer',
+    phone: '+91 98452 31980',
+    email: 'sameer@gmail.com',
+    tags: ['Non-smoker', 'Non-vegetarian'],
+    initial: 'S',
+    about: 'UI/UX product designer at a fintech startup. Friendly, loves music and minimalist living spaces.',
+  };
+
   const handleContactOwner = () => {
     requireAuth(
       () => {
@@ -271,16 +316,8 @@ export default function PropertyDetailScreen() {
               property,
               flow: 'flatmates',
               flatmate: {
-                name: 'Rohit',
-                firstName: 'Rohit',
-                age: 27,
-                role: 'Software engineer · Male',
-                gender: 'Male',
-                profession: 'Software engineer',
-                phone: '+91 99175 57138',
-                email: 'rohit@gmail.com',
-                tags: ['Non-smoker', 'Vegetarian', 'Early riser'],
-                initial: 'R',
+                ...primaryFlatmate,
+                name: primaryFlatmate.firstName,
               },
             },
           });
@@ -1375,38 +1412,26 @@ export default function PropertyDetailScreen() {
               {/* Flatmate 1 */}
               <View style={styles.flatmateRowCard}>
                 <View style={styles.flatmateAvatarCircle}>
-                  <Text style={styles.flatmateAvatarInitial}>R</Text>
+                  <Text style={styles.flatmateAvatarInitial}>{primaryFlatmate.initial}</Text>
                 </View>
                 <View style={styles.flatmateContentCol}>
                   <View style={styles.flatmateNameRow}>
-                    <Text style={styles.flatmateName}>Rohit, 27</Text>
+                    <Text style={styles.flatmateName}>{primaryFlatmate.name}</Text>
                     <TouchableOpacity
                       style={styles.flatmateViewBtn}
                       activeOpacity={0.8}
-                      onPress={() =>
-                        setSelectedFlatmate({
-                          name: 'Rohit, 27',
-                          firstName: 'Rohit',
-                          age: 27,
-                          role: 'Software engineer · Male',
-                          gender: 'Male',
-                          profession: 'Software engineer',
-                          phone: '+91 99175 57138',
-                          email: 'rohit@gmail.com',
-                          tags: ['Non-smoker', 'Vegetarian', 'Early riser'],
-                          initial: 'R',
-                          about: 'Software engineer working in tech. Quiet, clean, and organized. Enjoys running and reading on weekends.',
-                        })
-                      }
+                      onPress={() => setSelectedFlatmate(primaryFlatmate)}
                     >
                       <Text style={styles.flatmateViewBtnText}>View details</Text>
                     </TouchableOpacity>
                   </View>
-                  <Text style={styles.flatmateOccupation}>Software engineer · Male</Text>
+                  <Text style={styles.flatmateOccupation}>{primaryFlatmate.role}</Text>
                   <View style={styles.flatmateTagsRow}>
-                    <View style={styles.flatmateTag}><Text style={styles.flatmateTagText}>Non-smoker</Text></View>
-                    <View style={styles.flatmateTag}><Text style={styles.flatmateTagText}>Vegetarian</Text></View>
-                    <View style={styles.flatmateTag}><Text style={styles.flatmateTagText}>Early riser</Text></View>
+                    {primaryFlatmate.tags.map((tag) => (
+                      <View key={tag} style={styles.flatmateTag}>
+                        <Text style={styles.flatmateTagText}>{tag}</Text>
+                      </View>
+                    ))}
                   </View>
                 </View>
               </View>
@@ -1414,37 +1439,26 @@ export default function PropertyDetailScreen() {
               {/* Flatmate 2 */}
               <View style={[styles.flatmateRowCard, { marginTop: 12 }]}>
                 <View style={[styles.flatmateAvatarCircle, { backgroundColor: '#1E293B' }]}>
-                  <Text style={styles.flatmateAvatarInitial}>S</Text>
+                  <Text style={styles.flatmateAvatarInitial}>{secondaryFlatmate.initial}</Text>
                 </View>
                 <View style={styles.flatmateContentCol}>
                   <View style={styles.flatmateNameRow}>
-                    <Text style={styles.flatmateName}>Sameer, 26</Text>
+                    <Text style={styles.flatmateName}>{secondaryFlatmate.name}</Text>
                     <TouchableOpacity
                       style={styles.flatmateViewBtn}
                       activeOpacity={0.8}
-                      onPress={() =>
-                        setSelectedFlatmate({
-                          name: 'Sameer, 26',
-                          firstName: 'Sameer',
-                          age: 26,
-                          role: 'Product designer · Male',
-                          gender: 'Male',
-                          profession: 'Product designer',
-                          phone: '+91 98452 31980',
-                          email: 'sameer@gmail.com',
-                          tags: ['Non-smoker', 'Non-vegetarian'],
-                          initial: 'S',
-                          about: 'UI/UX product designer at a fintech startup. Friendly, loves music and minimalist living spaces.',
-                        })
-                      }
+                      onPress={() => setSelectedFlatmate(secondaryFlatmate)}
                     >
                       <Text style={styles.flatmateViewBtnText}>View details</Text>
                     </TouchableOpacity>
                   </View>
-                  <Text style={styles.flatmateOccupation}>Product designer · Male</Text>
+                  <Text style={styles.flatmateOccupation}>{secondaryFlatmate.role}</Text>
                   <View style={styles.flatmateTagsRow}>
-                    <View style={styles.flatmateTag}><Text style={styles.flatmateTagText}>Non-smoker</Text></View>
-                    <View style={styles.flatmateTag}><Text style={styles.flatmateTagText}>Non-vegetarian</Text></View>
+                    {secondaryFlatmate.tags.map((tag) => (
+                      <View key={tag} style={styles.flatmateTag}>
+                        <Text style={styles.flatmateTagText}>{tag}</Text>
+                      </View>
+                    ))}
                   </View>
                 </View>
               </View>

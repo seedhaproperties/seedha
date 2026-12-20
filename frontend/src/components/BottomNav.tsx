@@ -5,8 +5,19 @@ import { Home, Compass, Plus, Activity, User } from 'lucide-react-native';
 import { useApp } from '../context/AppContext';
 
 export default function BottomNav() {
-  const { activeTab, setTab, requireAuth } = useApp();
+  const { activeTab, setTab, requireAuth, currentScreen } = useApp();
   const insets = useSafeAreaInsets();
+
+  const currentTabKey =
+    currentScreen?.name === 'landing' || currentScreen?.name === 'home'
+      ? 'home'
+      : currentScreen?.name === 'explore'
+        ? 'explore'
+        : currentScreen?.name === 'myActivity'
+          ? 'myActivity'
+          : currentScreen?.name === 'profile'
+            ? 'profile'
+            : activeTab;
 
   const tabs = [
     { key: 'home', label: 'Home', Icon: Home },
@@ -23,7 +34,7 @@ export default function BottomNav() {
     <View style={[styles.container, { paddingBottom: bottomInset }]}>
       <View style={styles.navRow}>
         {tabs.map((item) => {
-          const isActive = activeTab === item.key;
+          const isActive = currentTabKey === item.key;
 
           if (item.isSpecial) {
             return (
@@ -48,7 +59,7 @@ export default function BottomNav() {
               key={item.key}
               onPress={() =>
                 item.key === 'myActivity'
-                  ? requireAuth(undefined, { name: 'myActivity' }, 'My Activity')
+                  ? requireAuth(() => setTab('myActivity'), undefined, 'My Activity')
                   : setTab(item.key)
               }
               style={styles.tabButton}
