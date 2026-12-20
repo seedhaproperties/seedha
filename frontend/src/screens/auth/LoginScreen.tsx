@@ -58,7 +58,7 @@ export default function LoginScreen() {
       </View>
 
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={{ flex: 1, backgroundColor: colors.surface }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
@@ -244,6 +244,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
+    flexGrow: 1,
+    backgroundColor: colors.surface,
     paddingHorizontal: 20,
     paddingBottom: 60,
   },

@@ -14,6 +14,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { PropertiesModule } from './modules/properties/properties.module.js';
 import { SiteVisitsModule } from './modules/site-visits/site-visits.module.js';
 import { PropertyManagementModule } from './modules/property-management/property-management.module.js';
+import { DocumentsModule } from './modules/documents/documents.module.js';
 import { HomeLoansModule } from './modules/home-loans/home-loans.module.js';
 import { RentalAgreementsModule } from './modules/rental-agreements/rental-agreements.module.js';
 import { OwnerBackgroundModule } from './modules/owner-background/owner-background.module.js';
@@ -45,6 +46,7 @@ AppModule = __decorate([
             PropertiesModule,
             SiteVisitsModule,
             PropertyManagementModule,
+            DocumentsModule,
             HomeLoansModule,
             RentalAgreementsModule,
             OwnerBackgroundModule,

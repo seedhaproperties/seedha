@@ -361,3 +361,17 @@ model ChatMessage {
 
   @@index([conversationId])
 }
+
+model UserDocument {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  category  String   @default("KYC")
+  fileName  String?
+  fileType  String?
+  fileUrl   String
+  status    String   @default("Pending")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

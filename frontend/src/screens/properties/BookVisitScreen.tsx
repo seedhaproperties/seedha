@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Platform,
   Linking,
+  Alert,
 } from 'react-native';
 import {
   ChevronLeft,
@@ -75,22 +76,24 @@ export default function BookVisitScreen() {
   const dates = getDates();
 
   const handleConfirm = async () => {
+    if (!property?.id) {
+      Alert.alert('Booking Failed', 'Invalid property ID. Please select a valid property.');
+      return;
+    }
     setLoading(true);
     try {
-      if (property?.id) {
-        await api.visits.book(property.id, {
-          date: dates[selectedDateIndex]?.full || new Date().toISOString(),
-          timeSlot: selectedTime || '2:00 PM',
-          userName: user?.name || 'Verified Visitor',
-          userPhone: user?.phone || '+919876543210',
-          notes: `Visit scheduled for ${property.title} in ${property.location}`,
-        });
-      }
+      await api.visits.book(property.id, {
+        date: dates[selectedDateIndex]?.full || new Date().toISOString(),
+        timeSlot: selectedTime || '2:00 PM',
+        userName: user?.name || 'Verified Visitor',
+        userPhone: user?.phone || '+919876543210',
+        notes: `Visit scheduled for ${property.title} in ${property.location}`,
+      });
+      setStep('success');
     } catch (err: any) {
-      console.warn('[BookVisitScreen] API visit booking fallback:', err?.message || err);
+      Alert.alert('Booking Failed', err?.message || 'Unable to book visit for this property.');
     } finally {
       setLoading(false);
-      setStep('success');
     }
   };
 

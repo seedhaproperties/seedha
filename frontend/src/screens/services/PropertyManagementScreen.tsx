@@ -379,19 +379,19 @@ export default function PropertyManagementScreen() {
           <View
             style={{
               backgroundColor: '#FFFFFF',
-              borderRadius: 18,
-              padding: 16,
+              borderRadius: 16,
+              padding: 12,
               borderWidth: 1,
               borderColor: '#E2E8F0',
-              marginBottom: 14,
+              marginBottom: 12,
             }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <View
                 style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 12,
+                  width: 34,
+                  height: 34,
+                  borderRadius: 10,
                   backgroundColor: '#FFFFFF',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -399,14 +399,14 @@ export default function PropertyManagementScreen() {
                   borderColor: '#DBEAFE',
                 }}
               >
-                <KeyRound size={18} color="#0F172A" strokeWidth={2} />
+                <KeyRound size={16} color="#0F172A" strokeWidth={2} />
               </View>
-              <Text style={{ fontSize: 15, fontWeight: '600', color: '#0F172A' }}>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: '#0F172A' }}>
                 Tenant Visit Guide
               </Text>
             </View>
 
-            <Text style={{ fontSize: 12.5, color: '#475569', lineHeight: 19, marginTop: 12 }}>
+            <Text style={{ fontSize: 11.5, color: '#475569', lineHeight: 16, marginTop: 8 }}>
               Live in Hyderabad but rent out a flat in Vizag? Book once and Seedha will match you with an available local guide who can show your flat to multiple prospective tenants.
             </Text>
 
@@ -417,20 +417,20 @@ export default function PropertyManagementScreen() {
               }}
               activeOpacity={0.88}
               style={{
-                marginTop: 14,
+                marginTop: 10,
                 backgroundColor: '#0F172A',
-                borderRadius: 12,
-                paddingVertical: 13,
-                paddingHorizontal: 16,
+                borderRadius: 10,
+                paddingVertical: 10,
+                paddingHorizontal: 14,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
               }}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 13.5, fontWeight: '600' }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '600' }}>
                 Book a visit guide
               </Text>
-              <ArrowRight size={17} color="#FFFFFF" strokeWidth={2.2} />
+              <ArrowRight size={15} color="#FFFFFF" strokeWidth={2.2} />
             </TouchableOpacity>
           </View>
 

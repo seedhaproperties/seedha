@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { api } from '../../services/api';
 import {
   View,
   Text,
@@ -6,10 +8,12 @@ import {
   TouchableOpacity,
   TextInput,
   Modal,
+  Image,
   StyleSheet,
   Platform,
   KeyboardAvoidingView,
   Alert,
+  Linking,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as DocumentPicker from 'expo-document-picker';
@@ -20,7 +24,7 @@ import {
   Fingerprint,
   Building2,
   FileText,
-  Download,
+  Eye,
   X,
   Clock,
   Trash2,
@@ -93,6 +97,7 @@ export default function MyDocumentsScreen() {
   const [docNameInput, setDocNameInput] = useState('');
   const [docTypeInput, setDocTypeInput] = useState<'KYC' | 'Property' | 'Agreement'>('Property');
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [uploadedFileUri, setUploadedFileUri] = useState<string | null>(null);
   const [selectedDoc, setSelectedDoc] = useState<any | null>(null);
 
   const filteredDocs = documents.filter((d) => {
@@ -102,27 +107,98 @@ export default function MyDocumentsScreen() {
     return true;
   });
 
-  const handleDownload = (doc: DocumentItem) => {
-    Alert.alert('Download Started', `Downloading "${doc.name}" securely to your device.`);
+  const { user } = useApp();
+  const [viewDoc, setViewDoc] = useState<DocumentItem | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    api.documents
+      .getMy()
+      .then((rows) => {
+        if (Array.isArray(rows) && rows.length > 0) {
+          setDocuments(
+            rows.map((r: any) => ({
+              id: r.id,
+              name: r.name,
+              category: r.category || 'KYC',
+              meta: r.fileName || 'Uploaded document',
+              status: (r.status === 'Verified' ? 'Verified' : 'Pending') as 'Verified' | 'Pending',
+              uri: r.fileUrl,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, [user]);
+
+  const handleOpenDocument = (doc: DocumentItem) => {
+    const fileUrl = (doc as any).uri || (doc as any).url || (doc as any).fileUrl;
+    if (!fileUrl) {
+      Alert.alert('Unavailable', 'No uploaded file found for this document.');
+      return;
+    }
+    setViewDoc(doc);
   };
 
-  const handleSaveDocument = () => {
+  const handleSaveDocument = async () => {
     if (!docNameInput.trim()) {
       Alert.alert('Required', 'Please enter a document name.');
       return;
     }
-    const newDoc: DocumentItem = {
-      id: `doc-${Date.now()}`,
+    let finalUrl = uploadedFileUri || undefined;
+    if (uploadedFileUri && (uploadedFileUri.startsWith('blob:') || uploadedFileUri.startsWith('data:'))) {
+      try {
+        let base64Payload = uploadedFileUri;
+        if (uploadedFileUri.startsWith('blob:') && typeof fetch !== 'undefined') {
+          const blob = await (await fetch(uploadedFileUri)).blob();
+          base64Payload = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(String(reader.result || ''));
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+        }
+        if (base64Payload) {
+          finalUrl = base64Payload;
+        }
+        const upRes = await api.uploads.uploadImage({
+          imageBase64: base64Payload,
+          folder: 'documents',
+        });
+        if (upRes?.url) finalUrl = upRes.url;
+      } catch {
+        // Keep base64Payload as finalUrl for non-image files (e.g. PDF)
+      }
+    }
+    let createdDoc: any = null;
+    if (user && finalUrl) {
+      try {
+        createdDoc = await api.documents.create({
+          name: docNameInput.trim(),
+          category: docTypeInput,
+          fileName: uploadedFileName || docNameInput.trim(),
+          fileType: uploadedFileName?.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg',
+          fileUrl: finalUrl,
+        });
+      } catch (err: any) {
+        Alert.alert('Save Error', err?.message || 'Could not save document to database.');
+        return;
+      }
+    }
+    const newDoc: DocumentItem & { uri?: string } = {
+      id: createdDoc?.id || `doc-${Date.now()}`,
       name: docNameInput.trim(),
       category: docTypeInput,
-      meta: uploadedFileName ? `PDF · 1.2 MB` : 'PDF · Uploaded today',
+      meta: uploadedFileName ? `${uploadedFileName}` : 'Uploaded today',
       status: 'Pending',
+      uri: createdDoc?.fileUrl || finalUrl,
     };
     setDocuments((prev) => [newDoc, ...prev]);
     setShowUploadModal(false);
     setDocNameInput('');
     setUploadedFileName(null);
-    Alert.alert('Success', 'Document uploaded and sent for verification.');
+    setUploadedFileUri(null);
+    Alert.alert('Success', 'Document uploaded and saved.');
   };
 
   return (
@@ -195,7 +271,7 @@ export default function MyDocumentsScreen() {
               <TouchableOpacity
                 key={doc.id}
                 style={styles.docCard}
-                onPress={() => setSelectedDoc(doc)}
+                onPress={() => handleOpenDocument(doc)}
                 activeOpacity={0.8}
               >
                 {/* Icon box */}
@@ -215,30 +291,18 @@ export default function MyDocumentsScreen() {
                     {doc.name}
                   </Text>
                   <Text style={styles.docMeta}>{doc.meta}</Text>
-                  <View style={styles.statusRow}>
-                    <Text
-                      style={[
-                        styles.statusText,
-                        isVerified ? styles.statusVerified : styles.statusPending,
-                      ]}
-                    >
-                      {doc.status}
-                    </Text>
-                  </View>
                 </View>
 
                 {/* Action buttons */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <TouchableOpacity
-                    style={styles.downloadBtn}
-                    onPress={() => handleDownload(doc)}
-                    activeOpacity={0.75}
-                  >
-                    <Download size={16} color="#64748B" strokeWidth={2.2} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
                     style={[styles.downloadBtn, { backgroundColor: '#FEF2F2' }]}
-                    onPress={() => setDocuments((prev) => prev.filter((d) => d.id !== doc.id))}
+                    onPress={() => {
+                      setDocuments((prev) => prev.filter((d) => d.id !== doc.id));
+                      if (user && !doc.id.startsWith('doc-')) {
+                        api.documents.delete(doc.id).catch(() => {});
+                      }
+                    }}
                     activeOpacity={0.75}
                   >
                     <Trash2 size={16} color="#EF4444" strokeWidth={2.2} />
@@ -358,6 +422,7 @@ export default function MyDocumentsScreen() {
                   if (!res.canceled && res.assets?.[0]) {
                     const asset = res.assets[0];
                     setUploadedFileName(asset.name || 'Selected_Document');
+                    setUploadedFileUri(asset.uri || null);
                     if (!docNameInput.trim() && asset.name) {
                       setDocNameInput(asset.name.replace(/\.[^/.]+$/, ''));
                     }
@@ -389,6 +454,95 @@ export default function MyDocumentsScreen() {
             </View>
           </View>
         </KeyboardAvoidingView>
+      </Modal>
+      {/* View Document Modal */}
+      <Modal
+        visible={!!viewDoc}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setViewDoc(null)}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.55)', justifyContent: 'center', padding: 20 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 18, maxHeight: '80%' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: '#0F172A', flex: 1 }} numberOfLines={1}>
+                {viewDoc?.name}
+              </Text>
+              <TouchableOpacity onPress={() => setViewDoc(null)} style={{ padding: 4 }}>
+                <X size={20} color="#64748B" />
+              </TouchableOpacity>
+            </View>
+            <Text style={{ fontSize: 12.5, color: '#64748B', marginBottom: 12 }}>
+              {viewDoc?.meta}
+            </Text>
+            {(() => {
+              const fileUrl = (viewDoc as any)?.uri || (viewDoc as any)?.url || (viewDoc as any)?.fileUrl;
+              const isPdf =
+                !!fileUrl &&
+                (String(fileUrl).toLowerCase().includes('.pdf') ||
+                  String(fileUrl).startsWith('data:application/pdf') ||
+                  String(viewDoc?.meta || '').toLowerCase().includes('pdf'));
+              if (!fileUrl) {
+                return (
+                  <View style={{ padding: 24, borderRadius: 12, backgroundColor: '#F8FAFC', alignItems: 'center' }}>
+                    <FileText size={32} color="#64748B" />
+                    <Text style={{ fontSize: 13, color: '#475569', marginTop: 8, textAlign: 'center' }}>
+                      {viewDoc?.name} ({viewDoc?.category})
+                    </Text>
+                  </View>
+                );
+              }
+              if (isPdf && Platform.OS === 'web') {
+                const pdfSrc =
+                  String(fileUrl).startsWith('http') && !String(fileUrl).includes('#')
+                    ? `${fileUrl}#toolbar=0&navpanes=0&view=FitH`
+                    : fileUrl;
+                return (
+                  <object
+                    data={pdfSrc}
+                    type="application/pdf"
+                    style={{ width: '100%', height: 420, borderRadius: 12, backgroundColor: '#F8FAFC' }}
+                  >
+                    <iframe
+                      src={pdfSrc}
+                      title={viewDoc?.name || 'Document Preview'}
+                      style={{ width: '100%', height: 420, border: 'none', borderRadius: 12, backgroundColor: '#F8FAFC' }}
+                    />
+                  </object>
+                );
+              }
+              if (isPdf) {
+                return (
+                  <View style={{ padding: 24, borderRadius: 12, backgroundColor: '#F8FAFC', alignItems: 'center', gap: 10 }}>
+                    <FileText size={36} color="#0F172A" />
+                    <Text style={{ fontSize: 13.5, fontWeight: '600', color: '#0F172A', textAlign: 'center' }}>
+                      {viewDoc?.name}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => Linking.openURL(fileUrl).catch(() => {})}
+                      style={{ backgroundColor: '#E2E8F0', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 }}
+                    >
+                      <Text style={{ fontSize: 12.5, fontWeight: '600', color: '#0F172A' }}>Open PDF</Text>
+                    </TouchableOpacity>
+                  </View>
+                );
+              }
+              return (
+                <Image
+                  source={{ uri: fileUrl }}
+                  style={{ width: '100%', height: 320, borderRadius: 12, backgroundColor: '#F1F5F9' }}
+                  resizeMode="contain"
+                />
+              );
+            })()}
+            <TouchableOpacity
+              onPress={() => setViewDoc(null)}
+              style={{ marginTop: 16, backgroundColor: '#0F172A', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '600' }}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
       </Modal>
     </View>
   );

@@ -770,6 +770,20 @@ export const api = {
     get: (id: string) => request<any>(`/rental-agreements/${id}`),
   },
 
+  // ── User Documents ──
+  documents: {
+    getMy: () => request<any[]>('/documents/my'),
+    create: (payload: { name: string; category?: string; fileName?: string; fileType?: string; fileUrl: string }) =>
+      request<any>('/documents', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    delete: (id: string) =>
+      request<any>(`/documents/${id}`, {
+        method: 'DELETE',
+      }),
+  },
+
   // ── Owner Background Verification (Flow G & Flow B) ──
   ownerBackground: {
     getMy: () => request<any[]>('/owner-background/my'),

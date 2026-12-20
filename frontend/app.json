@@ -28,6 +28,7 @@
       "package": "com.muralikrishnasaripilli.seedhaproperties",
       "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
+      "softwareKeyboardLayoutMode": "pan",
       "runtimeVersion": "1.0.0"
     },
     "androidNavigationBar": {
