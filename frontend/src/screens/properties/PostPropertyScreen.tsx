@@ -794,50 +794,130 @@ export default function PostPropertyScreen() {
     }
   };
 
-  const handlePickPhotos = async () => {
-    // 1. If DOM file input ref exists (Web/Electron), directly click it to open OS file manager
-    if (Platform.OS === 'web' && fileInputRef.current) {
-      fileInputRef.current.click();
-      return;
-    }
+  const processNativeAssets = async (assets: ImagePicker.ImagePickerAsset[]) => {
+    const available = Math.max(0, 10 - form.photos.length);
+    const selected = assets.slice(0, available);
+    if (!selected.length) return;
 
-    // 2. Fallback: dynamically create file input element
-    if (typeof document !== 'undefined') {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.multiple = true;
-      input.style.display = 'none';
-      document.body.appendChild(input);
-      input.onchange = (e: any) => {
-        handleFileInputChange(e);
-        setTimeout(() => {
-          if (input.parentNode) input.parentNode.removeChild(input);
-        }, 1000);
-      };
-      input.click();
-    } else {
+    const localUris = selected.map((a) => a.uri).filter(Boolean);
+    setForm((f) => ({
+      ...f,
+      photos: [...f.photos, ...localUris],
+      photosCount: f.photos.length + localUris.length,
+    }));
+
+    setIsUploadingPhoto(true);
+    try {
+      const uploadedUrls = await Promise.all(
+        selected.map(async (asset, idx) => {
+          const mimeType = asset.mimeType || 'image/jpeg';
+          const fileName = asset.fileName || `property-${Date.now()}-${idx}.jpg`;
+          const base64Data = asset.base64
+            ? (asset.base64.startsWith('data:') ? asset.base64 : `data:${mimeType};base64,${asset.base64}`)
+            : '';
+          if (!base64Data) {
+            throw new Error('Could not read image data from device.');
+          }
+          const res = await api.uploads.uploadImage({
+            imageBase64: base64Data,
+            folder: 'properties',
+          });
+          if (!res?.url) {
+            throw new Error('Server did not return an image URL.');
+          }
+          return res.url;
+        })
+      );
+
+      setForm((f) => ({
+        ...f,
+        photos: f.photos.map((p) => {
+          const idx = localUris.indexOf(p);
+          return idx !== -1 && uploadedUrls[idx] ? uploadedUrls[idx] : p;
+        }),
+      }));
+    } catch (err: any) {
+      setForm((f) => {
+        const remaining = f.photos.filter((p) => !localUris.includes(p));
+        return { ...f, photos: remaining, photosCount: remaining.length };
+      });
+      Alert.alert('Upload Failed', err?.message || 'Failed to upload selected photos. Please try again.');
+    } finally {
+      setIsUploadingPhoto(false);
+    }
+  };
+
+  const openNativeGallery = async () => {
+    try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      console.log('[PostPropertyScreen] MediaLibrary permission:', JSON.stringify(perm));
       if (!perm.granted) {
         Alert.alert('Permission Required', 'Please allow gallery access to upload property photos.');
         return;
       }
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ['images'],
         allowsMultipleSelection: true,
-        quality: 0.8,
+        quality: 0.7,
+        base64: true,
+      });
+      console.log('[PostPropertyScreen] ImagePicker result:', { canceled: result.canceled, count: result.assets?.length ?? 0 });
+      if (!result.canceled && result.assets?.length) {
+        await processNativeAssets(result.assets);
+      }
+    } catch (err: any) {
+      console.error('[PostPropertyScreen] openNativeGallery error:', err);
+      Alert.alert('Gallery Error', err?.message || 'Unable to open photo library on this device.');
+    }
+  };
+
+  const openNativeCamera = async () => {
+    try {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert('Permission Required', 'Please allow camera access to take property photos.');
+        return;
+      }
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        quality: 0.7,
         base64: true,
       });
       if (!result.canceled && result.assets?.length) {
-        const available = Math.max(0, 10 - form.photos.length);
-        const picked = result.assets.slice(0, available).map((a) =>
-          a.base64 ? `data:image/jpeg;base64,${a.base64}` : a.uri
-        );
-        if (picked.length) {
-          setForm((f) => ({ ...f, photos: [...f.photos, ...picked] }));
-        }
+        await processNativeAssets(result.assets);
       }
+    } catch (err: any) {
+      Alert.alert('Camera Error', err?.message || 'Unable to open camera on this device.');
     }
+  };
+
+  const handlePickPhotos = async () => {
+    console.log('[PostPropertyScreen] handlePickPhotos called, Platform.OS =', Platform.OS);
+    if (Platform.OS === 'web') {
+      if (fileInputRef.current) {
+        fileInputRef.current.click();
+        return;
+      }
+      if (typeof document !== 'undefined') {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.multiple = true;
+        input.style.display = 'none';
+        document.body.appendChild(input);
+        input.onchange = (e: any) => {
+          handleFileInputChange(e);
+          setTimeout(() => {
+            if (input.parentNode) input.parentNode.removeChild(input);
+          }, 1000);
+        };
+        input.click();
+      }
+      return;
+    }
+
+    console.log('[PostPropertyScreen] Opening native gallery via expo-image-picker');
+    await openNativeGallery();
   };
 
   const handleAddPhoto = () => {

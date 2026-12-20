@@ -89,6 +89,7 @@ export type ScreenName =
   | 'buyProperties'
   | 'myActivity'
   | 'myProperties'
+  | 'myServices'
   | 'personalInformation'
   | 'myDocuments'
   | 'helpSupport'

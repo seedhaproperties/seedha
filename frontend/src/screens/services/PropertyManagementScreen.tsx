@@ -10,6 +10,7 @@ import {
   Alert,
   Image as RNImage,
   Platform,
+  LayoutAnimation,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
@@ -40,7 +41,8 @@ import colors from '../../theme/colors';
 export default function PropertyManagementScreen() {
   const { pop, user } = useApp();
 
-  const [viewMode, setViewMode] = useState<'overview' | 'propertyDetails' | 'ownerDetails' | 'chooseSupport' | 'reviewRequest'>('overview');
+  const [viewMode, setViewMode] = useState<'overview' | 'propertyDetails' | 'ownerDetails' | 'chooseSupport' | 'reviewRequest' | 'tracking'>('overview');
+  const [fullSupportExpanded, setFullSupportExpanded] = useState(false);
   const [selectedServices, setSelectedServices] = useState<string[]>([
     'tenant_mgmt',
     'rent_collection',
@@ -280,9 +282,9 @@ export default function PropertyManagementScreen() {
     }
   };
 
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // SUCCESS / SUBMITTED SCREEN matching media_1794719970441_57f8587c.png
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (submittedRequest) {
     const serviceCountText = `${selectedServices.length || 2} management services`;
 
@@ -328,9 +330,9 @@ export default function PropertyManagementScreen() {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // 1. OVERVIEW SCREEN matching media_1794718885080_5e60b008.jpg
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (viewMode === 'overview') {
     return (
       <SafeAreaView style={styles.container}>
@@ -450,9 +452,9 @@ export default function PropertyManagementScreen() {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // 2. PROPERTY DETAILS SCREEN matching media_1794718861399_c7dc4991.png
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (viewMode === 'propertyDetails') {
     return (
       <SafeAreaView style={styles.container}>
@@ -732,9 +734,9 @@ export default function PropertyManagementScreen() {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // 3. OWNER DETAILS SCREEN matching media_1794719216048_d193d2f7.jpg
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (viewMode === 'ownerDetails') {
     return (
       <SafeAreaView style={styles.container}>
@@ -831,9 +833,9 @@ export default function PropertyManagementScreen() {
     }
   };
 
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // 4. CHOOSE YOUR SUPPORT SCREEN matching media_1794719376507_01a04837.jpg
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (viewMode === 'chooseSupport') {
     return (
       <SafeAreaView style={styles.container}>
@@ -860,170 +862,57 @@ export default function PropertyManagementScreen() {
           {/* Main Heading */}
           <Text style={styles.formMainHeading}>Choose your support</Text>
           <Text style={styles.formSubNotice}>
-            Select only the services your property needs.
+            Select Full Support or Visit Guide for your property.
           </Text>
 
-          {/* 1. Tenant Management */}
+          {/* 1. Full Support Card (Expandable) */}
           <TouchableOpacity
             style={[
               styles.serviceChoiceCard,
-              selectedServices.includes('tenant_mgmt') && styles.serviceChoiceCardActive,
+              fullSupportExpanded && { borderColor: '#0F172A', borderWidth: 1.5 },
             ]}
-            onPress={() => toggleService('tenant_mgmt')}
             activeOpacity={0.85}
+            onPress={() => {
+              LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+              setFullSupportExpanded((prev) => !prev);
+            }}
           >
-            <View
-              style={[
-                styles.serviceChoiceIconBox,
-                selectedServices.includes('tenant_mgmt') && styles.serviceChoiceIconBoxActive,
-              ]}
-            >
-              <Users
-                size={20}
-                color={selectedServices.includes('tenant_mgmt') ? '#FFFFFF' : '#111827'}
-                strokeWidth={2}
-              />
+            <View style={styles.serviceChoiceIconBox}>
+              <Wrench size={20} color="#0F172A" strokeWidth={2} />
             </View>
             <View style={styles.serviceChoiceTextCol}>
-              <Text style={styles.serviceChoiceTitle}>Tenant Management</Text>
-              <Text style={styles.serviceChoiceSubtitle}>Screening, move-in and support</Text>
-            </View>
-            <CheckCircle2
-              size={20}
-              color={selectedServices.includes('tenant_mgmt') ? '#111827' : '#E5E7EB'}
-              strokeWidth={selectedServices.includes('tenant_mgmt') ? 2.2 : 1.5}
-            />
-          </TouchableOpacity>
-
-          {/* 2. Rent Collection */}
-          <TouchableOpacity
-            style={[
-              styles.serviceChoiceCard,
-              selectedServices.includes('rent_collection') && styles.serviceChoiceCardActive,
-            ]}
-            onPress={() => toggleService('rent_collection')}
-            activeOpacity={0.85}
-          >
-            <View
-              style={[
-                styles.serviceChoiceIconBox,
-                selectedServices.includes('rent_collection') && styles.serviceChoiceIconBoxActive,
-              ]}
-            >
-              <IndianRupee
-                size={20}
-                color={selectedServices.includes('rent_collection') ? '#FFFFFF' : '#111827'}
-                strokeWidth={2.2}
-              />
-            </View>
-            <View style={styles.serviceChoiceTextCol}>
-              <Text style={styles.serviceChoiceTitle}>Rent Collection</Text>
-              <Text style={styles.serviceChoiceSubtitle}>On-time rent and statements</Text>
-            </View>
-            <CheckCircle2
-              size={20}
-              color={selectedServices.includes('rent_collection') ? '#111827' : '#E5E7EB'}
-              strokeWidth={selectedServices.includes('rent_collection') ? 2.2 : 1.5}
-            />
-          </TouchableOpacity>
-
-          {/* 3. Maintenance */}
-          <TouchableOpacity
-            style={[
-              styles.serviceChoiceCard,
-              selectedServices.includes('maintenance') && styles.serviceChoiceCardActive,
-            ]}
-            onPress={() => toggleService('maintenance')}
-            activeOpacity={0.85}
-          >
-            <View
-              style={[
-                styles.serviceChoiceIconBox,
-                selectedServices.includes('maintenance') && styles.serviceChoiceIconBoxActive,
-              ]}
-            >
-              <Wrench
-                size={20}
-                color={selectedServices.includes('maintenance') ? '#FFFFFF' : '#111827'}
-                strokeWidth={2}
-              />
-            </View>
-            <View style={styles.serviceChoiceTextCol}>
-              <Text style={styles.serviceChoiceTitle}>Maintenance</Text>
-              <Text style={styles.serviceChoiceSubtitle}>Verified repair professionals</Text>
-            </View>
-            <CheckCircle2
-              size={20}
-              color={selectedServices.includes('maintenance') ? '#111827' : '#E5E7EB'}
-              strokeWidth={selectedServices.includes('maintenance') ? 2.2 : 1.5}
-            />
-          </TouchableOpacity>
-
-          {/* 4. Property Inspections */}
-          <TouchableOpacity
-            style={[
-              styles.serviceChoiceCard,
-              selectedServices.includes('inspections') && styles.serviceChoiceCardActive,
-            ]}
-            onPress={() => toggleService('inspections')}
-            activeOpacity={0.85}
-          >
-            <View
-              style={[
-                styles.serviceChoiceIconBox,
-                selectedServices.includes('inspections') && styles.serviceChoiceIconBoxActive,
-              ]}
-            >
-              <ClipboardList
-                size={20}
-                color={selectedServices.includes('inspections') ? '#FFFFFF' : '#111827'}
-                strokeWidth={2}
-              />
-            </View>
-            <View style={styles.serviceChoiceTextCol}>
-              <Text style={styles.serviceChoiceTitle}>Property Inspections</Text>
-              <Text style={styles.serviceChoiceSubtitle}>Scheduled condition reports</Text>
-            </View>
-            <CheckCircle2
-              size={20}
-              color={selectedServices.includes('inspections') ? '#111827' : '#E5E7EB'}
-              strokeWidth={selectedServices.includes('inspections') ? 2.2 : 1.5}
-            />
-          </TouchableOpacity>
-
-          {/* 5. Tenant & Vacancy Management */}
-          <TouchableOpacity
-            style={[
-              styles.serviceChoiceCard,
-              selectedServices.includes('vacancy') && styles.serviceChoiceCardActive,
-            ]}
-            onPress={() => toggleService('vacancy')}
-            activeOpacity={0.85}
-          >
-            <View
-              style={[
-                styles.serviceChoiceIconBox,
-                selectedServices.includes('vacancy') && styles.serviceChoiceIconBoxActive,
-              ]}
-            >
-              <DoorOpen
-                size={20}
-                color={selectedServices.includes('vacancy') ? '#FFFFFF' : '#111827'}
-                strokeWidth={2}
-              />
-            </View>
-            <View style={styles.serviceChoiceTextCol}>
-              <Text style={styles.serviceChoiceTitle}>Tenant & Vacancy Management</Text>
+              <Text style={styles.serviceChoiceTitle}>Full Support</Text>
               <Text style={styles.serviceChoiceSubtitle}>
-                Occupancy tracking & vacancy marketing
+                Tenant Management, Rent Collection, Maintenance, Agreements & Payment Tracking
               </Text>
             </View>
-            <CheckCircle2
-              size={20}
-              color={selectedServices.includes('vacancy') ? '#111827' : '#E5E7EB'}
-              strokeWidth={selectedServices.includes('vacancy') ? 2.2 : 1.5}
-            />
           </TouchableOpacity>
+
+          {fullSupportExpanded && (
+            <View style={{ paddingLeft: 10, gap: 6, marginBottom: 8 }}>
+              {[
+                { key: 'tenantManagement', label: 'Tenant Management', sub: 'Screening, move-in and support' },
+                { key: 'rentCollection', label: 'Rent Collection', sub: 'On-time rent and statements' },
+                { key: 'maintenance', label: 'Property Maintenance', sub: 'Verified repair professionals' },
+                { key: 'agreementManagement', label: 'Agreement Management', sub: 'Digital & e-stamp agreements' },
+                { key: 'paymentTracking', label: 'Payment Tracking', sub: 'Real-time rent & payout ledger' },
+              ].map((svc) => (
+                <View
+                  key={svc.key}
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: 14,
+                    padding: 12,
+                    borderWidth: 1,
+                    borderColor: '#E2E8F0',
+                  }}
+                >
+                  <Text style={{ fontSize: 13.5, fontWeight: '600', color: '#0F172A' }}>{svc.label}</Text>
+                  <Text style={{ fontSize: 11.5, color: '#64748B', marginTop: 2 }}>{svc.sub}</Text>
+                </View>
+              ))}
+            </View>
+          )}
 
           {/* 6. Tenant Visiting Guide */}
           <TouchableOpacity
@@ -1094,7 +983,7 @@ export default function PropertyManagementScreen() {
           customerPhone={ownerPhone}
           onSuccess={() => {
             setShowTenantVisitingPayment(false);
-            setViewMode('reviewRequest');
+            setViewMode('tracking');
           }}
         />
       </SafeAreaView>
@@ -1102,9 +991,9 @@ export default function PropertyManagementScreen() {
   }
 
 
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // 5. REVIEW YOUR REQUEST SCREEN matching media_1794719625934_98800e83.jpg
-  // ─────────────────────────────────────────────────────────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const displayPropertyType = selectedPropertyType === 'Commercial' ? 'Commercial property' : 'Residential property';
   const displayCity = city || 'Hyderabad';
   const displayServicesCount = `${selectedServices.length} selected`;

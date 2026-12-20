@@ -302,7 +302,7 @@ export default function ProfileScreen() {
           {/* My Services */}
           <TouchableOpacity
             style={styles.menuCard}
-            onPress={() => push({ name: 'rentalAgreement' })}
+            onPress={() => push({ name: 'myServices' })}
             activeOpacity={0.75}
           >
             <View style={[styles.iconWrapper, { backgroundColor: '#FFEDD5' }]}>
