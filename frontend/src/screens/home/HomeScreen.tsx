@@ -291,6 +291,13 @@ export default function HomeScreen() {
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
+      {/* Temporary Build Identifier */}
+      <View style={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: 2, alignItems: 'center' }}>
+        <Text style={{ fontSize: 11, color: '#64748B', fontFamily: 'Poppins_400Regular' }}>
+          Build: feature/murali · 787e4b8b
+        </Text>
+      </View>
+
       {/* ── 1. Header Bar ── */}
       <View style={styles.header}>
         {/* Left: Seedha Properties Brand */}

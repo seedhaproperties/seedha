@@ -91,6 +91,7 @@ export type ScreenName =
   | 'myActivity'
   | 'myProperties'
   | 'myServices'
+  | 'subscriptionPass'
   | 'personalInformation'
   | 'myDocuments'
   | 'helpSupport'

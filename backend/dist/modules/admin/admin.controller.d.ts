@@ -3,39 +3,7 @@ import { AssignFieldWorkDto, RejectItemDto, LocationCheckDecisionDto, ContactOwn
 export declare class AdminController {
     private readonly adminService;
     constructor(adminService: AdminService);
-    getOverview(): Promise<{
-        totalUsers: number;
-        totalProperties: number;
-        totalPublishedProperties: number;
-        totalVerifiedProperties: number;
-        totalIncoming: number;
-        totalRequests: number;
-        newRequests: number;
-        inReview: number;
-        verified: number;
-        published: number;
-        rejected: number;
-        slaAlerts: number;
-        moduleCounts: {
-            flat_building: number;
-            rent: number;
-            commercial: number;
-            pg_hostel: number;
-            property_management: number;
-            home_loan: number;
-            rental_agreements: number;
-            owner_background: number;
-        };
-        pendingFlatListings: number;
-        pendingRentListings: number;
-        pendingCommercialListings: number;
-        pendingPgListings: number;
-        pendingPropertyManagement: number;
-        pendingHomeLoans: number;
-        pendingRentalAgreements: number;
-        pendingOwnerBackground: number;
-        activeAgents: number;
-    }>;
+    getOverview(): Promise<any>;
     getAllRequests(module?: string, status?: string, search?: string): Promise<any[]>;
     getRequestById(id: string): Promise<any>;
     getTeam(): import("../../common/mock-db.js").TeamMemberRecord[];

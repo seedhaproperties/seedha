@@ -266,11 +266,46 @@ export async function startGoogleSignIn(): Promise<GoogleAuthResult> {
 // ── Native Mobile Platform (Android / iOS): Native Google Sign-In ──
 const nitro = getNitroGoogleSignIn();
 if (!nitro || !nitro.GoogleOneTapSignIn) {
-  return {
-    success: false,
-    error:
-      'Google One Tap sign-in requires an Android Development APK. In Expo Go, please sign in with your mobile number (use test OTP 123456).',
-  };
+  try {
+    const AuthSession = require('expo-auth-session');
+    const WebBrowser = require('expo-web-browser');
+    const clientId =
+      process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ||
+      process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ||
+      '';
+    if (!clientId) {
+      return { success: false, error: 'Google OAuth Client ID is not configured.' };
+    }
+    const redirectUri = AuthSession.makeRedirectUri();
+    const nonce = Math.random().toString(36).substring(2, 15);
+    const authUrl =
+      `https://accounts.google.com/o/oauth2/v2/auth` +
+      `?client_id=${encodeURIComponent(clientId)}` +
+      `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+      `&response_type=id_token` +
+      `&scope=${encodeURIComponent('openid profile email')}` +
+      `&nonce=${nonce}` +
+      `&prompt=select_account`;
+
+    const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
+    if (result.type === 'cancel' || result.type === 'dismiss') {
+      return { success: false, canceled: true, error: 'Google Sign-In was cancelled.' };
+    }
+    if (result.type === 'success' && result.url) {
+      const hash = result.url.split('#')[1] || '';
+      const params = new URLSearchParams(hash);
+      const idToken = params.get('id_token');
+      if (idToken) {
+        return { success: true, idToken };
+      }
+    }
+    return { success: false, error: 'Google Sign-In did not return an ID token.' };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err?.message || 'Google Sign-In failed in Expo Go.',
+    };
+  }
 }
 
 try {

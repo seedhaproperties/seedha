@@ -186,10 +186,20 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     let deleted = 0;
     if (this.isReady() && this.client) {
       try {
-        const keys = await this.client.keys(`${prefix}*`);
-        if (keys.length > 0) {
-          deleted += await this.client.del(...keys);
-        }
+        let cursor = '0';
+        do {
+          const [nextCursor, keys] = await this.client.scan(
+            cursor,
+            'MATCH',
+            `${prefix}*`,
+            'COUNT',
+            100,
+          );
+          cursor = nextCursor;
+          if (keys.length > 0) {
+            deleted += await this.client.del(...keys);
+          }
+        } while (cursor !== '0');
       } catch {}
     }
     for (const k of Array.from(this.memoryKv.keys())) {

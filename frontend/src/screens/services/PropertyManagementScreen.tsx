@@ -383,6 +383,7 @@ export default function PropertyManagementScreen() {
               padding: 12,
               borderWidth: 1,
               borderColor: '#E2E8F0',
+              marginHorizontal: 16,
               marginBottom: 12,
             }}
           >
@@ -401,12 +402,12 @@ export default function PropertyManagementScreen() {
               >
                 <KeyRound size={16} color="#0F172A" strokeWidth={2} />
               </View>
-              <Text style={{ fontSize: 14, fontWeight: '600', color: '#0F172A' }}>
+              <Text style={{ fontSize: 14, fontWeight: '500', color: '#0F172A', fontFamily: 'Poppins_500Medium' }}>
                 Tenant Visit Guide
               </Text>
             </View>
 
-            <Text style={{ fontSize: 11.5, color: '#475569', lineHeight: 16, marginTop: 8 }}>
+            <Text style={{ fontSize: 11.5, color: '#475569', lineHeight: 16, marginTop: 8, fontFamily: 'Poppins_400Regular' }}>
               Live in Hyderabad but rent out a flat in Vizag? Book once and Seedha will match you with an available local guide who can show your flat to multiple prospective tenants.
             </Text>
 
@@ -424,10 +425,11 @@ export default function PropertyManagementScreen() {
                 paddingHorizontal: 14,
                 flexDirection: 'row',
                 alignItems: 'center',
-                justifyContent: 'space-between',
+                justifyContent: 'center',
+                gap: 8,
               }}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '600' }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '500', fontFamily: 'Poppins_500Medium' }}>
                 Book a visit guide
               </Text>
               <ArrowRight size={15} color="#FFFFFF" strokeWidth={2.2} />
@@ -886,10 +888,20 @@ export default function PropertyManagementScreen() {
   const hasOtherServicesSelected = selectedServices.some((s) => s !== 'tenant_visiting');
 
   const toggleService = (id: string) => {
-    if (selectedServices.includes(id)) {
-      setSelectedServices(selectedServices.filter((s) => s !== id));
+    if (id === 'tenant_visiting') {
+      if (selectedServices.includes('tenant_visiting')) {
+        setSelectedServices([]);
+      } else {
+        setSelectedServices(['tenant_visiting']);
+        setFullSupportExpanded(false);
+      }
+      return;
+    }
+    const withoutTenantGuide = selectedServices.filter((s) => s !== 'tenant_visiting');
+    if (withoutTenantGuide.includes(id)) {
+      setSelectedServices(withoutTenantGuide.filter((s) => s !== id));
     } else {
-      setSelectedServices([...selectedServices, id]);
+      setSelectedServices([...withoutTenantGuide, id]);
     }
   };
 
@@ -1068,6 +1080,86 @@ export default function PropertyManagementScreen() {
 
 
   // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  if (viewMode === 'tracking') {
+    const refId = `TVG-${Date.now().toString(36).toUpperCase()}`;
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 }}>
+          <TouchableOpacity
+            style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E2E8F0' }}
+            onPress={() => setViewMode('overview')}
+            activeOpacity={0.7}
+          >
+            <ChevronLeft size={20} color="#111827" strokeWidth={2.2} />
+          </TouchableOpacity>
+          <View>
+            <Text style={{ fontSize: 17, fontWeight: '500', color: '#0F172A', fontFamily: 'Poppins_500Medium' }}>Property Management</Text>
+            <Text style={{ fontSize: 12, color: '#64748B', fontFamily: 'Poppins_400Regular' }}>Reliable care for your property</Text>
+          </View>
+        </View>
+
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, gap: 14 }}>
+          <View
+            style={{
+              backgroundColor: '#FEFCE8',
+              borderRadius: 16,
+              padding: 16,
+              borderWidth: 1,
+              borderColor: '#FEF08A',
+            }}
+          >
+            <Clock size={22} color="#854D0E" strokeWidth={2} />
+            <Text style={{ fontSize: 17, fontWeight: '500', color: '#0F172A', marginTop: 10, fontFamily: 'Poppins_500Medium' }}>
+              Awaiting guide assignment
+            </Text>
+            <Text style={{ fontSize: 13, color: '#475569', marginTop: 4, lineHeight: 19, fontFamily: 'Poppins_400Regular' }}>
+              Your request is saved. No local guide is assigned yet.
+            </Text>
+          </View>
+
+          <View
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 16,
+              padding: 16,
+              borderWidth: 1,
+              borderColor: '#E2E8F0',
+              gap: 6,
+            }}
+          >
+            <Text style={{ fontSize: 15, fontWeight: '500', color: '#0F172A', fontFamily: 'Poppins_500Medium' }}>
+              Rental property
+            </Text>
+            <Text style={{ fontSize: 13, color: '#475569', fontFamily: 'Poppins_400Regular' }}>
+              {locality || 'Property address'}
+            </Text>
+            <Text style={{ fontSize: 13, color: '#475569', fontFamily: 'Poppins_400Regular' }}>
+              {city || 'City'}
+            </Text>
+            <Text style={{ fontSize: 12, color: '#64748B', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
+              Reference: {refId}
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => setViewMode('overview')}
+            activeOpacity={0.88}
+            style={{
+              backgroundColor: '#0F172A',
+              borderRadius: 12,
+              paddingVertical: 14,
+              alignItems: 'center',
+            }}
+          >
+            <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '500', fontFamily: 'Poppins_500Medium' }}>
+              Back to Property Management
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   // 5. REVIEW YOUR REQUEST SCREEN matching media_1794719625934_98800e83.jpg
   // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const displayPropertyType = selectedPropertyType === 'Commercial' ? 'Commercial property' : 'Residential property';
@@ -1156,10 +1248,23 @@ export default function PropertyManagementScreen() {
             <Text style={styles.reviewRowKey}>City</Text>
             <Text style={styles.reviewRowVal}>{displayCity}</Text>
           </View>
-          <View style={[styles.reviewRow, { borderBottomWidth: 0 }]}>
-            <Text style={styles.reviewRowKey}>Consultation Fee</Text>
-            <Text style={styles.reviewRowVal}>₹2,499</Text>
-          </View>
+          {selectedServices.includes('tenant_visiting') ? (
+            <View style={[styles.reviewRow, { borderBottomWidth: 0 }]}>
+              <Text style={styles.reviewRowKey}>Consultation Fee</Text>
+              <Text style={styles.reviewRowVal}>₹2,499</Text>
+            </View>
+          ) : (
+            <>
+              <View style={styles.reviewRow}>
+                <Text style={styles.reviewRowKey}>Services</Text>
+                <Text style={styles.reviewRowVal}>{displayServicesCount}</Text>
+              </View>
+              <View style={[styles.reviewRow, { borderBottomWidth: 0 }]}>
+                <Text style={styles.reviewRowKey}>Consultation</Text>
+                <Text style={styles.reviewRowVal}>Free</Text>
+              </View>
+            </>
+          )}
         </View>
 
         {/* Notice Card: No advance payment is required */}
@@ -1183,7 +1288,9 @@ export default function PropertyManagementScreen() {
             <ActivityIndicator color="#FFFFFF" />
           ) : (
             <>
-              <Text style={styles.requestCallBtnText}>Request Local Guide</Text>
+              <Text style={styles.requestCallBtnText}>
+                {selectedServices.includes('tenant_visiting') ? 'Request Local Guide' : 'Request a Call'}
+              </Text>
               <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.2} />
             </>
           )}

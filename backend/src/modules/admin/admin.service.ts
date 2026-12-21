@@ -28,6 +28,12 @@ export class AdminService {
   ) { }
 
   async getOverview() {
+    const cacheKey = 'admin:overview';
+    if (this.redisService) {
+      const cached = await this.redisService.getJson<any>(cacheKey);
+      if (cached) return cached;
+    }
+
     const totalUsers = mockDb.users.length;
     const totalProps = mockDb.properties.length;
     const publishedProps = mockDb.properties.filter(
@@ -135,7 +141,7 @@ export class AdminService {
       pendingAgreements +
       pendingBg;
 
-    return {
+    const overviewPayload = {
       totalUsers,
       totalProperties: totalProps,
       totalPublishedProperties: publishedProps,
@@ -159,6 +165,10 @@ export class AdminService {
       pendingOwnerBackground: pendingBg,
       activeAgents: mockDb.teamMembers?.length || 4,
     };
+    if (this.redisService) {
+      await this.redisService.setJson(cacheKey, overviewPayload, 30);
+    }
+    return overviewPayload;
   }
 
   // Queue 1: Flat/Building (Buy / Sell) Listings
@@ -414,6 +424,7 @@ export class AdminService {
     }
 
     await this.redisService?.delByPrefix('props:');
+await this.redisService?.delByPrefix('admin:');
 
     return {
       message: `Property verified and successfully published to live listings!`,
@@ -610,6 +621,7 @@ export class AdminService {
     }
 
     await this.redisService?.delByPrefix('props:');
+await this.redisService?.delByPrefix('admin:');
 
     return {
       message: `Property listing rejected with notification sent to owner.`,
@@ -1491,6 +1503,7 @@ export class AdminService {
 
     mockDb.saveToDisk();
     await this.redisService?.delByPrefix('props:');
+await this.redisService?.delByPrefix('admin:');
     return {
       message: `Property "${removed.title}" successfully deleted from database and Cloudinary.`,
       id: removed.id,

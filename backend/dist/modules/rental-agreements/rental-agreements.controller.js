@@ -43,6 +43,8 @@ __decorate([
 ], RentalAgreementsController.prototype, "previewAgreement", null);
 __decorate([
     Post('order'),
+    UseGuards(JwtAuthGuard),
+    ApiBearerAuth(),
     ApiOperation({ summary: 'Pay money and order agreement (Diagram 1 Flow F)' }),
     ApiResponse({ status: 201, description: 'Order placed, moves to Admin for preparation' }),
     __param(0, Body()),

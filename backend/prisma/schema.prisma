@@ -375,3 +375,17 @@ model UserDocument {
 
   @@index([userId])
 }
+
+model UserSubscription {
+  id           String   @id @default(uuid())
+  userId       String
+  planId       String   @default("seedha_property_pass")
+  amount       Int      @default(200)
+  paymentTxnId String?
+  status       String   @default("ACTIVE")
+  activatedAt  DateTime @default(now())
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+}

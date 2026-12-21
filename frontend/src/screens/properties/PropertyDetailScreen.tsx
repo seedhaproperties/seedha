@@ -68,7 +68,7 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 }
 
 export default function PropertyDetailScreen() {
-  const { currentScreen, push, pop, toggleSaved, savedIds, requireAuth, user, isPropertyPaid, markPropertyPaid, updatePropertyViews } = useApp();
+  const { currentScreen, push, pop, toggleSaved, savedIds, requireAuth, user, isPropertyPaid, markPropertyPaid, updatePropertyViews, checkSubscriptionAccess } = useApp();
   const insets = useSafeAreaInsets();
   const propertyParam = currentScreen?.params?.property as Property | undefined;
   const propertyId = (currentScreen?.params?.id || currentScreen?.params?.propertyId) as string | undefined;
@@ -307,43 +307,29 @@ export default function PropertyDetailScreen() {
   };
 
   const handleContactOwner = () => {
-    requireAuth(
-      () => {
-        if (isFlatmate) {
-          push({
-            name: 'chat',
-            params: {
-              property,
-              flow: 'flatmates',
-              flatmate: {
-                ...primaryFlatmate,
-                name: primaryFlatmate.firstName,
-              },
+    checkSubscriptionAccess('chat', () => {
+      if (isFlatmate) {
+        push({
+          name: 'chat',
+          params: {
+            property,
+            flow: 'flatmates',
+            flatmate: {
+              ...primaryFlatmate,
+              name: primaryFlatmate.firstName,
             },
-          });
-        } else {
-          push({ name: 'chat', params: { property, flow: isRent ? 'rent' : 'buy', isUnlocked: hasPaidForProperty } });
-        }
-      },
-      undefined,
-      'Contact Owner'
-    );
+          },
+        });
+      } else {
+        push({ name: 'chat', params: { property, flow: isRent ? 'rent' : 'buy', isUnlocked: true } });
+      }
+    });
   };
 
   const handleBookVisit = () => {
-    if (hasPaidForProperty) {
-      requireAuth(
-        undefined,
-        { name: 'bookVisit', params: { property } },
-        'Schedule a Visit'
-      );
-      return;
-    }
-    requireAuth(
-      () => setShowVisitPaymentModal(true),
-      undefined,
-      'Schedule a Visit'
-    );
+    checkSubscriptionAccess('bookVisit', () => {
+      push({ name: 'bookVisit', params: { property } });
+    });
   };
 
   return (
@@ -1688,7 +1674,7 @@ export default function PropertyDetailScreen() {
         <View style={styles.bottomSubRow}>
           <TouchableOpacity
             style={styles.compareBtn}
-            onPress={() => push({ name: 'compare', params: { property, flow: isFlatmate ? 'flatmates' : isRent ? 'rent' : 'buy' } })}
+            onPress={() => checkSubscriptionAccess('compare', () => push({ name: 'compare', params: { property, flow: isFlatmate ? 'flatmates' : isRent ? 'rent' : 'buy' } }))}
             activeOpacity={0.8}
           >
             <Layers size={14} color="#64748B" strokeWidth={2} />

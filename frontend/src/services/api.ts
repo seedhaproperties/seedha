@@ -770,6 +770,16 @@ export const api = {
     get: (id: string) => request<any>(`/rental-agreements/${id}`),
   },
 
+  // ── Subscriptions (Seedha Property Pass) ──
+  subscriptions: {
+    getStatus: () => request<{ active: boolean; subscription: any }>('/subscriptions/status'),
+    activate: (payload: { planId?: string; amount?: number; paymentTxnId?: string }) =>
+      request<{ active: boolean; subscription: any }>('/subscriptions/activate', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+  },
+
   // ── User Documents ──
   documents: {
     getMy: () => request<any[]>('/documents/my'),

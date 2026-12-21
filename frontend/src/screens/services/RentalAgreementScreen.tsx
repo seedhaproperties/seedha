@@ -67,6 +67,7 @@ import {
 } from 'lucide-react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useApp } from '../../context/AppContext';
+import { PaymentGatewayModal } from '../../components/PaymentGatewayModal';
 import { api } from '../../services/api';
 import colors from '../../theme/colors';
 
@@ -463,6 +464,8 @@ export default function RentalAgreementScreen() {
     (eSignAgreement ? 249 : 0);
   const gstAmount = Math.round(baseSubtotal * 0.18);
   const totalPayableAmount = baseSubtotal + gstAmount;
+
+  const [showRazorpayModal, setShowRazorpayModal] = useState(false);
 
   const handlePay = async () => {
     const selectedDelivery = getSelectedDeliveryAddress();
@@ -2983,7 +2986,7 @@ export default function RentalAgreementScreen() {
                             <View style={styles.introBottomBar}>
                               <TouchableOpacity
                                 style={styles.introStartBtn}
-                                onPress={handlePay}
+                                onPress={() => setShowRazorpayModal(true)}
                                 activeOpacity={0.88}
                               >
                                 <Text style={styles.introStartBtnText}>
@@ -3238,6 +3241,16 @@ export default function RentalAgreementScreen() {
           </View>
         </View>
       </Modal>
+      <PaymentGatewayModal
+        visible={showRazorpayModal}
+        amount={totalPayableAmount}
+        purpose="rental_agreement"
+        onClose={() => setShowRazorpayModal(false)}
+        onSuccess={() => {
+          setShowRazorpayModal(false);
+          handlePay();
+        }}
+      />
   </View>
                         );
 }

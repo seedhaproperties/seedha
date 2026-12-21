@@ -120,6 +120,12 @@ interface AppContextType {
   paidPropertyIds: Set<string>;
   markPropertyPaid: (propertyId: string) => void;
   isPropertyPaid: (propertyId?: string) => boolean;
+  hasActiveSubscription: boolean;
+  refreshSubscription: () => Promise<void>;
+  checkSubscriptionAccess: (
+    feature: 'compare' | 'bookVisit' | 'chat' | 'viewDetails',
+    onAllowed: () => void
+  ) => void;
   notifications: number;
   setNotificationsCount: React.Dispatch<React.SetStateAction<number>>;
   isAuthenticated: boolean;
@@ -916,6 +922,42 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const currentScreen = stack[stack.length - 1];
   const isAdmin = effectiveUser?.role === 'ADMIN';
 
+  const [hasActiveSubscription, setHasActiveSubscription] = useState(false);
+
+  const refreshSubscription = useCallback(async () => {
+    if (!token) {
+      setHasActiveSubscription(false);
+      return;
+    }
+    try {
+      const res = await api.subscriptions.getStatus();
+      setHasActiveSubscription(Boolean(res?.active));
+    } catch {
+      setHasActiveSubscription(false);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    refreshSubscription();
+  }, [refreshSubscription]);
+
+  const checkSubscriptionAccess = useCallback(
+    (feature: 'compare' | 'bookVisit' | 'chat' | 'viewDetails', onAllowed: () => void) => {
+      if (hasActiveSubscription) {
+        onAllowed();
+        return;
+      }
+      if (!effectiveIsAuthenticated) {
+        requireAuth(() => {
+          push({ name: 'subscriptionPass', params: { feature, onSuccessAction: onAllowed } });
+        });
+        return;
+      }
+      push({ name: 'subscriptionPass', params: { feature, onSuccessAction: onAllowed } });
+    },
+    [hasActiveSubscription, effectiveIsAuthenticated, requireAuth, push]
+  );
+
   return (
     <AppContext.Provider value={{
       stack, activeTab, savedIds, paidPropertyIds, markPropertyPaid, isPropertyPaid, notifications: notificationsCount, setNotificationsCount,
@@ -928,6 +970,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       adminRequests, loginAdmin, logoutAdmin, addAdminRequest, updateAdminRequest,
       loadAdminRequests,
       updateUserProfile, refreshUserProfile, updatePropertyViews, propertyViewsMap,
+      hasActiveSubscription, refreshSubscription, checkSubscriptionAccess,
     }}>
       {children}
     </AppContext.Provider>

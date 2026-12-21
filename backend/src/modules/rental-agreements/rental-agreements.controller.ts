@@ -16,6 +16,8 @@ export class RentalAgreementsController {
   }
 
   @Post('order')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Pay money and order agreement (Diagram 1 Flow F)' })
   @ApiResponse({ status: 201, description: 'Order placed, moves to Admin for preparation' })
   async orderAgreement(

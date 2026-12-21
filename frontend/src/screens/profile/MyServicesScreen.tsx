@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Modal, Alert } from 'react-native';
 import { ChevronLeft, ChevronRight, Plus, Download, FileSignature, BadgeIndianRupee, CheckCircle2, Clock } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
+
+const servicesCacheByUser: Record<string, {
+  pmApps: any[];
+  agreementsList: any[];
+  homeLoansList: any[];
+  reportsList: any[];
+}> = {};
 
 const formatShortDate = (iso?: string) => {
   if (!iso) return 'Recent';
@@ -15,11 +22,37 @@ export default function MyServicesScreen() {
   const { pop, push, setTab, user, currentScreen } = useApp();
   const [activeTab, setActiveTab] = useState<'pm' | 'agreements' | 'loans' | 'reports'>('pm');
   const [agrFilter, setAgrFilter] = useState<'all' | 'active' | 'pending' | 'expired'>('all');
-  const [loading, setLoading] = useState(true);
-  const [pmApps, setPmApps] = useState<Array<{ id: string; title: string; sub: string; tags: string[]; ref: string; assignedGuide?: string; status: string }>>([]);
-  const [agreementsList, setAgreementsList] = useState<Array<{ id: string; title: string; parties: string; rent: string; start: string; end: string; status: 'Active' | 'Pending' | 'Expired' }>>([]);
-  const [homeLoansList, setHomeLoansList] = useState<Array<{ id: string; bank: string; sub: string; amount: string; emi: string; tenure: string; rate: string; property: string; docs: string }>>([]);
-  const [reportsList, setReportsList] = useState<Array<{ id: string; title: string; loc: string; ref: string; statusLabel: string }>>([]);
+  const [pmFilter, setPmFilter] = useState<'all' | 'full_support' | 'tenant_guide'>('all');
+  const [viewAgreement, setViewAgreement] = useState<any | null>(null);
+  const [viewPmItem, setViewPmItem] = useState<any | null>(null);
+
+  const handleDownloadAgreement = async (agr: any) => {
+    try {
+      await api.documents.create({
+        name: agr.title,
+        category: 'Agreements',
+        fileName: `${agr.title}.pdf`,
+        fileType: 'application/pdf',
+        fileUrl: `https://seedhaproperties.com/agreements/${agr.id}`,
+      });
+      Alert.alert(
+        'Download Completed',
+        'Agreement saved to Profile → My Documents.',
+        [
+          { text: 'OK', style: 'cancel' },
+          { text: 'View in My Documents', onPress: () => push({ name: 'myDocuments' }) },
+        ]
+      );
+    } catch (err: any) {
+      Alert.alert('Download Failed', err?.message || 'Unable to save agreement to My Documents.');
+    }
+  };
+  const cached = user?.id ? servicesCacheByUser[user.id] : undefined;
+  const [loading, setLoading] = useState(!cached);
+  const [pmApps, setPmApps] = useState<Array<{ id: string; title: string; sub: string; tags: string[]; ref: string; assignedGuide?: string; status: string }>>(cached?.pmApps || []);
+  const [agreementsList, setAgreementsList] = useState<Array<{ id: string; title: string; parties: string; rent: string; start: string; end: string; status: 'Active' | 'Pending' | 'Expired' }>>(cached?.agreementsList || []);
+  const [homeLoansList, setHomeLoansList] = useState<Array<{ id: string; bank: string; sub: string; amount: string; emi: string; tenure: string; rate: string; property: string; docs: string }>>(cached?.homeLoansList || []);
+  const [reportsList, setReportsList] = useState<Array<{ id: string; title: string; loc: string; ref: string; statusLabel: string }>>(cached?.reportsList || []);
 
   useEffect(() => {
     if (!user) {
@@ -28,7 +61,7 @@ export default function MyServicesScreen() {
     }
     let mounted = true;
     const loadServices = async () => {
-      setLoading(true);
+      if (!user?.id || !servicesCacheByUser[user.id]) setLoading(true);
       try {
         const [pmRes, agrRes, loanRes, repRes] = await Promise.allSettled([
           api.propertyManagement.getMy(),
@@ -91,15 +124,22 @@ export default function MyServicesScreen() {
         }
 
         if (repRes.status === 'fulfilled' && Array.isArray(repRes.value)) {
-          setReportsList(
-            repRes.value.map((item: any, idx: number) => ({
+          const nextReports = repRes.value.map((item: any, idx: number) => ({
               id: String(item.id || `vr-${idx}`),
               title: item.buildingName || item.flatNumber || 'Property Verification',
               loc: [item.propertyAddress, item.city].filter(Boolean).join(', ') || 'India',
               ref: `VR-${String(item.id || idx).slice(-6).toUpperCase()} · Requested ${formatShortDate(item.createdAt)}`,
               statusLabel: String(item.status || '').toUpperCase() === 'COMPLETED' || item.reportReady ? 'Report ready' : (item.status || 'In progress'),
-            }))
-          );
+            }));
+          setReportsList(nextReports);
+          if (user?.id) {
+            servicesCacheByUser[user.id] = {
+              pmApps: pmRes.status === 'fulfilled' && Array.isArray(pmRes.value) ? servicesCacheByUser[user.id]?.pmApps || pmApps : pmApps,
+              agreementsList: agrRes.status === 'fulfilled' && Array.isArray(agrRes.value) ? servicesCacheByUser[user.id]?.agreementsList || agreementsList : agreementsList,
+              homeLoansList: loanRes.status === 'fulfilled' && Array.isArray(loanRes.value) ? servicesCacheByUser[user.id]?.homeLoansList || homeLoansList : homeLoansList,
+              reportsList: nextReports,
+            };
+          }
         }
       } finally {
         if (mounted) setLoading(false);
@@ -110,6 +150,17 @@ export default function MyServicesScreen() {
       mounted = false;
     };
   }, [user, currentScreen.name]);
+
+  const filteredPmApps = pmApps.filter((item) => {
+    if (pmFilter === 'all') return true;
+    const joined = item.tags.join(' ').toLowerCase();
+    const isTenantGuide =
+      joined.includes('visiting') ||
+      joined.includes('guide') ||
+      joined.includes('tenant_visiting') ||
+      joined.includes('visit guide');
+    return pmFilter === 'tenant_guide' ? isTenantGuide : !isTenantGuide;
+  });
 
   const filteredAgreements = agreementsList.filter((a) => agrFilter === 'all' || a.status.toLowerCase() === agrFilter);
 
@@ -197,20 +248,70 @@ export default function MyServicesScreen() {
           </TouchableOpacity>
         </View>
 
+        {activeTab === 'pm' && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+              {[
+                { key: 'all', label: 'All' },
+                { key: 'full_support', label: 'Full Support' },
+                { key: 'tenant_guide', label: 'Tenant Guide' },
+              ].map((f) => (
+                <TouchableOpacity
+                  key={f.key}
+                  onPress={() => setPmFilter(f.key as any)}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                    borderRadius: 16,
+                    backgroundColor: pmFilter === f.key ? '#0F172A' : '#FFFFFF',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: pmFilter === f.key ? '#FFFFFF' : '#475569',
+                      fontFamily: 'Poppins_400Regular',
+                    }}
+                  >
+                    {f.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        )}
+
         {activeTab === 'pm' &&
-          pmApps.map((item) => (
-            <View key={item.id} style={styles.card}>
+          filteredPmApps.map((item) => (
+            <TouchableOpacity key={item.id} style={styles.card} activeOpacity={0.85} onPress={() => setViewPmItem(item)}>
               {item.assignedGuide ? (
-                <View style={{ backgroundColor: '#ECFDF5', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#BBF7D0', marginBottom: 12 }}>
+                <View style={{ backgroundColor: '#ECFDF5', borderRadius: 12, padding: 14, borderWidth: 1, borderColor: '#BBF7D0', marginBottom: 12 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <CheckCircle2 size={16} color="#16A34A" />
-                    <Text style={{ fontSize: 13.5, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                    <CheckCircle2 size={18} color="#16A34A" />
+                    <Text style={{ fontSize: 15, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
                       Local guide assigned
                     </Text>
                   </View>
-                  <Text style={{ fontSize: 11.5, color: '#475569', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
-                    Your Seedha guide: {item.assignedGuide}
+                  <Text style={{ fontSize: 12, color: '#475569', marginTop: 4, lineHeight: 18, fontFamily: 'Poppins_400Regular' }}>
+                    Your local guide can show this flat to multiple prospective tenants.
                   </Text>
+                  <View style={{ marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#BBF7D0' }}>
+                    <Text style={{ fontSize: 11.5, color: '#64748B', fontFamily: 'Poppins_400Regular' }}>
+                      Your Seedha guide
+                    </Text>
+                    <Text style={{ fontSize: 14, color: '#0F172A', marginTop: 2, fontFamily: 'Poppins_400Regular' }}>
+                      {item.assignedGuide}
+                    </Text>
+                    <Text style={{ fontSize: 12, color: '#0F172A', marginTop: 8, fontFamily: 'Poppins_400Regular' }}>
+                      What happens next
+                    </Text>
+                    <Text style={{ fontSize: 11.5, color: '#475569', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
+                      • Agree on safe property access with Seedha before viewings.
+                    </Text>
+                    <Text style={{ fontSize: 11.5, color: '#475569', marginTop: 2, fontFamily: 'Poppins_400Regular' }}>
+                      • Confirm viewing times. No tenant visits have been scheduled yet.
+                    </Text>
+                  </View>
                 </View>
               ) : (
                 <View style={{ backgroundColor: '#FEFCE8', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#FEF08A', marginBottom: 12 }}>
@@ -284,7 +385,7 @@ export default function MyServicesScreen() {
                   </View>
                 ))}
               </View>
-            </View>
+            </TouchableOpacity>
           ))}
 
         {activeTab === 'agreements' && (
@@ -341,7 +442,10 @@ export default function MyServicesScreen() {
                 <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
                   <TouchableOpacity
                     style={{ flex: 1, paddingVertical: 10, borderRadius: 12, backgroundColor: '#F1F5F9', alignItems: 'center' }}
-                    onPress={() => push({ name: 'rentalAgreement' })}
+                    onPress={() => {
+                      if (agr.status === 'Pending') push({ name: 'rentalAgreement' });
+                      else setViewAgreement(agr);
+                    }}
                   >
                     <Text style={{ fontSize: 13, fontWeight: '400', color: '#0F172A' }}>
                       {agr.status === 'Pending' ? 'Continue' : 'View'}
@@ -350,7 +454,7 @@ export default function MyServicesScreen() {
                   <TouchableOpacity
                     style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, backgroundColor: '#F1F5F9', flexDirection: 'row', alignItems: 'center', gap: 6, opacity: agr.status === 'Pending' ? 0.5 : 1 }}
                     disabled={agr.status === 'Pending'}
-                    onPress={() => push({ name: 'myDocuments' })}
+                    onPress={() => handleDownloadAgreement(agr)}
                   >
                     <Download size={14} color="#0F172A" />
                     <Text style={{ fontSize: 13, fontWeight: '400', color: '#0F172A' }}>Download</Text>
@@ -462,6 +566,72 @@ export default function MyServicesScreen() {
           </View>
         )}
       </ScrollView>
+
+      <Modal visible={!!viewAgreement} transparent animationType="fade" onRequestClose={() => setViewAgreement(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.55)', justifyContent: 'center', padding: 20 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 18 }}>
+            <Text style={{ fontSize: 16, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+              {viewAgreement?.title}
+            </Text>
+            <Text style={{ fontSize: 12.5, color: '#64748B', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
+              {viewAgreement?.parties}
+            </Text>
+            <View style={{ backgroundColor: '#F8FAFC', borderRadius: 12, padding: 12, marginTop: 14, gap: 6 }}>
+              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                Rent: {viewAgreement?.rent}
+              </Text>
+              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                Start: {viewAgreement?.start}
+              </Text>
+              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                End: {viewAgreement?.end}
+              </Text>
+              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                Status: {viewAgreement?.status}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setViewAgreement(null)}
+              style={{ marginTop: 16, backgroundColor: '#0F172A', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 14, fontFamily: 'Poppins_400Regular' }}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={!!viewPmItem} transparent animationType="fade" onRequestClose={() => setViewPmItem(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.55)', justifyContent: 'center', padding: 20 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 18 }}>
+            <Text style={{ fontSize: 16, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+              {viewPmItem?.title}
+            </Text>
+            <Text style={{ fontSize: 12.5, color: '#64748B', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
+              {viewPmItem?.sub}
+            </Text>
+            <View style={{ backgroundColor: '#F8FAFC', borderRadius: 12, padding: 12, marginTop: 14, gap: 6 }}>
+              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                Reference: {viewPmItem?.ref}
+              </Text>
+              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                Status: {viewPmItem?.status}
+              </Text>
+              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                Local Guide: {viewPmItem?.assignedGuide || 'Awaiting guide assignment'}
+              </Text>
+              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                Services: {viewPmItem?.tags?.join(', ')}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setViewPmItem(null)}
+              style={{ marginTop: 16, backgroundColor: '#0F172A', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 14, fontFamily: 'Poppins_400Regular' }}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

@@ -956,8 +956,7 @@ export default function ChatScreen() {
                     </Text>
                   )}
 
-                  {/* In-Chat Payment Prompt Card (Seedha 100% Refundable Escrow) */}
-                  {msg.isPaymentPrompt && (
+                  {false && msg.isPaymentPrompt && (
                     <View style={styles.promptCard}>
                       <View style={styles.promptHeader}>
                         <ShieldCheck size={14} color="#111827" strokeWidth={2.2} />

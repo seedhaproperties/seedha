@@ -6,6 +6,7 @@ import { useFonts, Poppins_400Regular, Poppins_500Medium } from '@expo-google-fo
 import { AppProvider, useApp, BYPASS_AUTH_FOR_DEV } from './context/AppContext';
 import { fcmService } from './services/fcmService';
 import MyServicesScreen from './screens/profile/MyServicesScreen';
+import SubscriptionPassScreen from './screens/services/SubscriptionPassScreen';
 import { BottomNav } from './components';
 import {
   SplashScreen,
@@ -118,6 +119,7 @@ function ScreenRouter() {
       case 'myProperty':
       case 'myProperties': return <MyPropertiesScreen />;
       case 'myServices': return <MyServicesScreen />;
+      case 'subscriptionPass': return <SubscriptionPassScreen />;
       case 'payments': return <PaymentsScreen />;
       case 'profile': return <ProfileScreen />;
       case 'personalInformation': return <PersonalInformationScreen />;

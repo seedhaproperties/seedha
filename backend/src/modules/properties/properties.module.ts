@@ -10,4 +10,4 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module.js';
   providers: [PropertiesService],
   exports: [PropertiesService],
 })
-export class PropertiesModule {}
+export class PropertiesModule { }
