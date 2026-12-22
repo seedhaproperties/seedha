@@ -1549,7 +1549,7 @@ export default function PropertyDetailScreen() {
                         return;
                       }
                       requireAuth(
-                        () => setShowOwnerDetailsPaymentModal(true),
+                        () => checkSubscriptionAccess('viewDetails', () => markPropertyPaid(property.id)),
                         undefined,
                         'View Owner Details'
                       );

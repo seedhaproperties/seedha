@@ -619,7 +619,28 @@ export default function MyActivityScreen() {
               .filter((v) => visitsFilter === 'all' || v.status === visitsFilter)
               .map((visit) => (
                 <View key={visit.id} style={styles.activityCard}>
-                  <View style={styles.cardHeaderRow}>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() =>
+                      push({
+                        name: 'propertyDetail',
+                        params: {
+                          property: {
+                            ...visit,
+                            id: visit.propertyId || visit.id,
+                            images: [visit.image],
+                            listingType: 'RENT',
+                            propertyType: 'Apartment',
+                            city: visit.location,
+                            area: visit.location,
+                            price: 'Contact for price',
+                            verified: true,
+                          },
+                        },
+                      })
+                    }
+                    style={styles.cardHeaderRow}
+                  >
                     <Image source={{ uri: visit.image }} style={styles.propertyThumb} />
                     <View style={styles.cardHeaderInfo}>
                       <View style={styles.titleStatusRow}>
@@ -654,14 +675,18 @@ export default function MyActivityScreen() {
                         <Text style={styles.dateText}>{visit.dateTime}</Text>
                       </View>
                     </View>
-                  </View>
+                  </TouchableOpacity>
 
-                  <View style={styles.agentBanner}>
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => push({ name: 'chat', params: { title: `${visit.agent} · ${visit.title}` } })}
+                    style={styles.agentBanner}
+                  >
                     <User size={12} color="#64748B" strokeWidth={2} />
                     <Text style={styles.agentText}>
                       Agent: <Text style={styles.agentName}>{visit.agent}</Text>
                     </Text>
-                  </View>
+                  </TouchableOpacity>
 
                   {visit.status === 'upcoming' ? (
                     <View style={styles.cardActionsRow}>
@@ -715,7 +740,11 @@ export default function MyActivityScreen() {
           <>
             {myPropertyVisits.map((item) => (
               <View key={item.id} style={styles.activityCard}>
-                <View style={styles.visitorRow}>
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={() => push({ name: 'chat', params: { title: `${item.visitorName} · ${item.propertyTitle}` } })}
+                  style={styles.visitorRow}
+                >
                   <View style={styles.visitorAvatar}>
                     <Text style={styles.visitorAvatarText}>{item.initial}</Text>
                   </View>
@@ -743,17 +772,39 @@ export default function MyActivityScreen() {
                       <Text style={styles.cancelledBadgeText}>Declined</Text>
                     </View>
                   )}
-                </View>
+                </TouchableOpacity>
 
                 {/* Inner Property Snippet Box */}
-                <View style={styles.innerSnippetBox}>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() =>
+                    push({
+                      name: 'propertyDetail',
+                      params: {
+                        property: {
+                          id: item.id,
+                          title: item.propertyTitle,
+                          location: item.location,
+                          area: item.location,
+                          city: item.location,
+                          images: [item.image],
+                          listingType: 'RENT',
+                          propertyType: 'Apartment',
+                          price: 'Contact for price',
+                          verified: true,
+                        },
+                      },
+                    })
+                  }
+                  style={styles.innerSnippetBox}
+                >
                   <Image source={{ uri: item.image }} style={styles.snippetThumb} />
                   <View style={styles.snippetDetails}>
                     <Text style={styles.snippetTitle}>{item.propertyTitle}</Text>
                     <Text style={styles.snippetLoc}>{item.location}</Text>
                     <Text style={styles.snippetDate}>{item.dateTime}</Text>
                   </View>
-                </View>
+                </TouchableOpacity>
 
                 {/* Action Buttons: Accept / Other time / Decline */}
                 {item.status === 'needs_reply' && (

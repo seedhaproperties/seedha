@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Modal, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Modal, Alert, Platform } from 'react-native';
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 import { ChevronLeft, ChevronRight, Plus, Download, FileSignature, BadgeIndianRupee, CheckCircle2, Clock } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
 import { api } from '../../services/api';
@@ -28,6 +30,38 @@ export default function MyServicesScreen() {
 
   const handleDownloadAgreement = async (agr: any) => {
     try {
+      const safeName = (agr.title || 'Rental_Agreement').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const fileName = `${safeName}.txt`;
+      const content = [
+        'SEEDHA PROPERTIES — RENTAL AGREEMENT SUMMARY',
+        '============================================',
+        `Property: ${agr.title || 'N/A'}`,
+        `Parties: ${agr.parties || 'N/A'}`,
+        `Monthly Rent: ${agr.rent || 'N/A'}`,
+        `Start Date: ${agr.start || 'N/A'}`,
+        `Duration / End: ${agr.end || 'N/A'}`,
+        `Status: ${agr.status || 'Active'}`,
+        `Agreement ID: ${agr.id || 'N/A'}`,
+        `Downloaded At: ${new Date().toLocaleString()}`,
+      ].join('\n');
+
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } else {
+        const cacheDir = (FileSystem as any).cacheDirectory || '';
+        const localUri = `${cacheDir}${fileName}`;
+        await FileSystem.writeAsStringAsync(localUri, content);
+        await Sharing.shareAsync(localUri, { mimeType: 'text/plain', dialogTitle: 'Save Rental Agreement' });
+      }
+
       await api.documents.create({
         name: agr.title,
         category: 'Agreements',
@@ -37,14 +71,14 @@ export default function MyServicesScreen() {
       });
       Alert.alert(
         'Download Completed',
-        'Agreement saved to Profile → My Documents.',
+        'Agreement downloaded to your device and saved to Profile → My Documents.',
         [
           { text: 'OK', style: 'cancel' },
           { text: 'View in My Documents', onPress: () => push({ name: 'myDocuments' }) },
         ]
       );
     } catch (err: any) {
-      Alert.alert('Download Failed', err?.message || 'Unable to save agreement to My Documents.');
+      Alert.alert('Download Failed', err?.message || 'Unable to download agreement.');
     }
   };
   const cached = user?.id ? servicesCacheByUser[user.id] : undefined;
@@ -600,35 +634,94 @@ export default function MyServicesScreen() {
         </View>
       </Modal>
 
-      <Modal visible={!!viewPmItem} transparent animationType="fade" onRequestClose={() => setViewPmItem(null)}>
-        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.55)', justifyContent: 'center', padding: 20 }}>
-          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 18 }}>
-            <Text style={{ fontSize: 16, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
-              {viewPmItem?.title}
-            </Text>
-            <Text style={{ fontSize: 12.5, color: '#64748B', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
-              {viewPmItem?.sub}
-            </Text>
-            <View style={{ backgroundColor: '#F8FAFC', borderRadius: 12, padding: 12, marginTop: 14, gap: 6 }}>
-              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
-                Reference: {viewPmItem?.ref}
-              </Text>
-              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
-                Status: {viewPmItem?.status}
-              </Text>
-              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
-                Local Guide: {viewPmItem?.assignedGuide || 'Awaiting guide assignment'}
-              </Text>
-              <Text style={{ fontSize: 13, color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
-                Services: {viewPmItem?.tags?.join(', ')}
-              </Text>
-            </View>
+      <Modal visible={!!viewPmItem} animationType="slide" onRequestClose={() => setViewPmItem(null)}>
+        <View style={{ flex: 1, backgroundColor: '#F5F6FA', paddingTop: 48, paddingHorizontal: 18 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 18 }}>
             <TouchableOpacity
               onPress={() => setViewPmItem(null)}
-              style={{ marginTop: 16, backgroundColor: '#0F172A', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 19,
+                backgroundColor: '#FFFFFF',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginRight: 12,
+                borderWidth: 1,
+                borderColor: '#E2E8F0',
+              }}
             >
-              <Text style={{ color: '#FFFFFF', fontSize: 14, fontFamily: 'Poppins_400Regular' }}>Close</Text>
+              <ChevronLeft size={20} color="#0F172A" />
             </TouchableOpacity>
+            <View>
+              <Text style={{ fontSize: 17, fontWeight: '600', color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+                Property Management
+              </Text>
+              <Text style={{ fontSize: 12, color: '#64748B', fontFamily: 'Poppins_400Regular' }}>
+                Reliable care for your property
+              </Text>
+            </View>
+          </View>
+
+          {viewPmItem?.assignedGuide ? (
+            <View
+              style={{
+                backgroundColor: '#ECFDF5',
+                borderColor: '#A7F3D0',
+                borderWidth: 1,
+                borderRadius: 16,
+                padding: 16,
+                marginBottom: 14,
+              }}
+            >
+              <CheckCircle2 size={20} color="#059669" />
+              <Text style={{ fontSize: 16, fontWeight: '600', color: '#065F46', marginTop: 8, fontFamily: 'Poppins_400Regular' }}>
+                Local guide assigned
+              </Text>
+              <Text style={{ fontSize: 13, color: '#047857', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
+                Your Seedha guide {viewPmItem.assignedGuide} is assigned to this property.
+              </Text>
+            </View>
+          ) : (
+            <View
+              style={{
+                backgroundColor: '#FEF9C3',
+                borderColor: '#FDE047',
+                borderWidth: 1,
+                borderRadius: 16,
+                padding: 16,
+                marginBottom: 14,
+              }}
+            >
+              <Clock size={20} color="#854D0E" />
+              <Text style={{ fontSize: 16, fontWeight: '600', color: '#713F12', marginTop: 8, fontFamily: 'Poppins_400Regular' }}>
+                Awaiting guide assignment
+              </Text>
+              <Text style={{ fontSize: 13, color: '#854D0E', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
+                Your request is saved. No local guide is assigned yet.
+              </Text>
+            </View>
+          )}
+
+          <View
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: 16,
+              padding: 16,
+              borderWidth: 1,
+              borderColor: '#E2E8F0',
+              gap: 6,
+            }}
+          >
+            <Text style={{ fontSize: 15, fontWeight: '600', color: '#0F172A', fontFamily: 'Poppins_400Regular' }}>
+              {viewPmItem?.title || 'Rental property'}
+            </Text>
+            <Text style={{ fontSize: 13, color: '#475569', fontFamily: 'Poppins_400Regular' }}>
+              {viewPmItem?.sub}
+            </Text>
+            <Text style={{ fontSize: 12.5, color: '#64748B', marginTop: 4, fontFamily: 'Poppins_400Regular' }}>
+              Reference: {viewPmItem?.ref}
+            </Text>
           </View>
         </View>
       </Modal>

@@ -413,7 +413,11 @@ export default function MyPropertiesScreen() {
             return (
               <View key={item.id} style={styles.card}>
                 {/* Card Header Row: Image & Details */}
-                <View style={styles.cardTopRow}>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => push({ name: 'propertyDetail', params: { property: item } })}
+                  style={styles.cardTopRow}
+                >
                   <Image source={{ uri: item.image }} style={styles.thumbImage} />
 
                   <View style={styles.cardDetails}>
@@ -461,7 +465,7 @@ export default function MyPropertiesScreen() {
                     {/* Price */}
                     <Text style={styles.priceText}>{item.price}</Text>
                   </View>
-                </View>
+                </TouchableOpacity>
 
                 {/* Rejection notice box if rejected by admin */}
                 {isRejected && (
