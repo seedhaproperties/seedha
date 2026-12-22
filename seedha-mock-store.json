@@ -3078,6 +3078,20 @@
   "chatUnlocks": [],
   "notifications": [
     {
+      "id": "notif_1797921353154_jk28",
+      "userId": "usr_1794847220076",
+      "type": "loan",
+      "title": "Payment Successful! ✅",
+      "body": "Payment of ₹200 for seedha_property_pass was successful. Txn: TXN_1797921351944_9858",
+      "time": "Just now",
+      "unread": true,
+      "screen": "payments",
+      "params": {
+        "txnId": "TXN_1797921351944_9858"
+      },
+      "createdAt": "2026-12-22T06:35:53.154Z"
+    },
+    {
       "id": "notif_1797872184984_utyw",
       "userId": "usr_1794812268930",
       "type": "loan",

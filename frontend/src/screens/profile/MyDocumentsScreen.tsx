@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as FileSystem from 'expo-file-system';
-import * as Sharing from 'expo-sharing';
 import { api } from '../../services/api';
+import { PdfPreview } from '../../components/PdfPreview';
 import {
   View,
   Text,
@@ -112,75 +111,6 @@ export default function MyDocumentsScreen() {
 
   const { user } = useApp();
   const [viewDoc, setViewDoc] = useState<DocumentItem | null>(null);
-  const [webPdfData, setWebPdfData] = useState<Uint8Array | null>(null);
-  const [webPdfNumPages, setWebPdfNumPages] = useState<number>(0);
-  const [webPdfLoading, setWebPdfLoading] = useState(false);
-  const [webPdfError, setWebPdfError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (Platform.OS !== 'web' || !viewDoc) {
-      setWebPdfData(null);
-      setWebPdfNumPages(0);
-      setWebPdfLoading(false);
-      setWebPdfError(null);
-      return;
-    }
-
-    const rawUrl = (viewDoc as any)?.uri || (viewDoc as any)?.url || (viewDoc as any)?.fileUrl;
-    const isPdf =
-      !!rawUrl &&
-      (String(rawUrl).toLowerCase().includes('.pdf') ||
-        String(rawUrl).startsWith('data:application/pdf') ||
-        String(viewDoc?.meta || '').toLowerCase().includes('pdf'));
-
-    if (!isPdf || !rawUrl) {
-      setWebPdfData(null);
-      setWebPdfNumPages(0);
-      setWebPdfLoading(false);
-      setWebPdfError(null);
-      return;
-    }
-
-    let cancelled = false;
-    setWebPdfLoading(true);
-    setWebPdfError(null);
-    setWebPdfNumPages(0);
-
-    const resolvePdf = async () => {
-      try {
-        const src = String(rawUrl);
-        let bytes: Uint8Array;
-        if (src.startsWith('data:')) {
-          const b64 = src.split(',')[1] || '';
-          const bin = atob(b64);
-          bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        } else {
-          const res = await fetch(src);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          bytes = new Uint8Array(await res.arrayBuffer());
-        }
-        if (bytes.length < 4) {
-          throw new Error('Empty or invalid PDF file');
-        }
-        if (!cancelled) {
-          setWebPdfData(bytes);
-          setWebPdfLoading(false);
-        }
-      } catch (err: any) {
-        if (!cancelled) {
-          setWebPdfError(err?.message || 'Failed to load PDF preview');
-          setWebPdfLoading(false);
-        }
-      }
-    };
-
-    resolvePdf();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [viewDoc]);
 
   useEffect(() => {
     if (!user) return;
@@ -564,96 +494,8 @@ export default function MyDocumentsScreen() {
                   </View>
                 );
               }
-              if (isPdf && Platform.OS === 'web') {
-                if (webPdfLoading) {
-                  return (
-                    <View style={{ width: '100%', height: 420, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
-                      <ActivityIndicator size="large" color="#0F172A" />
-                      <Text style={{ fontSize: 13, color: '#64748B', marginTop: 10 }}>Loading PDF...</Text>
-                    </View>
-                  );
-                }
-                if (webPdfError || !webPdfData) {
-                  return (
-                    <View style={{ width: '100%', height: 320, borderRadius: 12, backgroundColor: '#F8FAFC', alignItems: 'center', justifyContent: 'center', padding: 20, gap: 10 }}>
-                      <FileText size={36} color="#0F172A" />
-                      <Text style={{ fontSize: 13, color: '#475569', textAlign: 'center' }}>
-                        {webPdfError ? `Unable to preview PDF (${webPdfError}).` : 'PDF preview unavailable.'}
-                      </Text>
-                      <TouchableOpacity
-                        onPress={() => Linking.openURL(fileUrl).catch(() => {})}
-                        style={{ backgroundColor: '#0F172A', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10 }}
-                      >
-                        <Text style={{ fontSize: 12.5, fontWeight: '600', color: '#FFFFFF' }}>Open PDF</Text>
-                      </TouchableOpacity>
-                    </View>
-                  );
-                }
-                // eslint-disable-next-line @typescript-eslint/no-var-requires
-                const { Document, Page, pdfjs } = require('react-pdf');
-                pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-                const pageWidth = typeof window !== 'undefined' ? Math.min(window.innerWidth - 84, 480) : 340;
-                return (
-                  <ScrollView
-                    style={{ width: '100%', height: 420, borderRadius: 12, backgroundColor: '#FFFFFF' }}
-                    contentContainerStyle={{ alignItems: 'center', paddingVertical: 8, backgroundColor: '#FFFFFF' }}
-                  >
-                    <Document
-                      file={{ data: webPdfData }}
-                      onLoadSuccess={({ numPages }: { numPages: number }) => setWebPdfNumPages(numPages)}
-                      onLoadError={(err: Error) => setWebPdfError(err?.message || 'Invalid PDF document')}
-                      loading={
-                        <View style={{ padding: 40, alignItems: 'center' }}>
-                          <ActivityIndicator size="large" color="#0F172A" />
-                        </View>
-                      }
-                    >
-                      {Array.from({ length: webPdfNumPages || 0 }, (_, idx) => (
-                        <View key={`page_${idx + 1}`} style={{ marginBottom: 10, backgroundColor: '#FFFFFF' }}>
-                          <Page
-                            pageNumber={idx + 1}
-                            width={pageWidth}
-                            renderTextLayer={false}
-                            renderAnnotationLayer={false}
-                          />
-                        </View>
-                      ))}
-                    </Document>
-                  </ScrollView>
-                );
-              }
               if (isPdf) {
-                const handleOpenAndroidPdf = async () => {
-                  try {
-                    const src = String(fileUrl);
-                    if (src.startsWith('data:')) {
-                      const b64 = src.split(',')[1] || '';
-                      const safeName = (viewDoc?.name || 'document').replace(/[^a-zA-Z0-9._-]/g, '_');
-                      const cacheDir = (FileSystem as any).cacheDirectory || '';
-                      const target = `${cacheDir}${safeName.endsWith('.pdf') ? safeName : `${safeName}.pdf`}`;
-                      await FileSystem.writeAsStringAsync(target, b64, { encoding: (FileSystem as any).EncodingType?.Base64 || 'base64' });
-                      await Sharing.shareAsync(target, { mimeType: 'application/pdf' });
-                    } else {
-                      await Linking.openURL(src);
-                    }
-                  } catch {
-                    Alert.alert('Error', 'Unable to open PDF on this device.');
-                  }
-                };
-                return (
-                  <View style={{ padding: 24, borderRadius: 12, backgroundColor: '#F8FAFC', alignItems: 'center', gap: 10 }}>
-                    <FileText size={36} color="#0F172A" />
-                    <Text style={{ fontSize: 13.5, fontWeight: '600', color: '#0F172A', textAlign: 'center' }}>
-                      {viewDoc?.name}
-                    </Text>
-                    <TouchableOpacity
-                      onPress={handleOpenAndroidPdf}
-                      style={{ backgroundColor: '#0F172A', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10 }}
-                    >
-                      <Text style={{ fontSize: 12.5, fontWeight: '600', color: '#FFFFFF' }}>Open PDF</Text>
-                    </TouchableOpacity>
-                  </View>
-                );
+                return <PdfPreview fileUrl={String(fileUrl)} name={viewDoc?.name} />;
               }
               return (
                 <Image
