@@ -247,6 +247,7 @@ const styles = StyleSheet.create({
   },
   horizontalContent: {
     flex: 1,
+    minWidth: 0,
     padding: 12,
     justifyContent: 'space-between',
   },
@@ -258,6 +259,8 @@ const styles = StyleSheet.create({
   horizontalTitle: {
     fontFamily: colors.fontFamily,
     flex: 1,
+    flexShrink: 1,
+    marginRight: 6,
     fontSize: 15,
     fontWeight: '500',
     color: colors.textPrimary,

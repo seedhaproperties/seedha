@@ -73,7 +73,7 @@ export default function MyPropertiesScreen() {
           setIsPromoActive(true);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };
@@ -83,23 +83,23 @@ export default function MyPropertiesScreen() {
     try {
       const res = await api.properties.getMyProperties(user?.id);
       const rawList = res?.properties || (Array.isArray(res) ? res : []);
-      
+
       const mapped: MyPropertyItem[] = rawList.map((p: any) => {
         const type: 'Buy' | 'Rent' | 'Commercial' =
           p.listingType === 'BUY'
             ? 'Buy'
             : p.listingType === 'COMMERCIAL'
-            ? 'Commercial'
-            : 'Rent';
+              ? 'Commercial'
+              : 'Rent';
 
         const status: 'Live' | 'Under review' | 'Rejected' | 'Closed' =
           p.status === 'REJECTED'
             ? 'Rejected'
             : p.status === 'CLOSED'
-            ? 'Closed'
-            : (p.status === 'PUBLISHED' || p.status === 'APPROVED' || p.verified === true)
-            ? 'Live'
-            : 'Under review';
+              ? 'Closed'
+              : (p.status === 'PUBLISHED' || p.status === 'APPROVED' || p.verified === true)
+                ? 'Live'
+                : 'Under review';
 
         const image =
           p.images && p.images.length > 0
@@ -108,9 +108,9 @@ export default function MyPropertiesScreen() {
 
         const postedText = p.createdAt
           ? `Posted ${new Date(p.createdAt).toLocaleDateString('en-IN', {
-              day: 'numeric',
-              month: 'short',
-            })}`
+            day: 'numeric',
+            month: 'short',
+          })}`
           : 'Submitted today';
 
         return {
@@ -236,7 +236,7 @@ export default function MyPropertiesScreen() {
 
   const handleBoost = (title: string) => {
     if (isPromoActive) {
-      api.properties.boostMyProperties().catch(() => {});
+      api.properties.boostMyProperties().catch(() => { });
       const msg = `"${title}" is boosted to top search results!`;
       if (Platform.OS === 'web' && typeof window !== 'undefined') {
         window.alert(msg);
@@ -585,7 +585,7 @@ export default function MyPropertiesScreen() {
         onSuccess={(txn) => {
           setShowPromoPaymentModal(false);
           setIsPromoActive(true);
-          api.properties.boostMyProperties().catch(() => {});
+          api.properties.boostMyProperties().catch(() => { });
           Alert.alert(
             'Promotion Activated!',
             `Your Get More Views & Rentals plan is now active. Transaction ID: ${txn.transactionId}`
