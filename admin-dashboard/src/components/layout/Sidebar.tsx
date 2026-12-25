@@ -44,7 +44,12 @@ const MODULE_LINKS = [
   { name: 'Owner Verification', module: 'owner_background', icon: UserCheck },
 ];
 
-export const Sidebar: React.FC = () => {
+interface SidebarProps {
+  mobileOpen?: boolean;
+  onClose?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose }) => {
   const { user, logout } = useAuth();
   const location = useLocation();
 
@@ -67,7 +72,18 @@ export const Sidebar: React.FC = () => {
   const pendingCount = (metrics.newRequests || 0) + (metrics.inReview || 0);
 
   return (
-    <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col flex-shrink-0 h-screen sticky top-0 border-r border-slate-800 select-none z-30">
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden"
+          onClick={onClose}
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 flex flex-col flex-shrink-0 h-screen lg:sticky top-0 border-r border-slate-800 select-none transform transition-transform duration-200 ease-in-out ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        } lg:translate-x-0`}
+      >
       {/* Brand Header */}
       <div className="h-16 flex items-center justify-between px-5 border-b border-slate-800 bg-slate-950/40">
         <div className="flex items-center gap-3">
@@ -209,5 +225,6 @@ export const Sidebar: React.FC = () => {
         </button>
       </div>
     </aside>
+    </>
   );
 };
