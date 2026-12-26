@@ -8,33 +8,37 @@
 import { Platform, StyleSheet } from 'react-native';
 
 export const dsColors = {
-  // Canvases & Backgrounds
-  canvas: '#ECEEF5',           // Master page background canvas from Rental Agreement
-  canvasAlt: '#F8FAFC',        // Secondary page background
+  // Canvases & Backgrounds (Figma Design Language)
+  canvas: '#F7F7F5',           // Master warm paper canvas
+  canvasAlt: '#F3F3F0',        // Secondary warm background
   surface: '#FFFFFF',          // Master white card surface
-  surfaceSubtle: '#F9FAFB',    // Inset sub-cards, dropdown backgrounds, secondary rows
-  surfaceHover: '#F3F4F6',     // Icon backgrounds, pill hover
+  surfaceSubtle: '#F7F7F5',    // Inset sub-cards, dropdown backgrounds, secondary rows
+  surfaceHover: '#EFEFEA',     // Icon backgrounds, pill hover
 
   // Typography Colors
-  textPrimary: '#111827',      // Deep slate-900 (headings, key values, bold text)
-  textSecondary: '#374151',    // Slate-700 (body copy, field titles)
-  textMuted: '#6B7280',        // Slate-500 (captions, subheadings, placeholders)
+  textPrimary: '#111111',      // Primary Ink (headings, key values, primary CTAs)
+  textSecondary: '#475569',    // Refined Slate (body copy, field titles)
+  textMuted: '#737373',        // Muted neutral (captions, subheadings, placeholders)
   textWhite: '#FFFFFF',        // White text on dark buttons & cards
 
   // Borders & Dividers
-  border: '#E5E7EB',           // Standard 1px card and input border
-  borderLight: '#F1F5F9',      // Subtle separator border
-  borderDark: '#D1D5DB',       // Focus/hover border
+  border: '#EAEAE7',           // Standard 1px warm card and input border
+  borderLight: '#F2F2EE',      // Subtle separator border
+  borderDark: '#D6D6D1',       // Focus/hover border
 
   // Brand Accents
-  primary: '#1D3989',          // Seedha Royal Blue
-  primaryDark: '#0A0A14',      // Midnight Obsidian / Black
-  primaryBlack: '#000000',     // Master button black (#000000)
+  primary: '#111111',          // Primary Ink / CTA
+  primaryDark: '#111111',      // Deep ink
+  primaryBlack: '#111111',     // Master button ink (#111111)
+  forestGreen: '#234638',      // Figma Forest Green
+  forestGreenHover: '#16382A', // Forest Green pressed/hover
+  softSage: '#EDF2E8',         // Figma Soft Sage tint
+  softSageBorder: '#E4EEDF',   // Soft Sage border
   accent: '#FF385C',           // Coral accent (favorites, high-priority alerts)
 
   // Status & Utility Colors
-  success: '#16A34A',          // Verified green / success badge
-  successBg: '#ECFDF5',        // Green tint background
+  success: '#234638',          // Forest green verified / success badge
+  successBg: '#EDF2E8',        // Soft sage tint background
   warning: '#D97706',          // Alert amber / attention notice
   warningBg: '#FFFBEB',        // Amber tint background
   error: '#DC2626',            // Danger red
@@ -98,10 +102,10 @@ export const dsShadows = {
     elevation: 2,
   },
   card: {
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowColor: '#20180C',
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.05,
-    shadowRadius: 10,
+    shadowRadius: 14,
     elevation: 3,
   },
   modalBackdrop: {
@@ -293,9 +297,32 @@ export const commonStyles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: Platform.OS === 'android' ? 16 : 24,
     borderTopWidth: 1,
-    borderTopColor: '#E2E5EE',
+    borderTopColor: dsColors.border,
   },
 });
+
+export interface ListingGridMetrics {
+  numColumns: 1 | 2 | 3;
+  gap: number;
+  maxWidth: number;
+  cardWidth: number | undefined;
+}
+
+export function getListingGridMetrics(
+  windowWidth: number,
+  horizontalPadding: number = 16,
+  gap: number = 16,
+  maxWidth: number = 1120,
+): ListingGridMetrics {
+  const numColumns: 1 | 2 | 3 =
+    windowWidth >= 1024 ? 3 : windowWidth >= 600 ? 2 : 1;
+  if (numColumns === 1) {
+    return { numColumns, gap, maxWidth, cardWidth: undefined };
+  }
+  const innerWidth = Math.max(0, Math.min(windowWidth, maxWidth) - horizontalPadding * 2);
+  const cardWidth = Math.floor((innerWidth - gap * (numColumns - 1)) / numColumns);
+  return { numColumns, gap, maxWidth, cardWidth };
+}
 
 export default {
   colors: dsColors,
@@ -304,4 +331,5 @@ export default {
   radii: dsRadii,
   shadows: dsShadows,
   commonStyles,
+  getListingGridMetrics,
 };

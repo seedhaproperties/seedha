@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Search, Heart, Building2 } from 'lucide-react-native';
-import colors from '../theme/colors';
+import { dsColors, dsRadii, dsTypography } from '../theme/designSystem';
 
 interface Props {
   type?: 'search' | 'saved' | 'property' | 'visits' | 'generic';
@@ -26,12 +26,12 @@ export default function EmptyState({ type = 'generic', title, subtitle, ctaLabel
   return (
     <View style={styles.container}>
       <View style={styles.iconCircle}>
-        <IconComponent size={28} color="#0F172A" />
+        <IconComponent size={26} color={dsColors.forestGreen} strokeWidth={2} />
       </View>
       <Text style={styles.title}>{title ?? config.title}</Text>
       <Text style={styles.subtitle}>{subtitle ?? config.subtitle}</Text>
       {ctaLabel && onCta ? (
-        <TouchableOpacity style={styles.ctaButton} onPress={onCta} activeOpacity={0.8}>
+        <TouchableOpacity style={styles.ctaButton} onPress={onCta} activeOpacity={0.85}>
           <Text style={styles.ctaText}>{ctaLabel}</Text>
         </TouchableOpacity>
       ) : null}
@@ -45,39 +45,49 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 40,
     paddingHorizontal: 24,
+    backgroundColor: dsColors.surface,
+    borderRadius: dsRadii.cardLg,
+    borderWidth: 1,
+    borderColor: dsColors.border,
   },
   iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    backgroundColor: colors.secondaryBg,
+    width: 60,
+    height: 60,
+    borderRadius: dsRadii.full,
+    backgroundColor: dsColors.softSage,
+    borderWidth: 1,
+    borderColor: dsColors.softSageBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
   },
   title: {
+    fontFamily: dsTypography.fontFamily,
     fontSize: 16,
-    fontWeight: '500',
-    color: '#DC2626',
+    fontWeight: '600',
+    color: dsColors.textPrimary,
     marginBottom: 6,
     textAlign: 'center',
   },
   subtitle: {
+    fontFamily: dsTypography.fontFamily,
     fontSize: 13,
-    color: colors.textSecondary,
+    color: dsColors.textMuted,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 20,
+    maxWidth: 320,
   },
   ctaButton: {
     marginTop: 20,
-    backgroundColor: '#0F172A',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 12,
+    backgroundColor: dsColors.textPrimary,
+    paddingHorizontal: 22,
+    paddingVertical: 11,
+    borderRadius: dsRadii.full,
   },
   ctaText: {
+    fontFamily: dsTypography.fontFamily,
     fontSize: 14,
-    fontWeight: '500',
-    color: colors.textWhite,
+    fontWeight: '600',
+    color: dsColors.textWhite,
   },
 });

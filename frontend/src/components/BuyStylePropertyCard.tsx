@@ -105,15 +105,16 @@ export default function BuyStylePropertyCard({
 const styles = StyleSheet.create({
   card: {
     width: '100%',
+    flex: 1,
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 24,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
+    borderColor: '#EAEAE7',
+    shadowColor: '#20180C',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.05,
+    shadowRadius: 14,
     elevation: 2,
     marginBottom: 4,
   },
@@ -129,12 +130,12 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: 8,
-    left: 8,
-    backgroundColor: 'rgba(15, 23, 42, 0.85)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+    top: 10,
+    left: 10,
+    backgroundColor: '#111111',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 9999,
   },
   badgeText: {
     color: '#FFFFFF',
@@ -169,10 +170,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   bottomChip: {
-    backgroundColor: 'rgba(15, 23, 42, 0.72)',
-    paddingHorizontal: 9,
+    backgroundColor: 'rgba(17, 17, 17, 0.78)',
+    paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: 9999,
     maxWidth: '48%',
   },
   bottomChipText: {
@@ -181,9 +182,11 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   cardContent: {
-    paddingHorizontal: 10,
-    paddingTop: 10,
-    paddingBottom: 12,
+    flex: 1,
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingTop: 12,
+    paddingBottom: 14,
   },
   titleRow: {
     flexDirection: 'row',
@@ -215,7 +218,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#EAEAE7',
     marginVertical: 8,
   },
   footerRow: {
@@ -224,13 +227,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cardPrice: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#111827',
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#111111',
   },
   exploreText: {
     fontSize: 13,
-    fontWeight: '500',
-    color: '#0F172A',
+    fontWeight: '600',
+    color: '#234638',
   },
 });

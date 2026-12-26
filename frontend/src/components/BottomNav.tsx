@@ -1,12 +1,15 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Compass, Plus, Activity, User } from 'lucide-react-native';
 import { useApp } from '../context/AppContext';
+import { dsColors, dsTypography } from '../theme/designSystem';
 
 export default function BottomNav() {
   const { activeTab, setTab, requireAuth, currentScreen } = useApp();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const isWide = width >= 768;
 
   const currentTabKey =
     currentScreen?.name === 'landing' || currentScreen?.name === 'home'
@@ -32,7 +35,7 @@ export default function BottomNav() {
 
   return (
     <View style={[styles.container, { paddingBottom: bottomInset }]}>
-      <View style={styles.navRow}>
+      <View style={[styles.navRow, isWide && styles.navRowWide]}>
         {tabs.map((item) => {
           const isActive = currentTabKey === item.key;
 
@@ -68,7 +71,7 @@ export default function BottomNav() {
               <View style={styles.iconContainer}>
                 <IconComponent
                   size={21}
-                  color={isActive ? '#0F172A' : '#94A3B8'}
+                  color={isActive ? dsColors.textPrimary : dsColors.textMuted}
                   strokeWidth={isActive ? 2.2 : 1.8}
                 />
               </View>
@@ -76,8 +79,8 @@ export default function BottomNav() {
                 style={[
                   styles.tabLabel,
                   isActive
-                    ? { color: '#0F172A', fontWeight: '500' }
-                    : { color: '#94A3B8', fontWeight: '500' },
+                    ? { color: dsColors.textPrimary, fontWeight: '600' }
+                    : { color: dsColors.textMuted, fontWeight: '500' },
                 ]}
               >
                 {item.label}
@@ -93,22 +96,27 @@ export default function BottomNav() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: dsColors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: dsColors.border,
     paddingTop: 8,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: -3 },
+    shadowColor: '#20180C',
+    shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.04,
     shadowRadius: 12,
     elevation: 8,
+    alignItems: 'center',
   },
   navRow: {
+    width: '100%',
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
     height: 52,
     paddingHorizontal: 8,
+  },
+  navRowWide: {
+    maxWidth: 640,
   },
   tabButton: {
     flex: 1,
@@ -124,6 +132,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   tabLabel: {
+    fontFamily: dsTypography.fontFamily,
     fontSize: 11,
     lineHeight: 14,
     letterSpacing: -0.2,
@@ -131,7 +140,7 @@ const styles = StyleSheet.create({
   activeIndicator: {
     width: 22,
     height: 2.5,
-    backgroundColor: '#0F172A',
+    backgroundColor: dsColors.textPrimary,
     borderRadius: 2,
     marginTop: 3,
   },
@@ -151,21 +160,22 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: '#0F172A',
+    backgroundColor: dsColors.textPrimary,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 2,
-    shadowColor: '#000000',
+    shadowColor: '#20180C',
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.16,
     shadowRadius: 6,
     elevation: 5,
   },
   postLabel: {
+    fontFamily: dsTypography.fontFamily,
     fontSize: 10,
     lineHeight: 13,
-    fontWeight: '500',
-    color: '#0F172A',
+    fontWeight: '600',
+    color: dsColors.textPrimary,
     letterSpacing: -0.2,
   },
 });

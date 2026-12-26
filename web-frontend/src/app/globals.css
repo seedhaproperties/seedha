@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: var(--font-poppins);
+  --font-heading: var(--font-poppins);
+}
+
+@theme {
+  --color-seed-paper: #F7F7F5;
+  --color-seed-line: #EAEAE7;
+  --color-seed-muted: #737373;
+  --color-black: #111111;
+  --color-white: #FFFFFF;
+  --radius-seed-card: 1.5rem;
+  --shadow-seed-card: 0 1px 2px #00000008, 0 10px 30px #20180c08;
+  --text-page-title: 2rem;
+  --text-page-title--line-height: 1.12;
+  --text-page-title-desktop: 3rem;
+  --text-page-title-desktop--line-height: 1.12;
+  --text-intro: 1rem;
+  --text-intro--line-height: 1.5625rem;
+  --text-intro-desktop: 1.125rem;
+  --text-intro-desktop--line-height: 1.75rem;
+  --spacing-intro: 0.75rem;
+  --spacing-intro-desktop: 1rem;
+  --spacing-cta: 1.5rem;
+  --spacing-cta-desktop: 1.75rem;
+  --spacing-section: 3rem;
+  --spacing-section-desktop: 5rem;
+  --animate-seed-rise: seed-rise 300ms cubic-bezier(.2, .72, .27, 1) both;
+}
+
+@keyframes seed-rise {
+  from { opacity: .62; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes seed-page-enter {
+  from { opacity: .78; }
+  to { opacity: 1; }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    font-family: var(--font-poppins), sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
+  }
+
+  strong,
+  b {
+    font-weight: 500;
+  }
+
+  button,
+  a,
+  input,
+  select {
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      opacity 180ms ease,
+      transform 180ms ease,
+      translate 160ms ease,
+      scale 160ms ease,
+      box-shadow 180ms ease;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    main {
+      animation: seed-page-enter 260ms ease-out;
+    }
+
+    :is(button:not(:disabled), a):active {
+      scale: .985;
+    }
+
+    @media (hover: hover) {
+      :is(a, button) > svg[data-direction='right'] {
+        transition: translate 160ms ease;
+      }
+
+      :is(a, button):hover > svg[data-direction='right'] {
+        translate: 2px 0;
+      }
+    }
+  }
+
+  :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid #565656;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(a, button, input, select, textarea, img) {
+      transition: none !important;
+    }
+  }
+
+  ::selection {
+    background: var(--color-black);
+    color: var(--color-white);
+  }
+}
+
+@layer components {
+  .font-heading {
+    font-family: var(--font-poppins), sans-serif;
+  }
+
+  .nav-link {
+    position: relative;
+    padding-block: 0.5rem;
+  }
+
+  .nav-link::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    content: '';
+    background: var(--color-black);
+    border-radius: 99px;
+    transform: scaleX(0);
+    transition: transform 180ms ease;
+  }
+
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .eyebrow {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    color: var(--color-seed-muted);
+    text-transform: uppercase;
+  }
+
+  .section-title {
+    max-width: 720px;
+    font-family: var(--font-poppins), sans-serif;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    color: var(--color-black);
+  }
+
+  .section-copy {
+    max-width: 610px;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--color-seed-muted);
+  }
+}
+
+.range-control {
+  height: 4px;
+  appearance: none;
+  background: linear-gradient(90deg, var(--color-black) 0 45%, var(--color-seed-line) 45% 100%);
+  border-radius: 99px;
+}
+
+.range-control::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  appearance: none;
+  background: var(--color-black);
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px rgba(24, 55, 45, 0.3);
+}
+
+.range-control::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--color-black);
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 1px 5px rgba(24, 55, 45, 0.3);
+}

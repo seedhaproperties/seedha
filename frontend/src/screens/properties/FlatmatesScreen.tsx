@@ -10,6 +10,7 @@ import {
   Platform,
   Modal,
   Animated,
+  useWindowDimensions,
 } from 'react-native';
 import {
   ChevronLeft,
@@ -25,7 +26,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { properties } from '../../data/properties';
 import type { Property } from '../../types';
-import { dsShadows } from '../../theme/designSystem';
+import { dsShadows, getListingGridMetrics } from '../../theme/designSystem';
 import { api } from '../../services/api';
 import { detectLiveLocation } from '../../services/locationService';
 import {
@@ -106,6 +107,8 @@ const SAMPLE_FLATMATE_PROPERTIES: FlatmateProperty[] = [
 
 export default function FlatmatesScreen() {
   const { pop, push, savedIds, toggleSaved, flatmatesFilters } = useApp();
+  const { width: windowWidth } = useWindowDimensions();
+  const gridMetrics = getListingGridMetrics(windowWidth);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState<RoomTabType>('Any room');
@@ -518,11 +521,25 @@ export default function FlatmatesScreen() {
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={styles.gridContainer}>
+          <View
+            style={[
+              styles.gridContainer,
+              gridMetrics.numColumns > 1 && styles.gridContainerMulti,
+            ]}
+          >
             {filteredListings.map((item) => {
               const isFav = savedIds.has(item.id);
               return (
-                <View key={item.id} style={styles.card}>
+                <View
+                  key={item.id}
+                  style={[
+                    styles.card,
+                    gridMetrics.numColumns > 1 && {
+                      width: gridMetrics.cardWidth,
+                      marginBottom: 0,
+                    },
+                  ]}
+                >
                   <TouchableOpacity
                     onPress={() => handleCardPress(item)}
                     activeOpacity={0.92}
@@ -767,19 +784,19 @@ const styles = StyleSheet.create({
   tabPill: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 14,
+    borderRadius: 9999,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAE7',
     justifyContent: 'center',
     alignItems: 'center',
   },
   tabPillActive: {
-    backgroundColor: '#000000',
-    borderColor: '#000000',
+    backgroundColor: '#111111',
+    borderColor: '#111111',
   },
   tabPillInactive: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAE7',
   },
   tabText: {
     fontSize: 13,
@@ -832,26 +849,35 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   gridScrollContent: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingBottom: 30,
+    maxWidth: 1120,
+    width: '100%',
+    alignSelf: 'center',
   },
   gridContainer: {
     flexDirection: 'column',
     gap: 14,
   },
+  gridContainerMulti: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'stretch',
+    gap: 16,
+  },
 
-  /* ── Card Styles (Matching 2-Column Reference) ── */
+  /* ── Card Styles (Figma Design Language) ── */
   card: {
     width: '100%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 24,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
+    borderColor: '#EAEAE7',
+    shadowColor: '#20180C',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.05,
+    shadowRadius: 14,
     elevation: 2,
     marginBottom: 4,
   },

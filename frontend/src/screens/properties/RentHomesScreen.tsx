@@ -10,6 +10,7 @@ import {
   Platform,
   Modal,
   Animated,
+  useWindowDimensions,
 } from 'react-native';
 import {
   ChevronLeft,
@@ -40,7 +41,7 @@ import {
 import { userSocket } from '../../services/socket';
 import { properties } from '../../data/properties';
 import type { Property } from '../../types';
-import { dsShadows } from '../../theme/designSystem';
+import { dsShadows, getListingGridMetrics } from '../../theme/designSystem';
 
 type SortOption = 'relevance' | 'price_asc' | 'price_desc' | 'newest' | 'distance';
 
@@ -92,6 +93,8 @@ const TARGET_RENTAL_IDS = ['2', '4', '10'];
 export default function RentHomesScreen() {
   const { pop, push, savedIds, toggleSaved, activeFilters } = useApp();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const gridMetrics = getListingGridMetrics(windowWidth);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState<CategoryTab>('All Homes');
@@ -491,22 +494,35 @@ export default function RentHomesScreen() {
               </TouchableOpacity>
             </View>
           ) : (
-            <View style={styles.gridContainer}>
+            <View
+              style={[
+                styles.gridContainer,
+                gridMetrics.numColumns > 1 && styles.gridContainerMulti,
+              ]}
+            >
               {filteredProperties.map((item) => (
-                <BuyStylePropertyCard
+                <View
                   key={item.id}
-                  image={item.image}
-                  badgeText="For Rent"
-                  leftChipText={item.area ? `${item.area.toLocaleString()} sq.ft` : '1,100 sq.ft'}
-                  rightChipText={(item as any).furnishing || 'Ready to Move'}
-                  title={item.title}
-                  views={(item as any).views ?? (item as any).viewsCount ?? 0}
-                  location={item.location}
-                  priceText={item.priceLabel || `₹${item.price.toLocaleString('en-IN')}/mo`}
-                  isFav={savedIds.has(item.id)}
-                  onPress={() => handleCardPress(item)}
-                  onToggleFav={() => toggleSaved(item.id)}
-                />
+                  style={
+                    gridMetrics.numColumns > 1
+                      ? { width: gridMetrics.cardWidth }
+                      : { width: '100%' }
+                  }
+                >
+                  <BuyStylePropertyCard
+                    image={item.image}
+                    badgeText="For Rent"
+                    leftChipText={item.area ? `${item.area.toLocaleString()} sq.ft` : '1,100 sq.ft'}
+                    rightChipText={(item as any).furnishing || 'Ready to Move'}
+                    title={item.title}
+                    views={(item as any).views ?? (item as any).viewsCount ?? 0}
+                    location={item.location}
+                    priceText={item.priceLabel || `₹${item.price.toLocaleString('en-IN')}/mo`}
+                    isFav={savedIds.has(item.id)}
+                    onPress={() => handleCardPress(item)}
+                    onToggleFav={() => toggleSaved(item.id)}
+                  />
+                </View>
               ))}
             </View>
           )}
@@ -685,19 +701,19 @@ const styles = StyleSheet.create({
   tabPill: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 14,
+    borderRadius: 9999,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAE7',
     justifyContent: 'center',
     alignItems: 'center',
   },
   tabPillActive: {
-    backgroundColor: '#000000',
-    borderColor: '#000000',
+    backgroundColor: '#111111',
+    borderColor: '#111111',
   },
   tabPillInactive: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E5E7EB',
+    borderColor: '#EAEAE7',
   },
   tabText: {
     fontSize: 13,
@@ -782,12 +798,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   gridScrollContent: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingBottom: 30,
+    maxWidth: 1120,
+    width: '100%',
+    alignSelf: 'center',
   },
   gridContainer: {
     flexDirection: 'column',
     gap: 14,
+  },
+  gridContainerMulti: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'stretch',
+    gap: 16,
   },
 
   /* ── Card Styles ── */

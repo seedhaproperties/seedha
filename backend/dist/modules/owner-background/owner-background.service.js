@@ -28,7 +28,7 @@ let OwnerBackgroundService = OwnerBackgroundService_1 = class OwnerBackgroundSer
                     where: {
                         userId,
                         purpose: { in: ['verify_owner', 'owner_verification', 'OWNER_VERIFICATION'] },
-                        status: 'SUCCESS',
+                        paymentStatus: 'SUCCESS',
                     },
                     orderBy: { createdAt: 'desc' },
                 });

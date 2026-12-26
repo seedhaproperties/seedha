@@ -623,7 +623,7 @@ export default function SavedPropertiesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ECEEF5',
+    backgroundColor: '#F7F7F5',
   },
   header: {
     flexDirection: 'row',
@@ -632,7 +632,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 12,
-    backgroundColor: '#ECEEF5',
+    backgroundColor: '#F7F7F5',
+    borderBottomWidth: 1,
+    borderBottomColor: '#EAEAE7',
   },
   headerLeft: {
     flexDirection: 'row',
@@ -701,13 +703,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 9999,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#EAEAE7',
   },
   tabPillActive: {
-    backgroundColor: '#0F172A',
-    borderColor: '#0F172A',
+    backgroundColor: '#111111',
+    borderColor: '#111111',
   },
   tabPillText: {
     fontSize: 13,
@@ -761,15 +763,18 @@ const styles = StyleSheet.create({
   },
   propertyCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 24,
     overflow: 'hidden',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
+    shadowColor: '#20180C',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.05,
+    shadowRadius: 14,
     elevation: 2,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#EAEAE7',
+    maxWidth: 1000,
+    width: '100%',
+    alignSelf: 'center',
   },
   imageContainer: {
     position: 'relative',

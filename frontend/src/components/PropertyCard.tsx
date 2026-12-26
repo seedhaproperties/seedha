@@ -20,9 +20,9 @@ interface Props {
 }
 
 const getBadge = (type: Property['listingType']) => {
-  if (type === 'buy') return { label: 'For Sale', bg: '#0F172A' };
-  if (type === 'rent') return { label: 'For Rent', bg: '#334155' };
-  return { label: 'Commercial', bg: '#1E293B' };
+  if (type === 'buy') return { label: 'For Sale', bg: '#111111' };
+  if (type === 'rent') return { label: 'For Rent', bg: '#234638' };
+  return { label: 'Commercial', bg: '#111111' };
 };
 
 export default function PropertyCard({ property, compact = false, horizontal = false }: Props) {
@@ -173,15 +173,15 @@ export default function PropertyCard({ property, compact = false, horizontal = f
             </TouchableOpacity>
           </Animated.View>
 
-          {/* Bottom-left area & Bottom-right Ready to Move chips matching Explore */}
+          {/* Bottom-left area & Bottom-right Ready to Move chips */}
           <View style={{ position: 'absolute', bottom: 10, left: 10, right: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <View style={{ backgroundColor: 'rgba(15, 23, 42, 0.72)', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 }}>
+            <View style={{ backgroundColor: 'rgba(17, 17, 17, 0.78)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 9999 }}>
               <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '500' }}>
                 {property.area ? `${property.area.toLocaleString()} sq.ft` : '1,200 sq.ft'}
               </Text>
             </View>
-            <View style={{ backgroundColor: 'rgba(15, 23, 42, 0.72)', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 }}>
-              <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '500' }}>
+            <View style={{ backgroundColor: property.verified ? '#EDF2E8' : 'rgba(17, 17, 17, 0.78)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 9999 }}>
+              <Text style={{ color: property.verified ? '#234638' : '#FFFFFF', fontSize: 11, fontWeight: '600' }}>
                 {property.verified ? 'Ready to Move' : 'Verified'}
               </Text>
             </View>
@@ -194,8 +194,8 @@ export default function PropertyCard({ property, compact = false, horizontal = f
               {property.title}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Eye size={14} color="#64748B" strokeWidth={2} />
-              <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '500' }}>
+              <Eye size={14} color="#737373" strokeWidth={2} />
+              <Text style={{ fontSize: 12, color: '#737373', fontWeight: '500' }}>
                 {(property as any).views ?? (property as any).viewsCount ?? 0}
               </Text>
             </View>
@@ -208,11 +208,11 @@ export default function PropertyCard({ property, compact = false, horizontal = f
             </Text>
           </View>
 
-          <View style={{ height: 1, backgroundColor: '#F1F5F9', marginVertical: 10 }} />
+          <View style={{ height: 1, backgroundColor: '#EAEAE7', marginVertical: 10 }} />
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text style={styles.verticalPrice}>{property.priceLabel}</Text>
-            <Text style={{ fontSize: 13, fontWeight: '500', color: '#0F172A' }}>Explore &rarr;</Text>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: '#234638' }}>Explore &rarr;</Text>
           </View>
         </View>
       </TouchableOpacity>
@@ -226,14 +226,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 20,
     overflow: 'hidden',
-    shadowColor: colors.shadowColor,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
+    shadowColor: '#20180C',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.05,
+    shadowRadius: 14,
     elevation: 3,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: colors.borderLight,
+    borderColor: '#EAEAE7',
   },
   horizontalImageContainer: {
     width: 120,
@@ -337,16 +337,16 @@ const styles = StyleSheet.create({
   },
   verticalCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: 24,
     overflow: 'hidden',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
+    shadowColor: '#20180C',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.05,
+    shadowRadius: 14,
     elevation: 2,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#EAEAE7',
   },
   imageContainer: {
     position: 'relative',

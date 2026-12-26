@@ -35,9 +35,11 @@ import {
 } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
 import { SeedhaMark } from '../../components/SeedhaLogo';
+import { SectionHeader } from '../../components';
 import { properties } from '../../data/properties';
 import { api } from '../../services/api';
 import { userSocket } from '../../services/socket';
+import { dsColors, dsRadii, dsShadows, dsTypography } from '../../theme/designSystem';
 import type { Property } from '../../types';
 
 const FALLBACK_IMAGE_DATA_URI =
@@ -185,12 +187,13 @@ export default function HomeScreen() {
   };
 
   const { width: windowWidth } = useWindowDimensions();
-  const spotlightCardWidth = Math.min(windowWidth - 40, 560);
+  const isWide = windowWidth >= 768;
+  const spotlightCardWidth = Math.min(windowWidth - 40, 1080);
   const [cardWidth, setCardWidth] = useState(spotlightCardWidth);
 
   useEffect(() => {
     if (windowWidth) {
-      setCardWidth(Math.min(windowWidth - 40, 560));
+      setCardWidth(Math.min(windowWidth - 40, 1080));
     }
   }, [windowWidth]);
 
@@ -288,7 +291,10 @@ export default function HomeScreen() {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={styles.scrollContent}
+      contentContainerStyle={[
+        styles.scrollContent,
+        isWide && styles.scrollContentWide,
+      ]}
       showsVerticalScrollIndicator={false}
     >
       {/* Temporary Build Identifier */}
@@ -1021,10 +1027,15 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: dsColors.canvas,
   },
   scrollContent: {
     paddingBottom: 40,
+  },
+  scrollContentWide: {
+    maxWidth: 1120,
+    width: '100%',
+    alignSelf: 'center',
   },
 
   // ── Header Bar ──
@@ -1034,7 +1045,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     height: 64,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: dsColors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: dsColors.border,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -1535,12 +1548,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   featuredCard: {
-    width: 245,
-    borderRadius: 16,
+    width: 265,
+    borderRadius: dsRadii.cardLg,
     borderWidth: 1,
-    borderColor: '#E5E5E5',
-    backgroundColor: '#FFFFFF',
+    borderColor: dsColors.border,
+    backgroundColor: dsColors.surface,
     overflow: 'hidden',
+    ...dsShadows.card,
   },
   featuredCardImageWrapper: {
     width: '100%',
@@ -1658,59 +1672,55 @@ const styles = StyleSheet.create({
     color: '#000000',
   },
   cardExploreText: {
-    fontFamily: 'Poppins',
-    fontSize: 11,
-    fontWeight: '500',
-    color: '#000000',
+    fontFamily: dsTypography.fontFamily,
+    fontSize: 12,
+    fontWeight: '600',
+    color: dsColors.forestGreen,
   },
 
   // ── Promotional Banner ──
   promoBanner: {
     marginHorizontal: 20,
     marginVertical: 14,
-    borderRadius: 16,
-    backgroundColor: '#09130E',
+    borderRadius: dsRadii.cardLg,
+    backgroundColor: dsColors.forestGreen,
     borderWidth: 1,
-    borderColor: '#262626',
-    padding: 18,
+    borderColor: dsColors.forestGreenHover,
+    padding: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.1,
-    shadowRadius: 24,
-    elevation: 4,
+    ...dsShadows.card,
   },
   promoLeftCol: {
     flex: 1,
     marginRight: 12,
   },
   promoEyebrow: {
-    fontFamily: 'Poppins',
-    fontSize: 10,
-    fontWeight: '500',
+    fontFamily: dsTypography.fontFamily,
+    fontSize: 10.5,
+    fontWeight: '600',
     letterSpacing: 1,
-    color: '#A3A3A3',
+    color: dsColors.softSage,
     textTransform: 'uppercase',
   },
   promoHeading: {
-    fontFamily: 'Poppins',
-    fontSize: 16,
-    fontWeight: '500',
+    fontFamily: dsTypography.fontFamily,
+    fontSize: 17,
+    fontWeight: '700',
     color: '#FFFFFF',
     marginTop: 4,
   },
   promoDesc: {
-    fontFamily: 'Poppins',
-    fontSize: 10,
-    color: '#A3A3A3',
-    lineHeight: 14,
+    fontFamily: dsTypography.fontFamily,
+    fontSize: 11.5,
+    color: 'rgba(255, 255, 255, 0.85)',
+    lineHeight: 16,
     marginTop: 4,
   },
   promoArrowButton: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderRadius: 9999,
     backgroundColor: '#FFFFFF',
     justifyContent: 'center',
@@ -1725,12 +1735,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   recommendedCard: {
-    borderRadius: 16,
+    borderRadius: dsRadii.cardLg,
     borderWidth: 1,
-    borderColor: '#E5E5E5',
-    backgroundColor: '#FFFFFF',
+    borderColor: dsColors.border,
+    backgroundColor: dsColors.surface,
     overflow: 'hidden',
     marginBottom: 16,
+    ...dsShadows.card,
   },
   recommendedImageWrapper: {
     width: '100%',

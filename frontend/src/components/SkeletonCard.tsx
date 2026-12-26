@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import colors from '../theme/colors';
+import { dsColors, dsRadii } from '../theme/designSystem';
 
 export function SkeletonCard() {
   return (
@@ -32,44 +32,48 @@ export function SkeletonList() {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
+    backgroundColor: dsColors.surface,
+    borderRadius: dsRadii.cardLg,
+    borderWidth: 1,
+    borderColor: dsColors.border,
     overflow: 'hidden',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   skeleton: {
-    backgroundColor: colors.tertiaryLight,
-    borderRadius: 4,
+    backgroundColor: dsColors.canvasAlt,
+    borderRadius: dsRadii.badge,
   },
   image: {
-    height: 160,
+    height: 170,
     width: '100%',
+    borderRadius: 0,
   },
   content: {
-    padding: 14,
+    padding: 16,
   },
   line1: {
     height: 16,
-    width: '75%',
+    width: '72%',
     marginBottom: 8,
   },
   line2: {
     height: 12,
-    width: '50%',
-    marginBottom: 12,
+    width: '48%',
+    marginBottom: 14,
   },
   line3: {
     height: 20,
-    width: '35%',
-    marginBottom: 12,
+    width: '34%',
+    marginBottom: 14,
   },
   row: {
     flexDirection: 'row',
     gap: 8,
   },
   badge: {
-    height: 14,
-    width: 48,
+    height: 18,
+    width: 54,
+    borderRadius: dsRadii.full,
   },
   list: {
     paddingVertical: 8,

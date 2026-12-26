@@ -7,7 +7,7 @@ import { PrismaService } from '../../database/prisma.service.js';
 export class OwnerBackgroundService {
   private readonly logger = new Logger(OwnerBackgroundService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async hasPaidAccess(userId?: string) {
     const fee = 1179;
@@ -20,7 +20,7 @@ export class OwnerBackgroundService {
           where: {
             userId,
             purpose: { in: ['verify_owner', 'owner_verification', 'OWNER_VERIFICATION'] },
-            status: 'SUCCESS',
+            paymentStatus: 'SUCCESS',
           },
           orderBy: { createdAt: 'desc' },
         });

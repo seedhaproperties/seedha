@@ -202,9 +202,104 @@
       "passwordHash": "google_oauth_google_dev_1796992526402",
       "role": "USER",
       "createdAt": "2026-12-11T12:35:26.402Z"
+    },
+    {
+      "id": "usr_1798301270505",
+      "name": "Web Post Test",
+      "email": "webtest_1152859238@seedhaproperties.com",
+      "phone": "9876580457",
+      "passwordHash": "$2b$10$eqNk3JvI5vrMtgOoTGB62umCK8HM4TQuUVlnttuLbUQkUJPtO6Dqq",
+      "role": "USER",
+      "createdAt": "2026-12-26T16:07:50.505Z"
+    },
+    {
+      "id": "usr_1798301299386",
+      "name": "Web Post Test",
+      "email": "webtest_969809484@seedhaproperties.com",
+      "phone": "9876511790",
+      "passwordHash": "$2b$10$esNhFRx8oZ97xPkEh5vzrupMF2gJyPNiuSbm55MI/qZvmnllSvAn6",
+      "role": "USER",
+      "createdAt": "2026-12-26T16:08:19.386Z",
+      "summary": {
+        "savedCount": 3,
+        "activityCount": 14,
+        "propertiesCount": 1,
+        "servicesCount": 4
+      }
+    },
+    {
+      "id": "usr_1798303392970",
+      "name": "Sub Test",
+      "email": "subtest_2069181278@seedhaproperties.com",
+      "phone": "9876560298",
+      "passwordHash": "$2b$10$SzGDpxMAhfWeR6qfZ4aCl.ZeufrNp1znD7SYcUH0iPo1Nlv27/rGK",
+      "role": "USER",
+      "createdAt": "2026-12-26T16:43:12.970Z"
+    },
+    {
+      "id": "usr_1798303478243",
+      "name": "NoSub",
+      "email": "nosub_457203766@seedhaproperties.com",
+      "phone": "9876533200",
+      "passwordHash": "$2b$10$eYb8uwgIpPx3Jsihl5fgauOBMScXkgmhWhqR4ZHGxN2d4/m.tInWG",
+      "role": "USER",
+      "createdAt": "2026-12-26T16:44:38.243Z"
+    },
+    {
+      "id": "usr_1798303700719",
+      "name": "ChatNotif",
+      "email": "chatnotif_450165150@seedhaproperties.com",
+      "phone": "9876581209",
+      "passwordHash": "$2b$10$2HPDpe.nuruOPkO..RhceuPQxXqIsQW8BBfEuJvA0QRQn8y7zbCC.",
+      "role": "USER",
+      "createdAt": "2026-12-26T16:48:20.719Z"
+    },
+    {
+      "id": "usr_1798303864798",
+      "name": "Phase6",
+      "email": "phase6_203660718@seedhaproperties.com",
+      "phone": "9876570559",
+      "passwordHash": "$2b$10$DkEwP.3DICuZZFD8oBEeNuIX7icGvt7xNxnCcJtE.WNBKgLPc3dhS",
+      "role": "USER",
+      "createdAt": "2026-12-26T16:51:04.798Z"
     }
   ],
   "properties": [
+    {
+      "id": "251cd352-4509-40d1-a01e-017e338d2675",
+      "title": "Web E2E Test Villa",
+      "description": "E2E test from web-frontend",
+      "listingType": "BUY",
+      "propertyType": "Villa",
+      "status": "PENDING",
+      "verified": false,
+      "price": 25000000,
+      "priceLabel": "?2,50,00,000",
+      "location": "Jubilee Hills, Hyderabad",
+      "city": "Hyderabad",
+      "area": 2400,
+      "bedrooms": 0,
+      "bathrooms": 4,
+      "furnishing": "Semi Furnished",
+      "parking": true,
+      "images": [
+        "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800"
+      ],
+      "imagePublicIds": [],
+      "amenities": [
+        "Lift",
+        "24/7 Security"
+      ],
+      "featured": false,
+      "ownerId": "usr_1798301299386",
+      "ownerName": "Web Post Test",
+      "ownerPhone": "9876511790",
+      "views": 0,
+      "leads": 0,
+      "details": {},
+      "createdAt": "2026-12-26T16:08:21.184Z",
+      "updatedAt": "2026-12-26T16:08:21.184Z"
+    },
     {
       "id": "prop-1795438990627",
       "title": "jhon pent house",
@@ -3073,6 +3168,44 @@
       ],
       "createdAt": "2026-12-10T11:29:43.812Z",
       "updatedAt": "2026-12-10T11:29:48.538Z"
+    },
+    {
+      "id": "conv_1798303705222_le74g",
+      "propertyId": "1",
+      "userId": "usr_1798303700719",
+      "ownerName": "Property Owner",
+      "ownerPhone": "+91 98765 43210",
+      "isUnlocked": false,
+      "messages": [
+        {
+          "id": "91098b2e-7bfb-471d-b133-e557771b010e",
+          "conversationId": "conv_1798303705222_le74g",
+          "senderId": "usr_1798303700719",
+          "senderName": "Customer",
+          "senderType": "USER",
+          "text": "Hello from web-frontend E2E test",
+          "imageUrl": null,
+          "isPaymentPrompt": false,
+          "paymentAmount": null,
+          "paymentStatus": null,
+          "paymentTxnId": null,
+          "createdAt": "2026-12-26T16:48:28.469Z"
+        },
+        {
+          "id": "7ea34b9d-1f7b-4df2-8357-1653de8f846e",
+          "conversationId": "070b0eae-033c-4232-ad56-9231308c2b92",
+          "senderId": "owner_070b0eae-033c-4232-ad56-9231308c2b92",
+          "senderName": "Property Owner",
+          "senderType": "OWNER",
+          "text": "Hello! Glad to connect with you regarding the property. How can I help you today?",
+          "isPaymentPrompt": false,
+          "paymentAmount": null,
+          "paymentStatus": null,
+          "createdAt": "2026-12-26T16:48:29.612Z"
+        }
+      ],
+      "createdAt": "2026-12-26T16:48:25.222Z",
+      "updatedAt": "2026-12-26T16:48:30.383Z"
     }
   ],
   "chatUnlocks": [],

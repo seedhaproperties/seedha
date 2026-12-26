@@ -1227,15 +1227,15 @@ export default function MyActivityScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F5F9',
+    backgroundColor: '#F7F7F5',
   },
   header: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F7F7F5',
     paddingTop: 10,
     paddingBottom: 14,
     paddingHorizontal: 18,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: '#EAEAE7',
   },
   headerRow: {
     flexDirection: 'row',
@@ -1293,7 +1293,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   mainSegmentBtnActive: {
-    backgroundColor: '#0F172A',
+    backgroundColor: '#111111',
   },
   mainSegmentText: {
     fontSize: 13,
@@ -1403,17 +1403,20 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 40,
     gap: 14,
+    maxWidth: 1000,
+    width: '100%',
+    alignSelf: 'center',
   },
   activityCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    borderRadius: 24,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#EDF2F7',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
+    borderColor: '#EAEAE7',
+    shadowColor: '#20180C',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 12,
     elevation: 2,
   },
   cardHeaderRow: {

@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { useApp } from '../context/AppContext';
-import colors from '../theme/colors';
+import { dsColors, dsRadii, dsTypography } from '../theme/designSystem';
 
 interface Props {
   title?: string;
@@ -15,16 +15,24 @@ interface Props {
 
 export default function TopBar({ title, subtitle, showBack = true, transparent = false, actions, onBack }: Props) {
   const { pop } = useApp();
+  const { width } = useWindowDimensions();
+  const horizontalPadding = width >= 768 ? 24 : 16;
 
   return (
-    <View style={[styles.container, transparent ? styles.transparentBg : styles.appBg]}>
+    <View
+      style={[
+        styles.container,
+        { paddingHorizontal: horizontalPadding },
+        transparent ? styles.transparentBg : styles.appBg,
+      ]}
+    >
       {showBack && (
         <TouchableOpacity
           onPress={onBack ?? pop}
           style={styles.backButton}
-          activeOpacity={0.7}
+          activeOpacity={0.75}
         >
-          <ChevronLeft size={20} color="#0F172A" strokeWidth={2.5} />
+          <ChevronLeft size={20} color={dsColors.textPrimary} strokeWidth={2.2} />
         </TouchableOpacity>
       )}
       <View style={styles.titleContainer}>
@@ -40,45 +48,53 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 54,
-    paddingHorizontal: 16,
+    minHeight: 56,
+    paddingVertical: 8,
   },
   appBg: {
-    backgroundColor: colors.background,
+    backgroundColor: dsColors.canvas,
+    borderBottomWidth: 1,
+    borderBottomColor: dsColors.borderLight,
   },
   transparentBg: {
     backgroundColor: 'transparent',
   },
   backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.surface,
+    width: 40,
+    height: 40,
+    borderRadius: dsRadii.full,
+    backgroundColor: dsColors.surface,
+    borderWidth: 1,
+    borderColor: dsColors.border,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.primary,
+    shadowColor: '#20180C',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
     elevation: 2,
-    marginRight: 10,
+    marginRight: 12,
   },
   titleContainer: {
     flex: 1,
+    minWidth: 0,
     justifyContent: 'center',
   },
   title: {
+    fontFamily: dsTypography.fontFamily,
     fontSize: 17,
     fontWeight: '600',
-    color: '#0F172A',
+    color: dsColors.textPrimary,
   },
   subtitle: {
+    fontFamily: dsTypography.fontFamily,
     fontSize: 12,
-    color: colors.textSecondary,
+    color: dsColors.textMuted,
     marginTop: 1,
   },
   actionsContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
   },
 });

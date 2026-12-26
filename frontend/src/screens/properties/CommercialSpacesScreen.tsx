@@ -10,6 +10,7 @@ import {
   Platform,
   Modal,
   Animated,
+  useWindowDimensions,
 } from 'react-native';
 import {
   ChevronLeft,
@@ -36,7 +37,7 @@ import {
 import { userSocket } from '../../services/socket';
 import { properties } from '../../data/properties';
 import type { Property } from '../../types';
-import { dsShadows } from '../../theme/designSystem';
+import { dsShadows, getListingGridMetrics } from '../../theme/designSystem';
 
 type SortOption = 'relevance' | 'price_asc' | 'price_desc' | 'newest' | 'distance';
 
@@ -87,6 +88,8 @@ const TARGET_COMMERCIAL_IDS = ['6', '7', '9'];
 export default function CommercialSpacesScreen() {
   const { pop, push, savedIds, toggleSaved, activeFilters } = useApp();
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const gridMetrics = getListingGridMetrics(windowWidth);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState<CategoryTab>('All Spaces');
@@ -469,22 +472,35 @@ export default function CommercialSpacesScreen() {
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={styles.gridContainer}>
+          <View
+            style={[
+              styles.gridContainer,
+              gridMetrics.numColumns > 1 && styles.gridContainerMulti,
+            ]}
+          >
             {filteredProperties.map((item) => (
-              <BuyStylePropertyCard
+              <View
                 key={item.id}
-                image={item.image}
-                badgeText={getBadgeLabel(item)}
-                leftChipText={item.area ? `${item.area.toLocaleString()} sq.ft` : '1,500 sq.ft'}
-                rightChipText={(item as any).furnishing || 'Commercial'}
-                title={item.title}
-                views={(item as any).views ?? (item as any).viewsCount ?? 0}
-                location={item.location}
-                priceText={item.priceLabel || `₹${item.price.toLocaleString('en-IN')}/mo`}
-                isFav={savedIds.has(item.id)}
-                onPress={() => handleCardPress(item)}
-                onToggleFav={() => toggleSaved(item.id)}
-              />
+                style={
+                  gridMetrics.numColumns > 1
+                    ? { width: gridMetrics.cardWidth }
+                    : { width: '100%' }
+                }
+              >
+                <BuyStylePropertyCard
+                  image={item.image}
+                  badgeText={getBadgeLabel(item)}
+                  leftChipText={item.area ? `${item.area.toLocaleString()} sq.ft` : '1,500 sq.ft'}
+                  rightChipText={(item as any).furnishing || 'Commercial'}
+                  title={item.title}
+                  views={(item as any).views ?? (item as any).viewsCount ?? 0}
+                  location={item.location}
+                  priceText={item.priceLabel || `₹${item.price.toLocaleString('en-IN')}/mo`}
+                  isFav={savedIds.has(item.id)}
+                  onPress={() => handleCardPress(item)}
+                  onToggleFav={() => toggleSaved(item.id)}
+                />
+              </View>
             ))}
           </View>
         )}
@@ -656,19 +672,19 @@ const styles = StyleSheet.create({
   tabPill: {
     paddingHorizontal: 16,
     paddingVertical: 9,
-    borderRadius: 14,
+    borderRadius: 9999,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    shadowColor: '#000',
+    borderColor: '#EAEAE7',
+    shadowColor: '#20180C',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
     shadowRadius: 2,
     elevation: 1,
   },
   tabPillActive: {
-    backgroundColor: '#000000',
-    borderColor: '#000000',
+    backgroundColor: '#111111',
+    borderColor: '#111111',
   },
   tabText: {
     fontSize: 13,
@@ -748,10 +764,19 @@ const styles = StyleSheet.create({
   gridScrollContent: {
     paddingHorizontal: 16,
     paddingBottom: 32,
+    maxWidth: 1120,
+    width: '100%',
+    alignSelf: 'center',
   },
   gridContainer: {
     flexDirection: 'column',
     gap: 14,
+  },
+  gridContainerMulti: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'stretch',
+    gap: 16,
   },
   card: {
     width: '100%',
